@@ -73,7 +73,7 @@ func TestTerminalBundleBinding(t *testing.T) {
 	terminals.Entries = []strict_types.Entry{{
 		Key: strict_types.Value{Kind: strict_types.ValueBytes, Raw: make([]byte, 32)},
 	}}
-	if _, err := container.Validate(resolver); !errors.Is(err, operations.ErrInvalidBundle) {
+	if _, err := container.Validate(resolver); !errors.Is(err, ErrTerminalMismatch) {
 		t.Fatalf("absent terminal bundle must reject, got %v", err)
 	}
 }

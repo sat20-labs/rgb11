@@ -63,29 +63,15 @@ func TestValidateHistoryReportReturnsConsumersOnlyAfterCompleteValidation(t *tes
 	}
 }
 
-func TestValidateContractHistoryReportsConsumedBundleInputs(t *testing.T) {
+// rc1 contracts contain genesis only. Bundle history must use transfer=true.
+func TestHistoryRejectsBundles(t *testing.T) {
 	container, resolver := loadValidationVector(t)
-	unwrapPointer(fieldPointer(&container.Value, "transfer")).Name = "false"
-
+	transfer := unwrapPointer(fieldPointer(&container.Value, "transfer"))
+	transfer.Name, transfer.Tag = "false", 0
 	report, err := container.ValidateHistoryReport(resolver)
-	if err != nil {
-		t.Fatal(err)
+	if !errors.Is(err, ErrContainerType) || len(report.ValidatedConsumers) != 0 || len(report.HistoricalStates) != 0 || report.ConsensusValid {
+		t.Fatalf("contract bundles accepted or leaked facts: %+v %v", report, err)
 	}
-	if len(report.ValidatedConsumers) != 1 {
-		t.Fatalf("contract history consumers=%d, want the validated bundle edge", len(report.ValidatedConsumers))
-	}
-	input := report.ValidatedConsumers[0].Input
-	for _, state := range report.HistoricalStates {
-		if state.Reference == input {
-			resolver.currentSpent = true
-			if _, err := container.Validate(resolver); !errors.Is(err, ErrOutpointSpend) {
-				t.Fatalf("ordinary contract projection must still reject a spent bundled input: %v", err)
-			}
-			return
-		}
-	}
-	t.Fatalf("contract history omitted consumed bundle input Opout %x/%d/%d; states=%+v",
-		input.OperationID, input.AssignmentType, input.Index, report.HistoricalStates)
 }
 
 func TestValidatePreparedHistoryReportSeparatesCurrentInputOwnership(t *testing.T) {

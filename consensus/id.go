@@ -9,11 +9,11 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-consensus
-// Upstream-Version: 0.11.1
-// Upstream-Commit: 32a67862aef0f4c7a1fdc7834a3555d702f1bdf0
+// Upstream-Version: 0.11.2-rc.1
+// Upstream-Commit: 56fb6bad6e51908e296cc6c25ad2fecde3f6977f
 // Upstream-File: src/operation/commit.rs
-// Upstream-File-SHA256: 0c2bf4e01c94bf52e22a40b013874b6706ea2e1b998f373cda2e10ea66be7ee9
-// Translation-Revision: 1
+// Upstream-File-SHA256: 377e7c469031ee9135eed1367a80c70e25aa628a671b667f5fc579faf3cd8ac0
+// Translation-Revision: 2
 
 const (
 	OperationCommitmentTag  = "urn:lnp-bp:rgb:operation#2024-02-03"

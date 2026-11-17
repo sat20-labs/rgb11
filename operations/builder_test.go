@@ -2,6 +2,8 @@ package operations_test
 
 import (
 	"encoding/hex"
+	"encoding/json"
+	"os"
 	"testing"
 
 	"github.com/sat20-labs/rgb11/operations"
@@ -22,11 +24,11 @@ func TestBuildConfidentialTransitionMatchesRust(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	const expected = "0000934bec6bace308b61f9ebbbadee9ee26fa99d88549e7394437394532488936ec2a00000000000000102700000100934bec6bace308b61f9ebbbadee9ee26fa99d88549e7394437394532488936eca00f00000100a00f010100017562564794a95ffaafc9f3b1520bc41f7ed1cf5bd28a6c859ac29def72dd497508a08601000000000000"
+	expected := rc1Vector(t, "nia_confidential_transition_strict_hex")
 	if got := hex.EncodeToString(value.Encoded); got != expected {
 		t.Fatalf("transition strict encoding = %s, want %s", got, expected)
 	}
-	if got, want := hex.EncodeToString(commitment.OperationID[:]), "1e986e8714b4d3be6835797190a218be42831629d516cc26ebcf329e25716ad1"; got != want {
+	if got, want := hex.EncodeToString(commitment.OperationID[:]), rc1Vector(t, "nia_transition_id"); got != want {
 		t.Fatalf("transition id = %s, want %s", got, want)
 	}
 }
@@ -42,11 +44,11 @@ func TestBuildRevealedTransitionMatchesRust(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	const expected = "0000934bec6bace308b61f9ebbbadee9ee26fa99d88549e7394437394532488936ec2a00000000000000102700000100934bec6bace308b61f9ebbbadee9ee26fa99d88549e7394437394532488936eca00f00000100a00f010100000001000000080706050403020108a08601000000000000"
+	expected := rc1Vector(t, "nia_transition_strict_hex")
 	if got := hex.EncodeToString(value.Encoded); got != expected {
 		t.Fatalf("transition strict encoding = %s, want %s", got, expected)
 	}
-	if got, want := hex.EncodeToString(commitment.OperationID[:]), "1e986e8714b4d3be6835797190a218be42831629d516cc26ebcf329e25716ad1"; got != want {
+	if got, want := hex.EncodeToString(commitment.OperationID[:]), rc1Vector(t, "nia_transition_id"); got != want {
 		t.Fatalf("transition id = %s, want %s", got, want)
 	}
 }
@@ -60,4 +62,23 @@ func decodeBuilder32(t *testing.T, value string) [32]byte {
 	var out [32]byte
 	copy(out[:], raw)
 	return out
+}
+
+func rc1Vector(t *testing.T, key string) string {
+	t.Helper()
+	raw, err := os.ReadFile("../testvectors/rc1/core.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var corpus struct {
+		Vectors map[string]string `json:"vectors"`
+	}
+	if err := json.Unmarshal(raw, &corpus); err != nil {
+		t.Fatal(err)
+	}
+	value, ok := corpus.Vectors[key]
+	if !ok || value == "" {
+		t.Fatalf("official rc1 oracle lacks %s", key)
+	}
+	return value
 }

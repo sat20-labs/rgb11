@@ -10,11 +10,11 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-strict-encoding
-// Upstream-Version: 1.0.4
-// Upstream-Commit: aa90bf353f53e8220aaacec4a671545808da05ae
+// Upstream-Version: 1.0.5
+// Upstream-Commit: b3b7c2074ae3ff3b7635260d7ac0008e63aaed2c
 // Upstream-File: rust/src/traits.rs
 // Upstream-File-SHA256: ddec82128f25d29db095ed325eb4f4906cb3e6c25894efca016c125a5f8a4235
-// Translation-Revision: 1
+// Translation-Revision: 2
 
 type Encoder struct {
 	w io.Writer

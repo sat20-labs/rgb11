@@ -11,14 +11,15 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-schemas
-// Upstream-Version: 0.11.1
-// Upstream-Commit: 906817a0c24a6bb7d2e53ceac9e2c185ec70a5ff
+// Upstream-Version: 0.11.2-rc.1
+// Upstream-Commit: 83c24f6ac3852a8b824393256eab4daea4c8ca78
 // Upstream-File: src/nia.rs
+// Upstream-File: src/bfa.rs
 // Upstream-File: src/cfa.rs
 // Upstream-File: src/ifa.rs
 // Upstream-File: src/pfa.rs
 // Upstream-File: src/uda.rs
-// Translation-Revision: 1
+// Translation-Revision: 2
 
 var (
 	ErrSchemaConformance = errors.New("RGB11 operation does not conform to schema")
@@ -49,8 +50,8 @@ type GenesisValidation struct {
 }
 
 // ValidateGenesis verifies occurrence constraints, rejects undeclared state,
-// decodes metadata/global/structured owned state using the TypeSystem carried
-// by the consignment, and executes the frozen standard-schema genesis rules.
+// decodes metadata/global/structured owned state using the supplied trusted
+// TypeSystem, and executes the frozen standard-schema genesis rules.
 // Bitcoin seal and witness validation remains a separate mandatory layer.
 func ValidateGenesis(schema, typeSystem, genesis strict_types.Value) (GenesisValidation, error) {
 	schemaID, err := ID(schema)
@@ -63,7 +64,7 @@ func ValidateGenesis(schema, typeSystem, genesis strict_types.Value) (GenesisVal
 	}
 	report := GenesisValidation{SchemaID: schemaID, Kind: descriptor.Kind, FungibleAmounts: make(map[uint64]uint64)}
 
-	registry, err := strict_types.RC11Registry()
+	registry, err := strict_types.RC1Registry()
 	if err != nil {
 		return report, err
 	}
@@ -294,10 +295,13 @@ func validateAssignments(registry *strict_types.Registry, schema, genesisSchema,
 		}
 		for _, assignment := range assignments {
 			assignment = assignment.Unwrap()
-			if assignment.Kind != strict_types.ValueUnion || assignment.Inner == nil {
+			fields := assignment
+			if assignment.Kind == strict_types.ValueUnion && assignment.Inner != nil {
+				fields = assignment.Inner.Unwrap()
+			}
+			if fields.Kind != strict_types.ValueStruct {
 				return nil, 0, fmt.Errorf("%w: assignment %d", ErrSchemaConformance, id)
 			}
-			fields := assignment.Inner.Unwrap()
 			stateValue, ok := fields.Field("state")
 			if !ok {
 				return nil, 0, fmt.Errorf("%w: assignment state %d", ErrSchemaConformance, id)
@@ -361,6 +365,8 @@ func validateGenesisScript(kind Kind, globals map[uint64][]decodedGlobal, owned 
 		if maximum < issued || owned[ownedInflation].sum != maximum-issued {
 			return fmt.Errorf("%w: inflation assignments do not equal max supply minus issued supply", ErrSchemaScript)
 		}
+	case BFA:
+		// BFA genesis has no script. Schema constraints forbid initial assets.
 	case UDA:
 		tokens := globals[globalTokens]
 		allocations := owned[ownedAsset].raw

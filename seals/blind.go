@@ -13,11 +13,11 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-consensus
-// Upstream-Version: 0.11.1
-// Upstream-Commit: 32a67862aef0f4c7a1fdc7834a3555d702f1bdf0
+// Upstream-Version: 0.11.2-rc.1
+// Upstream-Commit: 56fb6bad6e51908e296cc6c25ad2fecde3f6977f
 // Upstream-File: src/seals/txout/blind.rs
 // Upstream-File-SHA256: 82eb02354b6e4ee841667401b74e564d417214f63aaac58d33ecebe59d79b899
-// Translation-Revision: 1
+// Translation-Revision: 2
 
 var ErrInvalidTxID = errors.New("transaction ID must contain 32 bytes")
 

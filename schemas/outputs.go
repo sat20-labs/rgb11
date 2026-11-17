@@ -38,14 +38,27 @@ func RevealedOutputs(operation strict_types.Value) ([]RevealedOutput, error) {
 		}
 		for index, item := range items {
 			item = item.Unwrap()
-			if item.Kind != strict_types.ValueUnion || item.Name != "revealed" || item.Inner == nil {
-				continue
+			fields := item
+			if item.Kind == strict_types.ValueUnion {
+				if item.Name != "revealed" || item.Inner == nil {
+					continue
+				}
+				fields = item.Inner.Unwrap()
 			}
-			fields := item.Inner.Unwrap()
 			seal, sealOK := fields.Field("seal")
 			stateValue, stateOK := fields.Field("state")
 			if !sealOK || !stateOK {
 				return nil, fmt.Errorf("%w: revealed assignment", ErrSchemaConformance)
+			}
+			if item.Kind == strict_types.ValueStruct {
+				builder := seal.Unwrap()
+				if builder.Kind != strict_types.ValueUnion || builder.Inner == nil {
+					return nil, fmt.Errorf("%w: builder seal", ErrSchemaConformance)
+				}
+				if builder.Name != "revealed" {
+					continue
+				}
+				seal = *builder.Inner
 			}
 			state := ResolvedInput{Class: typed.Name}
 			switch typed.Name {

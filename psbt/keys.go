@@ -1,4 +1,4 @@
-// Package psbt implements the RGB 0.11.1 proprietary PSBT key namespace used
+// Package psbt implements the RGB 0.11.2-rc.1 proprietary PSBT key namespace used
 // by rgb-psbt-utils. It intentionally operates on raw key/value maps so the
 // engine can adapt to either btcd PSBT implementation used by SAT20.
 package psbt
@@ -14,10 +14,10 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-api
-// Upstream-Version: 0.11.1
-// Upstream-Commit: 102f4b09efa8f0e5987e60714364ba693c89def7
+// Upstream-Version: 0.11.2-rc.1
+// Upstream-Commit: d3a9a3fe306508bcec81e6740f9aaced9fb44ecd
 // Upstream-File: psbt/src/lib.rs
-// Translation-Revision: 1
+// Translation-Revision: 2
 
 var (
 	MPCPrefix    = []byte("MPC")

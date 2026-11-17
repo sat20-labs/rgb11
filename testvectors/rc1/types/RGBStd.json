@@ -1,0 +1,350 @@
+{
+  "id": "89737574aa4432bb9bf06e139ca540f3b9a2d7f2f58ca92742ff061d520fbe2b",
+  "library": {
+    "dependencies": [
+      {
+        "id": "15957095c109a742e108980253a6b0bd7f514e8d924f71b985811a8042428d40",
+        "name": "BPCore"
+      },
+      {
+        "id": "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a",
+        "name": "Std"
+      },
+      {
+        "id": "9ad3a2021f376326c26cc87c4f7c78d59586a27cba4a1f4f4b174989ed1e7ccf",
+        "name": "RGBLogic"
+      },
+      {
+        "id": "b1c6aeb1c15b1eb68477ab69abfaa807098164db6303ee0aaad3459e2431af96",
+        "name": "CommitVerify"
+      },
+      {
+        "id": "c7f87ea4a227de79fdf607b8634e04e12de3039f8cb5d496ae6bbd9b552ec32a",
+        "name": "RGBCommit"
+      },
+      {
+        "id": "e5b79918d1d9d9b67976ea95901e73d44426ac7a2f944971d18fe7b83c8eb702",
+        "name": "Bitcoin"
+      }
+    ],
+    "extern_types": {
+      "BPCore": {
+        "017c075d00404b1695981b17c3612dc6b8eaae0d7f7059629216755ae5199311": "TapretNodePartner",
+        "13c453526627bb44258c3b67f4ccc27efefce427b7cf5e0ffd818f2f7e7bd87c": "TapretPathProof",
+        "2c038d484b47f5043c67ba7605cd278df71b8cef1f4252bf8e213a5eeb58ec50": "BlindSealTxid",
+        "357a4ed58b660b4a85ee115443a97c6973abbcded0e000a95f95c4787cce2d9b": "TapretProof",
+        "383f622e7153d2c821913ccb771d9f3d64df76f22855592df8464394164d6d05": "TapretRightBranch",
+        "474ecf5cd0e84c3e78eafb3c3e58ecb859cd7737b36764046a1e134a9b383b97": "OpretProof",
+        "6819ebbcd5b318ab97b398a54b3665dddaa7066fe8e924e70360a994b3bd064e": "SecretSeal",
+        "692a599f3b5ac844d3861c947600241b2a9d9a59013f2572513a7f09b3e7d642": "SpvProof",
+        "833a88f44775fae61efcfc06f6876bad027f86eed05a8ed4e8fb89e067ba2687": "AnchorDbcProof",
+        "a7a8f2b903124f85923598855569052d3106440e08bbb6f82bc7f320ca5d5746": "BlindSealTxPtr",
+        "b1e53839140a38bef06f1acfbe1c60a56fe1e1f47d78082879bfd1fad31021dd": "TxPtr"
+      },
+      "Bitcoin": {
+        "01196d8529c8f6da444d154e8d9c8cbd9e0f8d89025a3bb09121c63d52b01e87": "SeqNo",
+        "0a1990d753f20a95661f133bf5234a258ffe4bc8dd0927a41be404bd8ea246aa": "TxIn",
+        "21e33e43c5aa5cf2292753a338c167ed3b639c4dd9cebda98f346917bac94375": "Vout",
+        "25abf5b9121417baa339d45f7b1575a7714be17a75185dd031357ad4c92de986": "ScriptBytes",
+        "31bbaee8848977c5b007317231cd92f630b6292dcd897fdcbadec5bac4e97fd9": "TapNodeHash",
+        "35da1d1539206ebbdddca4c33d8731eaf29ba7da74df3dc882201c4e16b5b91c": "LockTime",
+        "387504b14b7c0e466d479e17477d2474247ff80364ec3d4baaf73a20f741746b": "SigScript",
+        "56e24cf4658b8b2f3a655b174767ba57943929986f6e13617b33e9fe51696399": "TxMerkleNode",
+        "5facd96de53f4ec514d9b18d6780da0aabeb2d260bfd372da3c07aa45d399f4d": "LeafScript",
+        "903b647079848f1b26532ae4cec6a68944a05358b8f081cb26b3bbf82d9e3bf3": "TxOut",
+        "97f5d70642ae2a3392253ba84e1dcec493e3bf3ed371b1877386354ecc88826b": "Sats",
+        "9d5593acbaf9cde09b3846f8830971d338c92f6e75bc7ce320459eab3819a61e": "Witness",
+        "a38242f3cbd7d1d0a112da8de1602f56d4f86f0ec4c476c5c068594c4b046556": "Txid",
+        "a87cc6796467e557d744e5c9623ae00ccb95d91a0d2f03df74c075124fbec79e": "TxVer",
+        "b63309a918bfb6920d6ec858a4248723465a693f724307bfff1dd73a73814ec9": "LeafVer",
+        "befc1efc66a519fd64526a3a138740e7f1102d0bbeff3ac1464ef3f74076745c": "ScriptPubkey",
+        "c4726b8f8f28d17ac197c81d8e0da19b62449ce6d0645dfec7e9783cb587f1a3": "ByteStr",
+        "c57b219abff7396e724680ad45562f7ceca16c6e3f26dddcfffc7e6c03e6dc44": "Tx",
+        "e86a40cd5c25f9bde284ff69a51132a7412b2155bd0e5612c1bfe3849560c506": "Outpoint",
+        "fca2a72abe91fecd82a8b198906322c24e76aaaa35f224d1730563a0182e8859": "XOnlyPk"
+      },
+      "CommitVerify": {
+        "36a4b4db8009d8790433ae3d1aed61719206e799fdd1abd504867b9d374c076f": "MerkleProof",
+        "389e438627150538461b597f1fc51481ae4cff0c85b00617e2347ebe9b15e233": "MerkleHash"
+      },
+      "RGBCommit": {
+        "000d97fb3a933d417b851bb6279af6d299d7c0a89f330c99278d65fb7a3fd6e4": "AssignmentsBlindSealTxid",
+        "025f001ace8d361c52e20869e44f5463cf70c2dff0a953e4bc3222a1e8a4788a": "AssignVoidStateBlindSealTxid",
+        "037b93b53d1a852e0759012577cdb641f008ad4ee700586183b5c04abde0025c": "BundleId",
+        "05e1e6c5304383e98ff872a8353a2c4a6f1b3ee9d65fadb0444bbc7f419988b9": "AssignVoidStateBlindSealTxPtr",
+        "14253c8e50c5a68f0bd1f335a8327e46b6b02bee5a07f9c49542ead7309c7b30": "MetaValue",
+        "20f25056228f66cefc91faea67bc5fc6f0695c3d477973593facd137ca724865": "RevealedData",
+        "2441d213029f98ac32c8a5c368e41692fc99f626b7312214b53832c5bc5c6585": "AssignRevealedValueBlindSealTxPtr",
+        "25c13d1a020799eac52a8d9ab95b282899d0e7441e24594daac91cb4662771a3": "TypedAssignsBlindSealTxid",
+        "2831d32b5d1b0aae031ba81384ea812c82b90715f4ce37ef59bf4643385a8ec8": "AssignVecAssignRevealedDataBlindSealTxPtr",
+        "2c4dfc3fc4fb8c55d8daf551642fee2ffeb30e80083ca336f1cfeee870c244ef": "KnownTransition",
+        "2eb2a5fe17c030443098e05c9b1b5a6cd61eed760d61decb8026d364f316e1bb": "VoidState",
+        "3144ef058fc6ba533aa2b1d5e4789b19e0700270b990510161c3b58536a9e6e0": "AssignVecAssignVoidStateBlindSealTxid",
+        "315155e0a87aba947706f3a6181f96c4fb4d4e45d4af5bac13c1bd720ad902b2": "ChainNet",
+        "34520fae13961a5ebd29fc11233f854ef21038047fd404bedfa146d916a53268": "TransitionType",
+        "36064b93572122dc48a0fa21c793e2b381929f1d40d39329776e9b7795f12a62": "Inputs",
+        "3d2635d1bcc8a60ce3b6f0bdc985c174c87c6df68ab14b7ca1f7a9a965068337": "AssignRevealedDataBlindSealTxPtr",
+        "3ec386e9d9d7ccd373a2606ca6aa2098ffdc660c53038cb9d3f6979042a40168": "AssignVecAssignRevealedDataBlindSealTxid",
+        "44c2ed867f4dbe34c027403515e4697afa878c95d8e6c486831a57f1d6dc3ecb": "Signature",
+        "460c4b863f070c527825c2d53f07d08eb4786c8a981a80ce12e72c75880502f8": "TransitionBundle",
+        "46347da51eed680c5efb6f2fa6c46fe9d9c352ef898e29b29446a68dc6a05ea6": "GlobalValues",
+        "49922707f74a90ee9b85c2dc2fd49f1e94c9a46589a6ea879c377c38497019f5": "AssignRevealedDataBlindSealTxid",
+        "75e44df8dfce8b021bd546c88c9f2463c9d6e69445aef3703795a7f4e10909a2": "MetaType",
+        "7756538ca27a666f8c5bc204dd7a832f99d4718093ffbb93d61f1d70f76c4423": "AssignVecAssignVoidStateBlindSealTxPtr",
+        "79b41b51660e419ec4d5e655205d86b3d6ff3f6fb2969e5edef519cf23d82b02": "Transition",
+        "79c3ac39e31ee88a87f50d41bd2dcc5e938c582fcd84fbe839bdc18ddcacaffd": "TypedAssignsBlindSealTxPtr",
+        "87fee26558886ce81cbe8684b3796327136583c5b668015e8b141636b14487b9": "AssignmentType",
+        "9310bc80b1345a8b2fc35852ee0f4d68d01db7fa35cb9b6492ab56099af49a97": "Opout",
+        "9452d3db03ababa8519fa7f63ed014ebd44d7d313ffcfe00fa5d247a54049010": "SchemaId",
+        "95c8e67a1e75625fd49655426a91eb7e4290a16f5a98f1be50f7b68a2412f7c5": "OpId",
+        "9a2dd4c0bfe02a589f17de07b1f4ba3634436e3013b5803310cbb2b34c52c9a9": "SealClosingStrategy",
+        "9f082c493ac802a2bac5dddc0b227c20af94d468c448cf1a5a21e0bdc2f53a32": "ContractId",
+        "a233c9e8284ecc7598fc0639e734d0cb028c4b2cdc84913e99d9aa463e24d652": "GlobalState",
+        "a68c3091474bca3ac2628cc795448d2cddaac5149f053395abf63c5561071726": "FungibleState",
+        "a919731e5d9a71a3408b0a97ea2d65bedc60364ca70e5bac5f629f1f7fdff559": "AssignmentsBlindSealTxPtr",
+        "b439b449df7b9664e948e8eccf668f3c09907660b88852608a1fa484b3025388": "AssignRevealedValueBlindSealTxid",
+        "b6e880861c2875227b0e76afdc957b4bc89509c57948c9a71260725b903b259c": "Identity",
+        "c65f69f46bc4ebd106bb44f380cf3bf473283c6243488bef67ba5c94a3325027": "AssignVecAssignRevealedValueBlindSealTxid",
+        "cbc2b3fc731df7d1a6f2bf5aad8d010b94acf895870861a09207240524e379d4": "BuilderSealBlindSealTxPtr",
+        "d5ee920e4988b369f16a53d1074afbb523f8c752711efb363d565905e1e415cb": "GlobalStateType",
+        "d80ac7a446ab7041d5f4ec61597d9fb46827a1b4a86c20a77dc73622ef986a16": "AssignVecAssignRevealedValueBlindSealTxPtr",
+        "da9b5113581656769087fb99e55694723680d7390c06a1cc24982c0564f7ccd5": "Ffv",
+        "e2c69f5db5234a9cb79e1041933f82fd093fc08b55afa0476a7258d0311542ff": "RevealedValue",
+        "e2fc6141d4b43d7a3fbe9384629c27b634a30b7861cefcb2b79ba54b6fdc67c7": "BuilderSealBlindSealTxid",
+        "f57a4d38597ef930d5ac048f735abc673124dea2f74031cbb7bd47f1eaf87935": "Metadata",
+        "fe05011f305a7bd07c3d5e9226c2fa96e60fabc7128fe9b360e65484fa7a1ae4": "Genesis"
+      },
+      "RGBLogic": {
+        "5d81fb469b06c44019333ff09f29b9a3530f8d9aada7ce5265d192193da5c26f": "DbcProof"
+      },
+      "Std": {
+        "48be23172ae884459ae78334a0063f09fa0e317bea8b233ce782a38875e796b8": "AsciiPrintable",
+        "618622d17baef06602dfe775c980e0b36b6ebae8090d8075f7513bec4b93f64d": "Bool"
+      }
+    },
+    "name": "RGBStd",
+    "types": {
+      "ConsignmentVer": {
+        "Enum": [
+          "v1:1"
+        ]
+      },
+      "Consignmentfalse": {
+        "Struct": [
+          {
+            "name": "version",
+            "ty": {
+              "named": "3fc7d71f88445c8f2c1b97cc5c549466b3b5a697d4ef8f44da9a32677e1f7a82"
+            }
+          },
+          {
+            "name": "transfer",
+            "ty": {
+              "extern": {
+                "libId": "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a",
+                "semId": "618622d17baef06602dfe775c980e0b36b6ebae8090d8075f7513bec4b93f64d"
+              }
+            }
+          },
+          {
+            "name": "terminals",
+            "ty": {
+              "inline": {
+                "Map": [
+                  {
+                    "extern": {
+                      "libId": "c7f87ea4a227de79fdf607b8634e04e12de3039f8cb5d496ae6bbd9b552ec32a",
+                      "semId": "037b93b53d1a852e0759012577cdb641f008ad4ee700586183b5c04abde0025c"
+                    }
+                  },
+                  {
+                    "named": "53bb757955712a45807e0097564e7a3de59977187201eef274b08b6de2561236"
+                  },
+                  {
+                    "max": 65535,
+                    "min": 0
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "genesis",
+            "ty": {
+              "extern": {
+                "libId": "c7f87ea4a227de79fdf607b8634e04e12de3039f8cb5d496ae6bbd9b552ec32a",
+                "semId": "fe05011f305a7bd07c3d5e9226c2fa96e60fabc7128fe9b360e65484fa7a1ae4"
+              }
+            }
+          },
+          {
+            "name": "bundles",
+            "ty": {
+              "inline": {
+                "List": [
+                  {
+                    "named": "16304e1ded6c1aed85a79c80192f8485d7664ff99e3112c2e4d53d630068feba"
+                  },
+                  {
+                    "max": 4294967295,
+                    "min": 0
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "Consignmenttrue": {
+        "Struct": [
+          {
+            "name": "version",
+            "ty": {
+              "named": "3fc7d71f88445c8f2c1b97cc5c549466b3b5a697d4ef8f44da9a32677e1f7a82"
+            }
+          },
+          {
+            "name": "transfer",
+            "ty": {
+              "extern": {
+                "libId": "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a",
+                "semId": "618622d17baef06602dfe775c980e0b36b6ebae8090d8075f7513bec4b93f64d"
+              }
+            }
+          },
+          {
+            "name": "terminals",
+            "ty": {
+              "inline": {
+                "Map": [
+                  {
+                    "extern": {
+                      "libId": "c7f87ea4a227de79fdf607b8634e04e12de3039f8cb5d496ae6bbd9b552ec32a",
+                      "semId": "037b93b53d1a852e0759012577cdb641f008ad4ee700586183b5c04abde0025c"
+                    }
+                  },
+                  {
+                    "named": "53bb757955712a45807e0097564e7a3de59977187201eef274b08b6de2561236"
+                  },
+                  {
+                    "max": 65535,
+                    "min": 0
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "genesis",
+            "ty": {
+              "extern": {
+                "libId": "c7f87ea4a227de79fdf607b8634e04e12de3039f8cb5d496ae6bbd9b552ec32a",
+                "semId": "fe05011f305a7bd07c3d5e9226c2fa96e60fabc7128fe9b360e65484fa7a1ae4"
+              }
+            }
+          },
+          {
+            "name": "bundles",
+            "ty": {
+              "inline": {
+                "List": [
+                  {
+                    "named": "16304e1ded6c1aed85a79c80192f8485d7664ff99e3112c2e4d53d630068feba"
+                  },
+                  {
+                    "max": 4294967295,
+                    "min": 0
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "TerminalSeals": {
+        "Tuple": [
+          {
+            "inline": {
+              "List": [
+                {
+                  "extern": {
+                    "libId": "c7f87ea4a227de79fdf607b8634e04e12de3039f8cb5d496ae6bbd9b552ec32a",
+                    "semId": "cbc2b3fc731df7d1a6f2bf5aad8d010b94acf895870861a09207240524e379d4"
+                  }
+                },
+                {
+                  "max": 65535,
+                  "min": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "WitnessBundle": {
+        "Struct": [
+          {
+            "name": "tx",
+            "ty": {
+              "extern": {
+                "libId": "e5b79918d1d9d9b67976ea95901e73d44426ac7a2f944971d18fe7b83c8eb702",
+                "semId": "c57b219abff7396e724680ad45562f7ceca16c6e3f26dddcfffc7e6c03e6dc44"
+              }
+            }
+          },
+          {
+            "name": "spvProof",
+            "ty": {
+              "inline": {
+                "Union": {
+                  "none:0": {
+                    "inline": {
+                      "Primitive": 0
+                    }
+                  },
+                  "some:1": {
+                    "inline": {
+                      "Tuple": [
+                        {
+                          "extern": {
+                            "libId": "15957095c109a742e108980253a6b0bd7f514e8d924f71b985811a8042428d40",
+                            "semId": "692a599f3b5ac844d3861c947600241b2a9d9a59013f2572513a7f09b3e7d642"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "anchor",
+            "ty": {
+              "extern": {
+                "libId": "15957095c109a742e108980253a6b0bd7f514e8d924f71b985811a8042428d40",
+                "semId": "833a88f44775fae61efcfc06f6876bad027f86eed05a8ed4e8fb89e067ba2687"
+              }
+            }
+          },
+          {
+            "name": "bundle",
+            "ty": {
+              "extern": {
+                "libId": "c7f87ea4a227de79fdf607b8634e04e12de3039f8cb5d496ae6bbd9b552ec32a",
+                "semId": "460c4b863f070c527825c2d53f07d08eb4786c8a981a80ce12e72c75880502f8"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "namedSemIds": {
+    "ConsignmentVer": "3fc7d71f88445c8f2c1b97cc5c549466b3b5a697d4ef8f44da9a32677e1f7a82",
+    "Consignmentfalse": "f0f9803ceb9b89365f86a600c5533bb13bc95edc5333d3cd88ff1a1e79c6df2f",
+    "Consignmenttrue": "c779fd94307946f63183c6084698194719a1c6524b0b686a72fee601b3398fad",
+    "TerminalSeals": "53bb757955712a45807e0097564e7a3de59977187201eef274b08b6de2561236",
+    "WitnessBundle": "16304e1ded6c1aed85a79c80192f8485d7664ff99e3112c2e4d53d630068feba"
+  }
+}

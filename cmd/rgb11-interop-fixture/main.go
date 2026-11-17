@@ -58,7 +58,11 @@ func main() {
 	var secrets [][32]byte
 	for _, terminal := range terminals.Unwrap().Entries {
 		for _, item := range terminal.Value.Unwrap().Items {
-			raw, ok := item.Bytes()
+			item = item.Unwrap()
+			if item.Inner == nil || item.Name != "concealed" {
+				fail(fmt.Errorf("expected concealed terminal"))
+			}
+			raw, ok := item.Inner.Bytes()
 			if !ok || len(raw) != 32 {
 				fail(fmt.Errorf("invalid terminal secret"))
 			}

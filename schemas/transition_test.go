@@ -22,8 +22,7 @@ func TestValidateOfficialNiaTransitionVector(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	schema, _ := container.Value.Field("schema")
-	types, _ := container.Value.Field("types")
+	schema, types := container.SchemaValues()
 	encoded, _ := hex.DecodeString(transitionHex)
 	registry, _ := strict_types.RC11Registry()
 	transition, err := registry.Decode("RGBCommit", "Transition", encoded)
@@ -54,8 +53,7 @@ func TestNiaTransitionRejectsUnbalancedResolvedInput(t *testing.T) {
 	const transitionHex = "0000934bec6bace308b61f9ebbbadee9ee26fa99d88549e7394437394532488936ec2a00000000000000102700000100934bec6bace308b61f9ebbbadee9ee26fa99d88549e7394437394532488936eca00f00000100a00f010100000001000000080706050403020108a08601000000000000"
 	armored, _ := os.ReadFile("../testvectors/rc11/nia-example.rgba")
 	container, _ := consignment.DecodeArmor(string(armored))
-	schema, _ := container.Value.Field("schema")
-	types, _ := container.Value.Field("types")
+	schema, types := container.SchemaValues()
 	encoded, _ := hex.DecodeString(transitionHex)
 	registry, _ := strict_types.RC11Registry()
 	transition, _ := registry.Decode("RGBCommit", "Transition", encoded)

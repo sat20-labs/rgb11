@@ -1,0 +1,266 @@
+[
+  {
+    "name": "nia-valid",
+    "outcome": "valid",
+    "official_outcome": "valid",
+    "payload_sha256": "78f123070e173fb655d6cb033e3c2ea9311fe8f4832d4cd174f800d247b4a06f"
+  },
+  {
+    "name": "nia-mined",
+    "outcome": "valid",
+    "official_outcome": "valid",
+    "payload_sha256": "78f123070e173fb655d6cb033e3c2ea9311fe8f4832d4cd174f800d247b4a06f"
+  },
+  {
+    "name": "nia-archived",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "78f123070e173fb655d6cb033e3c2ea9311fe8f4832d4cd174f800d247b4a06f"
+  },
+  {
+    "name": "nia-unresolved",
+    "outcome": "evidence_error",
+    "official_outcome": "evidence_error",
+    "payload_sha256": "78f123070e173fb655d6cb033e3c2ea9311fe8f4832d4cd174f800d247b4a06f"
+  },
+  {
+    "name": "nia-witness-mismatch",
+    "outcome": "evidence_error",
+    "official_outcome": "evidence_error",
+    "payload_sha256": "78f123070e173fb655d6cb033e3c2ea9311fe8f4832d4cd174f800d247b4a06f"
+  },
+  {
+    "name": "nia-invalid-state",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "3cec37871f152fab8ce3172a71da7df33cb7170c2181dbb622334787fe955881"
+  },
+  {
+    "name": "nia-missing-history",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "5514983c3fd32b336b5cf721f835ea54f63536916682818cc44b480c94568d38"
+  },
+  {
+    "name": "nia-seal-mismatch",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "2a683486672ba93cbdd6f1d534caaa4eeb8170348db624ae33c98dbd87af9d68"
+  },
+  {
+    "name": "nia-anchor-mismatch",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "2e8b8b074530b1e6ffe46301c1aa282aab3935de6525bdb4cf02e2a64e4f8fa6"
+  },
+  {
+    "name": "ifa-valid",
+    "outcome": "valid",
+    "official_outcome": "valid",
+    "payload_sha256": "4d62385251e1974f2fac45b0fd76baca946f34a96b1acab8fdddfbc26c55b170"
+  },
+  {
+    "name": "ifa-mined",
+    "outcome": "valid",
+    "official_outcome": "valid",
+    "payload_sha256": "4d62385251e1974f2fac45b0fd76baca946f34a96b1acab8fdddfbc26c55b170"
+  },
+  {
+    "name": "ifa-archived",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "4d62385251e1974f2fac45b0fd76baca946f34a96b1acab8fdddfbc26c55b170"
+  },
+  {
+    "name": "ifa-unresolved",
+    "outcome": "evidence_error",
+    "official_outcome": "evidence_error",
+    "payload_sha256": "4d62385251e1974f2fac45b0fd76baca946f34a96b1acab8fdddfbc26c55b170"
+  },
+  {
+    "name": "ifa-witness-mismatch",
+    "outcome": "evidence_error",
+    "official_outcome": "evidence_error",
+    "payload_sha256": "4d62385251e1974f2fac45b0fd76baca946f34a96b1acab8fdddfbc26c55b170"
+  },
+  {
+    "name": "ifa-invalid-state",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "31195a8514a3822321c593c2294a6ccfb05fed903c2ce24e27887dbafea0615c"
+  },
+  {
+    "name": "ifa-missing-history",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "0340edf6c79c6367dda50d289db90f6fbcf9975b51571fb01dc692629b2991bd"
+  },
+  {
+    "name": "ifa-seal-mismatch",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "4bec46b504388fb48a42414390fa6866c90143c7332e94200fbe5eb3adce4dc9"
+  },
+  {
+    "name": "ifa-anchor-mismatch",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "25c2a94d507fa17d2c5966d08aabe3c3d1b4d5e8564b9969feaf3a5fa8e68678"
+  },
+  {
+    "name": "cfa-valid",
+    "outcome": "valid",
+    "official_outcome": "valid",
+    "payload_sha256": "c1249f6e7446cd5cf234e41d6b9f1895641c8a5ad227598843c781a328c32698"
+  },
+  {
+    "name": "cfa-mined",
+    "outcome": "valid",
+    "official_outcome": "valid",
+    "payload_sha256": "c1249f6e7446cd5cf234e41d6b9f1895641c8a5ad227598843c781a328c32698"
+  },
+  {
+    "name": "cfa-archived",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "c1249f6e7446cd5cf234e41d6b9f1895641c8a5ad227598843c781a328c32698"
+  },
+  {
+    "name": "cfa-unresolved",
+    "outcome": "evidence_error",
+    "official_outcome": "evidence_error",
+    "payload_sha256": "c1249f6e7446cd5cf234e41d6b9f1895641c8a5ad227598843c781a328c32698"
+  },
+  {
+    "name": "cfa-witness-mismatch",
+    "outcome": "evidence_error",
+    "official_outcome": "evidence_error",
+    "payload_sha256": "c1249f6e7446cd5cf234e41d6b9f1895641c8a5ad227598843c781a328c32698"
+  },
+  {
+    "name": "cfa-invalid-state",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "1050229d0580dd7626c084b3c049aa39a8d36b6bf12ed5df234c9971785f3bed"
+  },
+  {
+    "name": "cfa-missing-history",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "0f8fcc7b2391c14696691898f5a90f04584761ef3ec09ec8bb12924ab2588e16"
+  },
+  {
+    "name": "cfa-seal-mismatch",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "46eeb3acf11f561a9f55bd0df4c8301004e6250bff1ba27c01f9fa3aaf293b8f"
+  },
+  {
+    "name": "cfa-anchor-mismatch",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "8c730082aec49bc3e5fc8e3db271c9c00e3a47fea487a7d99ec102239e7e1bc3"
+  },
+  {
+    "name": "uda-valid",
+    "outcome": "valid",
+    "official_outcome": "valid",
+    "payload_sha256": "811081cf1d9457d5af836434d2f5b57c6fc28f26f21785e1b43e88399998e770"
+  },
+  {
+    "name": "uda-mined",
+    "outcome": "valid",
+    "official_outcome": "valid",
+    "payload_sha256": "811081cf1d9457d5af836434d2f5b57c6fc28f26f21785e1b43e88399998e770"
+  },
+  {
+    "name": "uda-archived",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "811081cf1d9457d5af836434d2f5b57c6fc28f26f21785e1b43e88399998e770"
+  },
+  {
+    "name": "uda-unresolved",
+    "outcome": "evidence_error",
+    "official_outcome": "evidence_error",
+    "payload_sha256": "811081cf1d9457d5af836434d2f5b57c6fc28f26f21785e1b43e88399998e770"
+  },
+  {
+    "name": "uda-witness-mismatch",
+    "outcome": "evidence_error",
+    "official_outcome": "evidence_error",
+    "payload_sha256": "811081cf1d9457d5af836434d2f5b57c6fc28f26f21785e1b43e88399998e770"
+  },
+  {
+    "name": "uda-invalid-state",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "35f6d45ed617b97164acf94772ec17775b66b86e3b394105447a1fdd3ce90697"
+  },
+  {
+    "name": "uda-missing-history",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "6812640d1637cd36baf6eeb8efe32cf2d51d7bb4bd27cc7c5d2a376d46e9f0dd"
+  },
+  {
+    "name": "uda-seal-mismatch",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "6f87ffc9bba401c8897de2bff0cbf85fb3b66e0180964f76af30fe053f2beab2"
+  },
+  {
+    "name": "uda-anchor-mismatch",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "f78d4716edb7573bdaedd105a638b216fcc26df5fe61c1b22be08a2f26033587"
+  },
+  {
+    "name": "ifa-inflate-valid",
+    "outcome": "valid",
+    "official_outcome": "valid",
+    "payload_sha256": "0b04048005f03550e1e4eed537c0406eb481b93b9d0dd8e41d4388a17e5261ac"
+  },
+  {
+    "name": "ifa-inflate-excess",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "ec6d25aba204a5f8940d8c5e70c327eae081162f8760da45eec3188bab320f9b"
+  },
+  {
+    "name": "ifa-inflate-no-right",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "cf5219de64e9aad5f9042879869cb99da8e20f1478338ebaba01b6423a34a4cf"
+  },
+  {
+    "name": "truncated",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "370a02be6f1d1f2a6fb9910582f519de9ca62fbbc2fb59d5ad4feb7ac9d3d4db"
+  },
+  {
+    "name": "trailing-byte",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "f651b076b4f4cecc0a6ed12de1e19249fda46b6d95a911a3304b6369e9f90034"
+  },
+  {
+    "name": "invalid-enum",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "3cc62e1c640e4391f1fec94bc1bd99b3d84960945aee7e23977993c0ad6c8652"
+  },
+  {
+    "name": "noncanonical-map",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "42738cede2c9b71456f0cf51d7c8115ec03579bed768578d91b4b114f89d8189"
+  },
+  {
+    "name": "nia-official-transfer",
+    "outcome": "valid",
+    "official_outcome": "valid",
+    "payload_sha256": "7494212873223de4d22ece6579eefe306603e21bd71a710e7776db25e86de401"
+  }
+]

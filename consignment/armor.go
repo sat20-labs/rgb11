@@ -17,11 +17,11 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-ops
-// Upstream-Version: 0.11.1
-// Upstream-Commit: 8bcdbf2fd706782948a4cbd799639709a4ed10d9
+// Upstream-Version: 0.11.2-rc.1
+// Upstream-Commit: 55918e00629fe103d0de1e7392bf3a20dec305d8
 // Upstream-File: src/containers/consignment.rs
-// Upstream-File-SHA256: 27043a55133493c7d3f5e16f488fcd4d46308625e9acd11393f42bc41f3d4740
-// Translation-Revision: 1
+// Upstream-File-SHA256: 5086a2c72e82a2cb115321986a2aa6cf380ed5d9e351dc35f9fb837d83a39a51
+// Translation-Revision: 2
 
 const (
 	plateTitle         = "RGB CONSIGNMENT"

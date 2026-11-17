@@ -32,7 +32,11 @@ func TestBuildOfficialTransferConsignment(t *testing.T) {
 	for _, terminal := range terminals.Unwrap().Entries {
 		secretSet := terminal.Value.Unwrap()
 		for _, item := range secretSet.Items {
-			raw, ok := item.Bytes()
+			item = item.Unwrap()
+			if item.Kind != strict_types.ValueUnion || item.Name != "concealed" || item.Inner == nil {
+				t.Fatal("invalid v1 terminal builder seal")
+			}
+			raw, ok := item.Inner.Bytes()
 			if !ok || len(raw) != 32 {
 				t.Fatal("invalid official terminal secret")
 			}
@@ -45,7 +49,7 @@ func TestBuildOfficialTransferConsignment(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	registry, err := strict_types.RC11Registry()
+	registry, err := strict_types.RC1Registry()
 	if err != nil {
 		t.Fatal(err)
 	}

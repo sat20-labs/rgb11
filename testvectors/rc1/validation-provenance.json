@@ -1,0 +1,15 @@
+{
+  "protocol_oracle": "rgb-protocol 0.11.2-rc.1 exact pinned release set",
+  "source_candidate_sha256": "4c857d6c02df3993a8da4b51b77b899ec6bc0219aa8ce646a2007f61318cfb19",
+  "case_count": 44,
+  "interop_output_sha256": "c7f7ea050a52fda55acd6b2eb6b12824eb621fb73d9c5940eaee8cc66442be37",
+  "differential_output_sha256": "51ce29108656e08c71f165c01d97815b426c49b215ff4e2fd789024517012d78",
+  "vector_result": {
+    "status": "ok",
+    "oracleVectors": 75,
+    "goDifferentialVectors": 45,
+    "oracleCanonicalSHA256": "80aad8e79cc1d6fb887f3761456710af93b2889447205316c519f3e90fb4247e"
+  },
+  "verification": "reference/check_interop.mjs completed with all official/Go/expected outcomes equal and all parsable strict payload bytes equal",
+  "historical_corpus": "testvectors/rc11/validation-cases.json retained unchanged"
+}

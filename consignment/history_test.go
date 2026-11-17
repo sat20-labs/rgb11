@@ -4,7 +4,6 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/sat20-labs/rgb11/operations"
 	"github.com/sat20-labs/rgb11/strict_types"
 )
 
@@ -59,7 +58,7 @@ func TestValidateHistoryPreservesTerminalBinding(t *testing.T) {
 	c, resolver := loadValidationVector(t)
 	terminals := unwrapPointer(fieldPointer(&c.Value, "terminals"))
 	terminals.Entries = []strict_types.Entry{{Key: strict_types.Value{Kind: strict_types.ValueBytes, Raw: make([]byte, 32)}}}
-	if err := c.ValidateHistory(resolver); !errors.Is(err, operations.ErrInvalidBundle) {
+	if err := c.ValidateHistory(resolver); !errors.Is(err, ErrTerminalMismatch) {
 		t.Fatalf("absent terminal bundle accepted as history: %v", err)
 	}
 }

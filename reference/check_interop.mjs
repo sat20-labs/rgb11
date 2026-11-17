@@ -36,7 +36,7 @@ try {
 	'--validation-dir', validationDir,
   ], { ...process.env, GOCACHE: process.env.GOCACHE || join(temp, 'go-build') }))
   const rustBase = [
-    'run', '--manifest-path', 'reference/rust/Cargo.toml', '--locked', '--quiet', '--bin', 'rgb11-reference', '--',
+    'run', '-j1', '--manifest-path', 'reference/rust/Cargo.toml', '--locked', '--quiet', '--bin', 'rgb11-reference', '--',
   ]
   const cases = JSON.parse(readFileSync(join(validationDir, 'cases.json'), 'utf8'))
   const original = cases.find(item => item.name === 'nia-official-transfer')
@@ -81,7 +81,7 @@ try {
   }
   console.log(JSON.stringify({
     status: 'ok',
-    protocolOracle: 'rgb-protocol 0.11.1 stable release set',
+    protocolOracle: 'rgb-protocol 0.11.2-rc.1 exact pinned release set',
     transfer: { ...rustTransfer, payload_hex: undefined },
     invoice: rustInvoice.invoice,
 	regtestContract: rustRegtestContract,

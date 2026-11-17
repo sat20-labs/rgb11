@@ -1,0 +1,885 @@
+{
+  "id": "0554d6f91fc2ca75cfef468e961c176bc49b5e4b66aeef75daf5b5ced232c619",
+  "library": {
+    "dependencies": [
+      {
+        "id": "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a",
+        "name": "Std"
+      },
+      {
+        "id": "e5b79918d1d9d9b67976ea95901e73d44426ac7a2f944971d18fe7b83c8eb702",
+        "name": "Bitcoin"
+      }
+    ],
+    "extern_types": {
+      "Bitcoin": {
+        "21e33e43c5aa5cf2292753a338c167ed3b639c4dd9cebda98f346917bac94375": "Vout",
+        "a38242f3cbd7d1d0a112da8de1602f56d4f86f0ec4c476c5c068594c4b046556": "Txid",
+        "e86a40cd5c25f9bde284ff69a51132a7412b2155bd0e5612c1bfe3849560c506": "Outpoint"
+      },
+      "Std": {
+        "48be23172ae884459ae78334a0063f09fa0e317bea8b233ce782a38875e796b8": "AsciiPrintable",
+        "5f5e26e5c5053c1b4544515bc6a0653da02a0791fb31116d71a4fad916e15355": "AlphaNum",
+        "822380f475f0edb4b5dc517991de7390ada2dbb3752c4c066851aa01630296c2": "Alpha",
+        "f9170804ddae0479f8d5af74ab3bd202e6ea4172d9a9b93707151adb7fc40ca1": "AlphaSmall"
+      }
+    },
+    "name": "RGBContract",
+    "types": {
+      "Allocation": {
+        "Tuple": [
+          {
+            "named": "65015643e4488cf3f714340179d725e828f2c04bfc41cc3b27f6054fda37731d"
+          },
+          {
+            "named": "19ebe69d137048e1596fc1e7e950af0a64c1765f29e41224ab2d2bf4e7605c77"
+          }
+        ]
+      },
+      "Amount": {
+        "Tuple": [
+          {
+            "inline": {
+              "Primitive": 8
+            }
+          }
+        ]
+      },
+      "Article": {
+        "Tuple": [
+          {
+            "inline": {
+              "Tuple": [
+                {
+                  "extern": {
+                    "libId": "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a",
+                    "semId": "822380f475f0edb4b5dc517991de7390ada2dbb3752c4c066851aa01630296c2"
+                  }
+                },
+                {
+                  "inline": {
+                    "List": [
+                      {
+                        "extern": {
+                          "libId": "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a",
+                          "semId": "5f5e26e5c5053c1b4544515bc6a0653da02a0791fb31116d71a4fad916e15355"
+                        }
+                      },
+                      {
+                        "max": 31,
+                        "min": 0
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "AssetSpec": {
+        "Struct": [
+          {
+            "name": "ticker",
+            "ty": {
+              "named": "5b772c8eb15fd74700c79241f60f8fda37e736b3fd462ab017ce4d454efa81aa"
+            }
+          },
+          {
+            "name": "name",
+            "ty": {
+              "named": "805ec5bc5312c84190445da16aa1c08a09e300e8323acfae6a23420a29ad003d"
+            }
+          },
+          {
+            "name": "details",
+            "ty": {
+              "inline": {
+                "Union": {
+                  "none:0": {
+                    "inline": {
+                      "Primitive": 0
+                    }
+                  },
+                  "some:1": {
+                    "inline": {
+                      "Tuple": [
+                        {
+                          "named": "3f2b72b7c4af1a630cb6d3ff088baf351093ee465b9e7d472a610082e449d7e4"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "precision",
+            "ty": {
+              "named": "5d03c4178da98e7e3f3af343e3997d74201d11f42732cfbea2b04b8e3ff15f22"
+            }
+          }
+        ]
+      },
+      "Attachment": {
+        "Struct": [
+          {
+            "name": "type",
+            "ty": {
+              "named": "b10ddefe8020add8a0ca08292150abb13c514d76de5168c1c97105a27e676660"
+            }
+          },
+          {
+            "name": "digest",
+            "ty": {
+              "inline": {
+                "Array": [
+                  {
+                    "inline": {
+                      "Primitive": 64
+                    }
+                  },
+                  32
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "AttachmentName": {
+        "Tuple": [
+          {
+            "inline": {
+              "List": [
+                {
+                  "extern": {
+                    "libId": "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a",
+                    "semId": "48be23172ae884459ae78334a0063f09fa0e317bea8b233ce782a38875e796b8"
+                  }
+                },
+                {
+                  "max": 20,
+                  "min": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "AttachmentType": {
+        "Struct": [
+          {
+            "name": "id",
+            "ty": {
+              "inline": {
+                "Primitive": 1
+              }
+            }
+          },
+          {
+            "name": "name",
+            "ty": {
+              "named": "4eb17198dace6eab335df297084e11d28211661717d5b9272a8e6f751eb16c6d"
+            }
+          }
+        ]
+      },
+      "BurnMeta": {
+        "Struct": [
+          {
+            "name": "burnProofs",
+            "ty": {
+              "inline": {
+                "Set": [
+                  {
+                    "named": "0ed21a3b1985f8f55f1affc7261d551f6bab4bf206cdc448fdcb97b7c44809cd"
+                  },
+                  {
+                    "max": 65535,
+                    "min": 0
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ContractSpec": {
+        "Struct": [
+          {
+            "name": "article",
+            "ty": {
+              "inline": {
+                "Union": {
+                  "none:0": {
+                    "inline": {
+                      "Primitive": 0
+                    }
+                  },
+                  "some:1": {
+                    "inline": {
+                      "Tuple": [
+                        {
+                          "named": "76fff03d2ac1e46969c0fdeb766a29ac9aac98a44e90f88dabc0cf38eb7c2d5f"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "name",
+            "ty": {
+              "named": "805ec5bc5312c84190445da16aa1c08a09e300e8323acfae6a23420a29ad003d"
+            }
+          },
+          {
+            "name": "details",
+            "ty": {
+              "inline": {
+                "Union": {
+                  "none:0": {
+                    "inline": {
+                      "Primitive": 0
+                    }
+                  },
+                  "some:1": {
+                    "inline": {
+                      "Tuple": [
+                        {
+                          "named": "3f2b72b7c4af1a630cb6d3ff088baf351093ee465b9e7d472a610082e449d7e4"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "precision",
+            "ty": {
+              "named": "5d03c4178da98e7e3f3af343e3997d74201d11f42732cfbea2b04b8e3ff15f22"
+            }
+          }
+        ]
+      },
+      "ContractTerms": {
+        "Struct": [
+          {
+            "name": "text",
+            "ty": {
+              "named": "18cb946f1293cf180e9d78dcc65bc59b472ffffeadfbf58db198cc8328f64b01"
+            }
+          },
+          {
+            "name": "media",
+            "ty": {
+              "inline": {
+                "Union": {
+                  "none:0": {
+                    "inline": {
+                      "Primitive": 0
+                    }
+                  },
+                  "some:1": {
+                    "inline": {
+                      "Tuple": [
+                        {
+                          "named": "43aa7fc5f6f5644fe5a2ae5e1aa99042cdeb879442e34c723ff5827fb133de8a"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Details": {
+        "Tuple": [
+          {
+            "inline": {
+              "List": [
+                {
+                  "inline": "UnicodeChar"
+                },
+                {
+                  "max": 255,
+                  "min": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "EmbeddedMedia": {
+        "Struct": [
+          {
+            "name": "type",
+            "ty": {
+              "named": "b10ddefe8020add8a0ca08292150abb13c514d76de5168c1c97105a27e676660"
+            }
+          },
+          {
+            "name": "data",
+            "ty": {
+              "inline": {
+                "List": [
+                  {
+                    "inline": {
+                      "Primitive": 64
+                    }
+                  },
+                  {
+                    "max": 65535,
+                    "min": 0
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "IssueMeta": {
+        "Struct": [
+          {
+            "name": "reserves",
+            "ty": {
+              "inline": {
+                "Set": [
+                  {
+                    "named": "0ed21a3b1985f8f55f1affc7261d551f6bab4bf206cdc448fdcb97b7c44809cd"
+                  },
+                  {
+                    "max": 65535,
+                    "min": 0
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "MediaRegName": {
+        "Tuple": [
+          {
+            "inline": {
+              "Tuple": [
+                {
+                  "extern": {
+                    "libId": "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a",
+                    "semId": "f9170804ddae0479f8d5af74ab3bd202e6ea4172d9a9b93707151adb7fc40ca1"
+                  }
+                },
+                {
+                  "inline": {
+                    "List": [
+                      {
+                        "named": "3cd1a29dccad9b917b26305f89a8a4fb2118302a4e73c5ac0a780de6ab005e73"
+                      },
+                      {
+                        "max": 63,
+                        "min": 0
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "MediaType": {
+        "Struct": [
+          {
+            "name": "type",
+            "ty": {
+              "named": "1cb0758e14c2008c0f008ce6d2d41e9e1937e1cd0f9914c59a7e29e1ce7ba0bb"
+            }
+          },
+          {
+            "name": "subtype",
+            "ty": {
+              "inline": {
+                "Union": {
+                  "none:0": {
+                    "inline": {
+                      "Primitive": 0
+                    }
+                  },
+                  "some:1": {
+                    "inline": {
+                      "Tuple": [
+                        {
+                          "named": "1cb0758e14c2008c0f008ce6d2d41e9e1937e1cd0f9914c59a7e29e1ce7ba0bb"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "charset",
+            "ty": {
+              "inline": {
+                "Union": {
+                  "none:0": {
+                    "inline": {
+                      "Primitive": 0
+                    }
+                  },
+                  "some:1": {
+                    "inline": {
+                      "Tuple": [
+                        {
+                          "named": "1cb0758e14c2008c0f008ce6d2d41e9e1937e1cd0f9914c59a7e29e1ce7ba0bb"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "MimeChar": {
+        "Enum": [
+          "excl:33",
+          "hash:35",
+          "dollar:36",
+          "amp:38",
+          "plus:43",
+          "dash:45",
+          "dot:46",
+          "zero:48",
+          "one:49",
+          "two:50",
+          "three:51",
+          "four:52",
+          "five:53",
+          "six:54",
+          "seven:55",
+          "eight:56",
+          "nine:57",
+          "caret:94",
+          "lodash:95",
+          "a:97",
+          "b:98",
+          "c:99",
+          "d:100",
+          "e:101",
+          "f:102",
+          "g:103",
+          "h:104",
+          "i:105",
+          "j:106",
+          "k:107",
+          "l:108",
+          "m:109",
+          "n:110",
+          "o:111",
+          "p:112",
+          "q:113",
+          "r:114",
+          "s:115",
+          "t:116",
+          "u:117",
+          "v:118",
+          "w:119",
+          "x:120",
+          "y:121",
+          "z:122"
+        ]
+      },
+      "Name": {
+        "Tuple": [
+          {
+            "inline": {
+              "Tuple": [
+                {
+                  "extern": {
+                    "libId": "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a",
+                    "semId": "48be23172ae884459ae78334a0063f09fa0e317bea8b233ce782a38875e796b8"
+                  }
+                },
+                {
+                  "inline": {
+                    "List": [
+                      {
+                        "extern": {
+                          "libId": "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a",
+                          "semId": "48be23172ae884459ae78334a0063f09fa0e317bea8b233ce782a38875e796b8"
+                        }
+                      },
+                      {
+                        "max": 39,
+                        "min": 0
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "OwnedFraction": {
+        "Tuple": [
+          {
+            "inline": {
+              "Primitive": 8
+            }
+          }
+        ]
+      },
+      "Precision": {
+        "Enum": [
+          "indivisible:0",
+          "deci:1",
+          "centi:2",
+          "milli:3",
+          "deciMilli:4",
+          "centiMilli:5",
+          "micro:6",
+          "deciMicro:7",
+          "centiMicro:8",
+          "nano:9",
+          "deciNano:10",
+          "centiNano:11",
+          "pico:12",
+          "deciPico:13",
+          "centiPico:14",
+          "femto:15",
+          "deciFemto:16",
+          "centiFemto:17",
+          "atto:18"
+        ]
+      },
+      "ProofOfReserves": {
+        "Struct": [
+          {
+            "name": "utxo",
+            "ty": {
+              "extern": {
+                "libId": "e5b79918d1d9d9b67976ea95901e73d44426ac7a2f944971d18fe7b83c8eb702",
+                "semId": "e86a40cd5c25f9bde284ff69a51132a7412b2155bd0e5612c1bfe3849560c506"
+              }
+            }
+          },
+          {
+            "name": "proof",
+            "ty": {
+              "inline": {
+                "List": [
+                  {
+                    "inline": {
+                      "Primitive": 64
+                    }
+                  },
+                  {
+                    "max": 65535,
+                    "min": 0
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "RejectListUrl": {
+        "Tuple": [
+          {
+            "inline": {
+              "Tuple": [
+                {
+                  "extern": {
+                    "libId": "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a",
+                    "semId": "48be23172ae884459ae78334a0063f09fa0e317bea8b233ce782a38875e796b8"
+                  }
+                },
+                {
+                  "inline": {
+                    "List": [
+                      {
+                        "extern": {
+                          "libId": "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a",
+                          "semId": "48be23172ae884459ae78334a0063f09fa0e317bea8b233ce782a38875e796b8"
+                        }
+                      },
+                      {
+                        "max": 7999,
+                        "min": 0
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "RicardianContract": {
+        "Tuple": [
+          {
+            "inline": {
+              "List": [
+                {
+                  "inline": "UnicodeChar"
+                },
+                {
+                  "max": 65535,
+                  "min": 0
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "Ticker": {
+        "Tuple": [
+          {
+            "inline": {
+              "Tuple": [
+                {
+                  "extern": {
+                    "libId": "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a",
+                    "semId": "822380f475f0edb4b5dc517991de7390ada2dbb3752c4c066851aa01630296c2"
+                  }
+                },
+                {
+                  "inline": {
+                    "List": [
+                      {
+                        "extern": {
+                          "libId": "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a",
+                          "semId": "5f5e26e5c5053c1b4544515bc6a0653da02a0791fb31116d71a4fad916e15355"
+                        }
+                      },
+                      {
+                        "max": 7,
+                        "min": 0
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "TokenData": {
+        "Struct": [
+          {
+            "name": "index",
+            "ty": {
+              "named": "65015643e4488cf3f714340179d725e828f2c04bfc41cc3b27f6054fda37731d"
+            }
+          },
+          {
+            "name": "ticker",
+            "ty": {
+              "inline": {
+                "Union": {
+                  "none:0": {
+                    "inline": {
+                      "Primitive": 0
+                    }
+                  },
+                  "some:1": {
+                    "inline": {
+                      "Tuple": [
+                        {
+                          "named": "5b772c8eb15fd74700c79241f60f8fda37e736b3fd462ab017ce4d454efa81aa"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "name",
+            "ty": {
+              "inline": {
+                "Union": {
+                  "none:0": {
+                    "inline": {
+                      "Primitive": 0
+                    }
+                  },
+                  "some:1": {
+                    "inline": {
+                      "Tuple": [
+                        {
+                          "named": "805ec5bc5312c84190445da16aa1c08a09e300e8323acfae6a23420a29ad003d"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "details",
+            "ty": {
+              "inline": {
+                "Union": {
+                  "none:0": {
+                    "inline": {
+                      "Primitive": 0
+                    }
+                  },
+                  "some:1": {
+                    "inline": {
+                      "Tuple": [
+                        {
+                          "named": "3f2b72b7c4af1a630cb6d3ff088baf351093ee465b9e7d472a610082e449d7e4"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "preview",
+            "ty": {
+              "inline": {
+                "Union": {
+                  "none:0": {
+                    "inline": {
+                      "Primitive": 0
+                    }
+                  },
+                  "some:1": {
+                    "inline": {
+                      "Tuple": [
+                        {
+                          "named": "0eaaae1a79a70473acc7a68651fd2fc1ff001ed7d2ee4080d9129c8c777182fb"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "media",
+            "ty": {
+              "inline": {
+                "Union": {
+                  "none:0": {
+                    "inline": {
+                      "Primitive": 0
+                    }
+                  },
+                  "some:1": {
+                    "inline": {
+                      "Tuple": [
+                        {
+                          "named": "43aa7fc5f6f5644fe5a2ae5e1aa99042cdeb879442e34c723ff5827fb133de8a"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "attachments",
+            "ty": {
+              "inline": {
+                "Map": [
+                  {
+                    "inline": {
+                      "Primitive": 1
+                    }
+                  },
+                  {
+                    "named": "43aa7fc5f6f5644fe5a2ae5e1aa99042cdeb879442e34c723ff5827fb133de8a"
+                  },
+                  {
+                    "max": 20,
+                    "min": 0
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "reserves",
+            "ty": {
+              "inline": {
+                "Union": {
+                  "none:0": {
+                    "inline": {
+                      "Primitive": 0
+                    }
+                  },
+                  "some:1": {
+                    "inline": {
+                      "Tuple": [
+                        {
+                          "named": "0ed21a3b1985f8f55f1affc7261d551f6bab4bf206cdc448fdcb97b7c44809cd"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "TokenIndex": {
+        "Tuple": [
+          {
+            "inline": {
+              "Primitive": 4
+            }
+          }
+        ]
+      }
+    }
+  },
+  "namedSemIds": {
+    "Allocation": "1870edcbec640794b304356cc55c909e7ffd3de152d84c73f2855e5783bbdd59",
+    "Amount": "888c5865633af13b95b7cd1a8d8af2dac1dc140b977251d9d4daf3c7511c8e84",
+    "Article": "76fff03d2ac1e46969c0fdeb766a29ac9aac98a44e90f88dabc0cf38eb7c2d5f",
+    "AssetSpec": "d7fcbee31ef0a85d5f973bda1b0b8c9e7efbcbc5572577382cacd3bdb4218a01",
+    "Attachment": "43aa7fc5f6f5644fe5a2ae5e1aa99042cdeb879442e34c723ff5827fb133de8a",
+    "AttachmentName": "4eb17198dace6eab335df297084e11d28211661717d5b9272a8e6f751eb16c6d",
+    "AttachmentType": "71a6c1e7488abcbc45ad32a0ffcb195d4e2a9daaeedcb0d5e44292b7ddf945d9",
+    "BurnMeta": "318ecaa072870bd95230a9515a6aaa14982bac9e3fb15ea2528eb0405227a7a1",
+    "ContractSpec": "48c193657a4d051126dd4f647ecc99d0c5cd55eaf5f80eb7b577506149ea54c1",
+    "ContractTerms": "5b8bc7543832054a1d22be94226be7538b133a26881cba4613027878e05c6cf7",
+    "Details": "3f2b72b7c4af1a630cb6d3ff088baf351093ee465b9e7d472a610082e449d7e4",
+    "EmbeddedMedia": "0eaaae1a79a70473acc7a68651fd2fc1ff001ed7d2ee4080d9129c8c777182fb",
+    "IssueMeta": "467bac8139b1f513fd37b31e74459d860ab2f67033da9ad472e6da3d1ff38a7b",
+    "MediaRegName": "1cb0758e14c2008c0f008ce6d2d41e9e1937e1cd0f9914c59a7e29e1ce7ba0bb",
+    "MediaType": "b10ddefe8020add8a0ca08292150abb13c514d76de5168c1c97105a27e676660",
+    "MimeChar": "3cd1a29dccad9b917b26305f89a8a4fb2118302a4e73c5ac0a780de6ab005e73",
+    "Name": "805ec5bc5312c84190445da16aa1c08a09e300e8323acfae6a23420a29ad003d",
+    "OwnedFraction": "19ebe69d137048e1596fc1e7e950af0a64c1765f29e41224ab2d2bf4e7605c77",
+    "Precision": "5d03c4178da98e7e3f3af343e3997d74201d11f42732cfbea2b04b8e3ff15f22",
+    "ProofOfReserves": "0ed21a3b1985f8f55f1affc7261d551f6bab4bf206cdc448fdcb97b7c44809cd",
+    "RejectListUrl": "75759cea945d1a532617e6f30227c91c63bfad8f6fd698b5c72fcca965540e68",
+    "RicardianContract": "18cb946f1293cf180e9d78dcc65bc59b472ffffeadfbf58db198cc8328f64b01",
+    "Ticker": "5b772c8eb15fd74700c79241f60f8fda37e736b3fd462ab017ce4d454efa81aa",
+    "TokenData": "ff2207a991906585c32c815c769d13321dd85c9e136f0dbacb8eb057ebcced56",
+    "TokenIndex": "65015643e4488cf3f714340179d725e828f2c04bfc41cc3b27f6054fda37731d"
+  }
+}

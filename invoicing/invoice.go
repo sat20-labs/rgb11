@@ -1,6 +1,7 @@
 package invoicing
 
 import (
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"net/url"
@@ -13,10 +14,10 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-ops
-// Upstream-Version: 0.11.1
-// Upstream-Commit: 8bcdbf2fd706782948a4cbd799639709a4ed10d9
+// Upstream-Version: 0.11.2-rc.1
+// Upstream-Commit: 55918e00629fe103d0de1e7392bf3a20dec305d8
 // Upstream-File: invoice/src/parse.rs
-// Translation-Revision: 1
+// Translation-Revision: 2
 
 const omitted = "~"
 
@@ -24,6 +25,16 @@ type QueryParam struct {
 	Key   string `json:"key"`
 	Value string `json:"value"`
 }
+
+// Encryption is the recipient's consignment encryption preference. The zero
+// value requires encryption, matching the absence of `enc` in an rc1 invoice.
+type Encryption uint8
+
+const (
+	EncryptionRequired Encryption = iota
+	EncryptionUnsupported
+	EncryptionOptional
+)
 
 type Invoice struct {
 	Transports     []Transport           `json:"transports"`
@@ -33,6 +44,8 @@ type Invoice struct {
 	Assignment     *InvoiceState         `json:"assignment,omitempty"`
 	Beneficiary    Beneficiary           `json:"beneficiary"`
 	Expiry         *int64                `json:"expiry,omitempty"`
+	PublicKey      string                `json:"public_key,omitempty"`
+	Encryption     Encryption            `json:"encryption"`
 	UnknownQuery   []QueryParam          `json:"unknown_query,omitempty"`
 }
 
@@ -94,6 +107,21 @@ func Parse(value string) (*Invoice, error) {
 				return nil, fmt.Errorf("%w: expiry %q", ErrInvalidInvoice, param.Value)
 			}
 			invoice.Expiry = &expiry
+		case "pk":
+			key, err := hex.DecodeString(param.Value)
+			if err != nil || len(key) != 32 {
+				return nil, fmt.Errorf("%w: public key %q", ErrInvalidInvoice, param.Value)
+			}
+			invoice.PublicKey = hex.EncodeToString(key)
+		case "enc":
+			switch param.Value {
+			case "0":
+				invoice.Encryption = EncryptionUnsupported
+			case "1":
+				invoice.Encryption = EncryptionOptional
+			default:
+				return nil, fmt.Errorf("%w: encryption %q", ErrInvalidInvoice, param.Value)
+			}
 		case "endpoints":
 			if param.Value == "" {
 				return nil, ErrInvalidTransport
@@ -142,6 +170,15 @@ func (i Invoice) String() string {
 	}
 	if i.Expiry != nil {
 		params = append(params, QueryParam{Key: "expiry", Value: strconv.FormatInt(*i.Expiry, 10)})
+	}
+	if i.PublicKey != "" {
+		params = append(params, QueryParam{Key: "pk", Value: i.PublicKey})
+	}
+	switch i.Encryption {
+	case EncryptionUnsupported:
+		params = append(params, QueryParam{Key: "enc", Value: "0"})
+	case EncryptionOptional:
+		params = append(params, QueryParam{Key: "enc", Value: "1"})
 	}
 	if len(i.Transports) > 0 {
 		values := make([]string, 0, len(i.Transports))
@@ -216,6 +253,15 @@ func percentEncode(value string) string {
 }
 
 func (i Invoice) Validate(now int64) error {
+	if i.PublicKey != "" {
+		key, err := hex.DecodeString(i.PublicKey)
+		if err != nil || len(key) != 32 {
+			return ErrInvalidInvoice
+		}
+	}
+	if i.Encryption > EncryptionOptional {
+		return ErrInvalidInvoice
+	}
 	if i.Beneficiary.String() == "" {
 		return ErrInvalidBeneficiary
 	}

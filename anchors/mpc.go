@@ -11,11 +11,11 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-consensus
-// Upstream-Version: 0.11.1
-// Upstream-Commit: 32a67862aef0f4c7a1fdc7834a3555d702f1bdf0
+// Upstream-Version: 0.11.2-rc.1
+// Upstream-Commit: 56fb6bad6e51908e296cc6c25ad2fecde3f6977f
 // Upstream-File: src/commit_verify/mpc/block.rs
 // Upstream-File: src/commit_verify/mpc/tree.rs
-// Translation-Revision: 1
+// Translation-Revision: 2
 
 const MPCCommitmentTag = "urn:ubideco:mpc:commitment#2024-01-31"
 

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 
 const cargo = process.env.CARGO || 'cargo'
 const run = spawnSync(cargo, [
-  'run',
+  'run', '-j1',
   '--manifest-path', 'reference/rust/Cargo.toml',
   '--locked',
   '--quiet',
@@ -25,7 +25,7 @@ if (run.status !== 0) {
 }
 
 const oracle = JSON.parse(run.stdout)
-const fixture = JSON.parse(readFileSync(new URL('../testvectors/rc11/core.json', import.meta.url), 'utf8'))
+const fixture = JSON.parse(readFileSync(new URL('../testvectors/rc1/core.json', import.meta.url), 'utf8'))
 const canonical = JSON.stringify(oracle)
 const digest = createHash('sha256').update(canonical).digest('hex')
 

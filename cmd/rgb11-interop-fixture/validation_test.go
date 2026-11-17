@@ -27,14 +27,15 @@ func TestFrozenFullValidationCases(t *testing.T) {
 	if len(cases) != 44 {
 		t.Fatalf("full differential cases=%d want=44", len(cases))
 	}
-	goldenRaw, err := os.ReadFile("testvectors/rc11/validation-cases.json")
+	goldenRaw, err := os.ReadFile("testvectors/rc1/validation-cases.json")
 	if err != nil {
 		t.Fatal(err)
 	}
 	var golden []struct {
-		Name    string `json:"name"`
-		Outcome string `json:"outcome"`
-		SHA256  string `json:"payload_sha256"`
+		Name            string `json:"name"`
+		Outcome         string `json:"outcome"`
+		OfficialOutcome string `json:"official_outcome"`
+		SHA256          string `json:"payload_sha256"`
 	}
 	if err := json.Unmarshal(goldenRaw, &golden); err != nil {
 		t.Fatal(err)
@@ -51,7 +52,8 @@ func TestFrozenFullValidationCases(t *testing.T) {
 			t.Fatal(err)
 		}
 		hash := sha256.Sum256(payload)
-		if golden[index].Name != item.Name || golden[index].Outcome != item.GoOutcome || golden[index].SHA256 != hex.EncodeToString(hash[:]) {
+		if golden[index].Name != item.Name || golden[index].Outcome != item.GoOutcome ||
+			golden[index].OfficialOutcome != item.GoOutcome || golden[index].SHA256 != hex.EncodeToString(hash[:]) {
 			t.Fatalf("frozen case changed: %s", item.Name)
 		}
 		if item.Expected != item.GoOutcome {

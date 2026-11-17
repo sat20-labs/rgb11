@@ -1,0 +1,4 @@
+{
+  "expectedConflict": "DependencyMissesType(LibName(\"RGBLogic\"), SemId(Array<32>(d09800ad0d6220533754173f11c68a8a2239d15032e01e11163b4c889e6702ec)), TypeName(\"DbcProof\"))",
+  "note": "No published library ID is replaced or declared equivalent"
+}

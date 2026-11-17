@@ -3,11 +3,11 @@ package consensus
 import "encoding/binary"
 
 // Upstream-Repository: rgb-protocol/rgb-consensus
-// Upstream-Version: 0.11.1
-// Upstream-Commit: 32a67862aef0f4c7a1fdc7834a3555d702f1bdf0
+// Upstream-Version: 0.11.2-rc.1
+// Upstream-Commit: 56fb6bad6e51908e296cc6c25ad2fecde3f6977f
 // Upstream-File: src/commit_verify/merkle.rs
 // Upstream-File-SHA256: 0bb82332e989c6ae3c5bcaa5255efe6b63614a7bf047f38a693a4664b0af3b92
-// Translation-Revision: 1
+// Translation-Revision: 2
 
 const (
 	StrictValueCommitmentTag = "urn:ubideco:strict-types:value-hash#2024-02-10"

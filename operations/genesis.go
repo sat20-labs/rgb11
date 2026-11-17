@@ -12,11 +12,11 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-consensus
-// Upstream-Version: 0.11.1
-// Upstream-Commit: 32a67862aef0f4c7a1fdc7834a3555d702f1bdf0
+// Upstream-Version: 0.11.2-rc.1
+// Upstream-Commit: 56fb6bad6e51908e296cc6c25ad2fecde3f6977f
 // Upstream-File: src/operation/commit.rs
 // Upstream-File: src/operation/operations.rs
-// Translation-Revision: 1
+// Translation-Revision: 2
 
 var ErrInvalidGenesis = errors.New("invalid decoded RGB11 genesis")
 
@@ -146,20 +146,11 @@ func commitAssignments(value strict_types.Value) ([32]byte, error) {
 			return [32]byte{}, fmt.Errorf("%w: assignment list", ErrInvalidGenesis)
 		}
 		for _, assignment := range assigns {
-			assignment = unwrap(assignment)
-			if assignment.Kind != strict_types.ValueUnion || assignment.Inner == nil {
-				return [32]byte{}, fmt.Errorf("%w: assignment", ErrInvalidGenesis)
-			}
-			fields := unwrap(*assignment.Inner)
-			sealValue, err := requiredField(fields, "seal")
+			kind, sealValue, state, err := AssignmentParts(assignment)
 			if err != nil {
 				return [32]byte{}, err
 			}
-			state, err := requiredField(fields, "state")
-			if err != nil {
-				return [32]byte{}, err
-			}
-			secret, err := assignmentSecret(assignment.Name, sealValue)
+			secret, err := assignmentSecret(kind, sealValue)
 			if err != nil {
 				return [32]byte{}, err
 			}

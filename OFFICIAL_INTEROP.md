@@ -1,12 +1,17 @@
-# RGB11 官方互操作与外部验收
+# RGB11 官方互操作与外部验收（历史记录）
 
-目标一使用三层门禁，避免把“本项目内部互通”误认为 RGB 官方互操作。
+当前库协议目标为 **0.11.2-rc.1**。本轮 Go 全仓、44 案官方互操作及 75 / 45 向量的结果、
+包装器误判说明和未验证边界见 [`RC1_ALIGNMENT.md`](./RC1_ALIGNMENT.md)。
+本文件下列 0.11.1 / rc.11 / alpha.3 记录与 SDK/PWA 验收说明保留为历史，不代表本轮完成了
+rc.1 外部钱包真实双向转账、Signet 或 BFA 生产验证。当前回归命令以新对齐记录为准。
+
+历史目标一使用三层门禁，避免把“本项目内部互通”误认为 RGB 官方互操作。
 
 ## 0.11.1 正式版升级（2026-09-24）
 
-当前协议基线已固定为 `rgb-consensus`、`rgb-ops`、`rgb-invoicing`、`rgb-psbt-utils`、
+当时协议基线固定为 `rgb-consensus`、`rgb-ops`、`rgb-invoicing`、`rgb-psbt-utils`、
 `rgb-schemas` 的 `0.11.1` 正式版，以及 Strict Encoding / Strict Types `1.0.4`。
-精确 commit 和 crate SHA256 见 `UPSTREAM_MANIFEST.json`。下面 2026-07-19 的
+旧版本的精确来源见本文件记录及 Git 历史；当前 manifest 已切换为 rc.1。下面 2026-07-19 的
 `rgb-lib 0.3.0-beta.7` 双向钱包转账记录仍是 rc.11 历史互操作证据，
 不代表已经用正式版 `rgb-lib` 钱包重新广播交易。
 

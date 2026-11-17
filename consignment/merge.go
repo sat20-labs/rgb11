@@ -77,7 +77,7 @@ func MergeHistories(containers ...*Container) (*Container, error) {
 		}
 	}
 
-	registry, err := strict_types.RC11Registry()
+	registry, err := valueRegistry(value)
 	if err != nil {
 		return nil, err
 	}
@@ -97,7 +97,7 @@ func MergeHistories(containers ...*Container) (*Container, error) {
 }
 
 func sameStaticConsignmentFields(first, second strict_types.Value) bool {
-	for _, name := range []string{"version", "genesis", "schema", "types", "scripts"} {
+	for _, name := range []string{"version", "genesis"} {
 		left, leftOK := first.Field(name)
 		right, rightOK := second.Field(name)
 		if !leftOK || !rightOK || !bytes.Equal(left.Encoded, right.Encoded) {
@@ -122,7 +122,7 @@ func witnessBundleID(value strict_types.Value) ([32]byte, error) {
 func mergeWitnessBundleDisclosures(destination *strict_types.Value, source strict_types.Value) error {
 	dst := unwrapPointer(destination)
 	src := source.Unwrap()
-	for _, name := range []string{"pubWitness", "anchor"} {
+	for _, name := range []string{"tx", "spvProof", "anchor"} {
 		left, leftOK := dst.Field(name)
 		right, rightOK := src.Field(name)
 		if !leftOK || !rightOK || !bytes.Equal(left.Encoded, right.Encoded) {
@@ -210,17 +210,23 @@ func mergeOperationDisclosures(destination *strict_types.Value, source strict_ty
 		for itemIndex := range dstList.Items {
 			dstItem := unwrapPointer(&dstList.Items[itemIndex])
 			srcItem := srcList.Items[itemIndex].Unwrap()
-			if dstItem.Kind != strict_types.ValueUnion || srcItem.Kind != strict_types.ValueUnion {
+			dstKind, dstSeal, dstState, err := operations.AssignmentParts(*dstItem)
+			if err != nil {
 				return ErrMergeHistory
 			}
-			if dstItem.Name == "confidentialSeal" && srcItem.Name == "revealed" {
+			srcKind, srcSeal, srcState, err := operations.AssignmentParts(srcItem)
+			if err != nil || !bytes.Equal(dstState.Encoded, srcState.Encoded) {
+				return ErrMergeHistory
+			}
+			if dstKind == "confidentialSeal" && srcKind == "revealed" {
+				// Shared operation ID was checked above: disclosure must preserve it.
 				*dstItem = srcItem.Clone()
 				continue
 			}
-			if dstItem.Name == "revealed" && srcItem.Name == "confidentialSeal" {
+			if dstKind == "revealed" && srcKind == "confidentialSeal" {
 				continue
 			}
-			if dstItem.Name != srcItem.Name || !bytes.Equal(dstItem.Encoded, srcItem.Encoded) {
+			if dstKind != srcKind || !bytes.Equal(dstSeal.Encoded, srcSeal.Encoded) {
 				return ErrMergeHistory
 			}
 		}

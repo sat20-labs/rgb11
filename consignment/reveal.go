@@ -20,7 +20,7 @@ func (c *Container) RevealGraphSeals(reveals []seals.GraphBlindSeal) (int, error
 	if c == nil || len(reveals) == 0 {
 		return 0, nil
 	}
-	registry, err := strict_types.RC11Registry()
+	registry, err := valueRegistry(c.Value)
 	if err != nil {
 		return 0, err
 	}
@@ -42,7 +42,8 @@ func (c *Container) RevealGraphSeals(reveals []seals.GraphBlindSeal) (int, error
 	}
 
 	count := 0
-	bundles := fieldPointer(&c.Value, "bundles")
+	value := c.Value.Clone()
+	bundles := fieldPointer(&value, "bundles")
 	if bundles == nil {
 		return 0, ErrContainerType
 	}
@@ -74,15 +75,33 @@ func (c *Container) RevealGraphSeals(reveals []seals.GraphBlindSeal) (int, error
 			count += revealed
 		}
 	}
-	if count == 0 {
+	terminalChanges := 0
+	terminals := fieldPointer(&value, "terminals")
+	if terminals == nil {
+		return 0, ErrContainerType
+	}
+	terminals = unwrapPointer(terminals)
+	for i := range terminals.Entries {
+		list := unwrapPointer(&terminals.Entries[i].Value)
+		for j := range list.Items {
+			changed, err := revealBuilderSeal(&list.Items[j], items)
+			if err != nil {
+				return 0, err
+			}
+			if changed {
+				terminalChanges++
+			}
+		}
+	}
+	if count == 0 && terminalChanges == 0 {
 		return 0, nil
 	}
 	typeName := "Consignmentfalse"
-	transfer, _ := c.Value.Field("transfer")
+	transfer, _ := value.Field("transfer")
 	if yes, ok := transfer.Bool(); ok && yes {
 		typeName = "Consignmenttrue"
 	}
-	encoded, err := registry.Encode("RGBStd", typeName, c.Value)
+	encoded, err := registry.Encode("RGBStd", typeName, value)
 	if err != nil {
 		return 0, err
 	}
@@ -91,6 +110,8 @@ func (c *Container) RevealGraphSeals(reveals []seals.GraphBlindSeal) (int, error
 		return 0, err
 	}
 	c.Value = rebuilt
+	c.Armor = nil
+	c.ConsensusValid = false
 	return count, nil
 }
 
@@ -112,30 +133,19 @@ func revealOperationAssignments(operation *strict_types.Value, reveals []graphDi
 		list := unwrapPointer(typed.Inner)
 		for assignmentIndex := range list.Items {
 			assignment := unwrapPointer(&list.Items[assignmentIndex])
-			if assignment.Kind != strict_types.ValueUnion || assignment.Name != "confidentialSeal" || assignment.Inner == nil {
-				continue
-			}
-			fields := unwrapPointer(assignment.Inner)
-			secretValue := fieldPointer(fields, "seal")
-			stateValue := fieldPointer(fields, "state")
-			if secretValue == nil || stateValue == nil {
+			if assignment.Kind != strict_types.ValueStruct {
 				return 0, ErrContainerType
 			}
-			secret, ok := secretValue.Bytes()
-			if !ok || len(secret) != 32 {
+			seal := fieldPointer(assignment, "seal")
+			if seal == nil {
 				return 0, ErrContainerType
 			}
-			for _, reveal := range reveals {
-				if !bytes.Equal(secret, reveal.secret[:]) {
-					continue
-				}
-				inner := strict_types.Value{Kind: strict_types.ValueStruct, Fields: []strict_types.Field{
-					{Name: "seal", Value: reveal.seal},
-					{Name: "state", Value: *stateValue},
-				}}
-				*assignment = strict_types.Value{Kind: strict_types.ValueUnion, Name: "revealed", Tag: 0, Inner: &inner}
+			changed, err := revealBuilderSeal(seal, reveals)
+			if err != nil {
+				return 0, err
+			}
+			if changed {
 				count++
-				break
 			}
 		}
 	}
@@ -160,4 +170,29 @@ func unwrapPointer(value *strict_types.Value) *strict_types.Value {
 		value = &value.Items[0]
 	}
 	return value
+}
+
+func revealBuilderSeal(value *strict_types.Value, reveals []graphDisclosure) (bool, error) {
+	value = unwrapPointer(value)
+	if value == nil || value.Kind != strict_types.ValueUnion || value.Inner == nil {
+		return false, ErrContainerType
+	}
+	if value.Name == "revealed" {
+		return false, nil
+	}
+	if value.Name != "concealed" {
+		return false, ErrContainerType
+	}
+	secret, ok := value.Inner.Bytes()
+	if !ok || len(secret) != 32 {
+		return false, ErrContainerType
+	}
+	for _, reveal := range reveals {
+		if bytes.Equal(secret, reveal.secret[:]) {
+			seal := reveal.seal.Clone()
+			*value = strict_types.Value{Kind: strict_types.ValueUnion, Name: "revealed", Tag: 0, Inner: &seal}
+			return true, nil
+		}
+	}
+	return false, nil
 }

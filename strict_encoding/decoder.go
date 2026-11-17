@@ -7,11 +7,11 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-strict-encoding
-// Upstream-Version: 1.0.4
-// Upstream-Commit: aa90bf353f53e8220aaacec4a671545808da05ae
+// Upstream-Version: 1.0.5
+// Upstream-Commit: b3b7c2074ae3ff3b7635260d7ac0008e63aaed2c
 // Upstream-File: rust/src/traits.rs
 // Upstream-File-SHA256: ddec82128f25d29db095ed325eb4f4906cb3e6c25894efca016c125a5f8a4235
-// Translation-Revision: 1
+// Translation-Revision: 2
 
 type Decoder struct {
 	r io.Reader
@@ -23,12 +23,24 @@ func (d *Decoder) Raw(size uint64) ([]byte, error) {
 	if size > uint64(^uint(0)>>1) {
 		return nil, ErrOutOfBounds
 	}
-	buf := make([]byte, int(size))
-	if _, err := io.ReadFull(d.r, buf); err != nil {
+	// Grow only as bytes arrive. An attacker-controlled length must not cause
+	// an eager allocation before the input proves that those bytes exist.
+	var buf []byte
+	var err error
+	if size <= 4096 {
+		buf = make([]byte, int(size))
+		_, err = io.ReadFull(d.r, buf)
+	} else {
+		buf, err = io.ReadAll(io.LimitReader(d.r, int64(size)))
+	}
+	if err != nil {
 		if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
 			return nil, ErrUnexpectedEOF
 		}
 		return nil, err
+	}
+	if uint64(len(buf)) != size {
+		return nil, ErrUnexpectedEOF
 	}
 	return buf, nil
 }

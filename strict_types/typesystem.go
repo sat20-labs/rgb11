@@ -11,10 +11,10 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-strict-types
-// Upstream-Version: 1.0.4
-// Upstream-Commit: 9eb3b484f23b01c70f2a940bda07a207377b3864
-// Upstream-File: src/typesys/system.rs
-// Translation-Revision: 1
+// Upstream-Version: 1.0.5
+// Upstream-Commit: 7a666da4ad3914bca2a3d23cc5cf6316276c8210
+// Upstream-File: src/typesys/type_sys.rs
+// Translation-Revision: 2
 
 var ErrInvalidTypeSystem = errors.New("invalid strict type system")
 
@@ -54,7 +54,17 @@ func (r *Registry) AddTypeSystem(name string, value Value) error {
 		if err != nil {
 			return fmt.Errorf("%w: %s: %v", ErrInvalidTypeSystem, semID, err)
 		}
+		if _, duplicate := lib.bySemID[semID]; duplicate {
+			return ErrInvalidTypeSystem
+		}
 		lib.bySemID[semID] = parsed
+	}
+	// Validate every inner reference before publishing the new system. In
+	// particular, a missing reference in an unused union variant is invalid.
+	for id, ty := range lib.bySemID {
+		if err := checkInnerTypes(lib, ty); err != nil {
+			return fmt.Errorf("%w: %s: %v", ErrInvalidTypeSystem, id, err)
+		}
 	}
 	if _, exists := r.byName[name]; exists {
 		return fmt.Errorf("duplicate strict type system %s", name)
@@ -76,7 +86,7 @@ func (r *Registry) DecodeSemantic(typeSystem, semID string, data []byte) (Value,
 		return Value{}, err
 	}
 	reader := bytes.NewReader(data)
-	decoder := &decoder{registry: r, reader: reader, strict: strict.NewDecoder(reader)}
+	decoder := &decoder{registry: r, reader: reader, strict: strict.NewDecoder(reader), semantic: true}
 	value, err := decoder.decodeType(lib, typeDef, typeSystem+":"+semID)
 	if err != nil {
 		return Value{}, err
@@ -329,4 +339,31 @@ func typeSizing(value Value) (map[string]uint64, bool) {
 		return nil, false
 	}
 	return map[string]uint64{"min": min, "max": max}, true
+}
+
+func checkInnerTypes(lib *typeLibrary, ty *parsedType) error {
+	refs := append([]typeRef(nil), ty.refs...)
+	for _, f := range ty.fields {
+		refs = append(refs, f.Type)
+	}
+	if ty.kind == "Union" {
+		for _, v := range ty.variants {
+			refs = append(refs, v.ref)
+		}
+	}
+	for _, ref := range refs {
+		switch {
+		case ref.Named != nil:
+			if _, ok := lib.bySemID[*ref.Named]; !ok {
+				return fmt.Errorf("%w: %s", ErrTypeAbsent, *ref.Named)
+			}
+		case ref.Inline != nil:
+			if err := checkInnerTypes(lib, ref.Inline); err != nil {
+				return err
+			}
+		default:
+			return ErrInvalidTypeSystem
+		}
+	}
+	return nil
 }

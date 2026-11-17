@@ -3,11 +3,11 @@ package consensus
 import "crypto/sha256"
 
 // Upstream-Repository: rgb-protocol/rgb-consensus
-// Upstream-Version: 0.11.1
-// Upstream-Commit: 32a67862aef0f4c7a1fdc7834a3555d702f1bdf0
+// Upstream-Version: 0.11.2-rc.1
+// Upstream-Commit: 56fb6bad6e51908e296cc6c25ad2fecde3f6977f
 // Upstream-File: src/commit_verify/digest.rs
 // Upstream-File-SHA256: 56e4911a170271c7c1cb6305637e3e7391621b9542d1a0fb80e7e3265a5139c9
-// Translation-Revision: 1
+// Translation-Revision: 2
 
 // TaggedHash applies the SHA256(tag) || SHA256(tag) domain separator used by
 // the frozen RGB consensus code.

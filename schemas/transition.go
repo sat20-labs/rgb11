@@ -42,7 +42,17 @@ type TransitionContext struct {
 	ContractGlobals map[uint64][][]byte
 }
 
+// ExternalAnchor is a deterministic obligation emitted by the rc1 BFA mint
+// validator. It is not proof of a bridge event: callers must resolve every
+// obligation against the genesis bridge location before finalizing history.
+type ExternalAnchor struct {
+	OperationID [32]byte
+	Amount      uint64
+	AfterBlock  uint64
+}
+
 type TransitionValidation struct {
+	ExternalAnchors  []ExternalAnchor
 	OperationID      [32]byte
 	TransitionType   uint64
 	ConformanceValid bool
@@ -105,7 +115,7 @@ func ValidateTransition(
 		return report, fmt.Errorf("%w: transition schema %d", ErrSchemaConformance, typeID)
 	}
 
-	registry, err := strict_types.RC11Registry()
+	registry, err := strict_types.RC1Registry()
 	if err != nil {
 		return report, err
 	}
@@ -205,6 +215,13 @@ func ValidateTransition(
 		metadataAmounts, transitionGlobals, inputCounts, report.InputAmounts, inputData, outputs); err != nil {
 		return report, err
 	}
+	if descriptor.Kind == BFA && typeID == 8013 {
+		issued, err := oneGlobalAmount(transitionGlobals, globalIssuedSupply)
+		if err != nil {
+			return report, err
+		}
+		report.ExternalAnchors = []ExternalAnchor{{OperationID: commitment.OperationID, Amount: issued, AfterBlock: metadataAmounts[1003]}}
+	}
 	report.ScriptValid = true
 	_ = inputClasses
 	return report, nil
@@ -240,7 +257,7 @@ func validateTransitionScript(
 		case 10000:
 			if inputAmounts[ownedAsset] != outputs[ownedAsset].sum ||
 				inputAmounts[ownedInflation] != outputs[ownedInflation].sum ||
-				inputCounts[4013] != outputs[4013].count {
+				inputCounts[4012] != outputs[4012].count {
 				return fmt.Errorf("%w: IFA transfer conservation", ErrSchemaScript)
 			}
 		case 8000:
@@ -253,21 +270,38 @@ func validateTransitionScript(
 				inputAmounts[ownedInflation] != issued+remaining || issued+remaining < issued {
 				return fmt.Errorf("%w: IFA inflation allowance", ErrSchemaScript)
 			}
+		case 8012:
+			// Link has no VM script; schema occurrences enforce its rights.
 		case 8010:
-			burnedAsset, assetOK := metadata[1001]
-			burnedInflation, inflationOK := metadata[1002]
-			assetTotal := outputs[ownedAsset].sum + burnedAsset
-			inflationTotal := outputs[ownedInflation].sum + burnedInflation
-			if !assetOK || !inflationOK ||
-				assetTotal < outputs[ownedAsset].sum || inflationTotal < outputs[ownedInflation].sum ||
-				inputAmounts[ownedAsset] != assetTotal || inputAmounts[ownedInflation] != inflationTotal ||
-				(inputAmounts[ownedAsset] > 0 && burnedAsset == 0) ||
-				(inputAmounts[ownedInflation] > 0 && burnedInflation == 0) ||
-				(burnedAsset == 0 && burnedInflation == 0) {
-				return fmt.Errorf("%w: IFA burn accounting", ErrSchemaScript)
+			for _, item := range []struct{ owned, global uint64 }{{ownedAsset, 2015}, {ownedInflation, 2016}} {
+				if err := validateBurn(globals, item.global, inputAmounts[item.owned], outputs[item.owned].sum); err != nil {
+					return err
+				}
 			}
 		default:
 			return fmt.Errorf("%w: IFA transition %d", ErrUnsupportedTransition, transitionType)
+		}
+	case BFA:
+		switch transitionType {
+		case 10000:
+			if inputAmounts[ownedAsset] != outputs[ownedAsset].sum || inputCounts[4012] != outputs[4012].count ||
+				(inputCounts[4013] == 0 && outputs[4013].count != 0) || outputs[4013].count < inputCounts[4013] {
+				return fmt.Errorf("%w: BFA transfer conservation", ErrSchemaScript)
+			}
+		case 8013:
+			issued, err := oneGlobalAmount(globals, globalIssuedSupply)
+			if err != nil {
+				return err
+			}
+			if _, ok := metadata[1003]; !ok || issued != outputs[ownedAsset].sum {
+				return fmt.Errorf("%w: BFA mint amount or afterBlock", ErrSchemaScript)
+			}
+		case 8010:
+			return validateBurn(globals, 2015, inputAmounts[ownedAsset], outputs[ownedAsset].sum)
+		case 8012:
+			// Link has no VM script; schema occurrences enforce its rights.
+		default:
+			return fmt.Errorf("%w: BFA transition %d", ErrUnsupportedTransition, transitionType)
 		}
 	case UDA:
 		if transitionType != 10000 || len(inputData[ownedAsset]) != 1 || len(inputData[ownedAsset][0]) < 4 ||
@@ -345,4 +379,23 @@ func verifyPfaSignature(transition strict_types.Value, operationID [32]byte, pub
 func binaryLittleEndianUint64(data []byte) uint64 {
 	return uint64(data[0]) | uint64(data[1])<<8 | uint64(data[2])<<16 | uint64(data[3])<<24 |
 		uint64(data[4])<<32 | uint64(data[5])<<40 | uint64(data[6])<<48 | uint64(data[7])<<56
+}
+
+// Missing burn globals mean zero. An explicitly present zero amount is invalid.
+func validateBurn(globals map[uint64][]decodedGlobal, global, input, output uint64) error {
+	var burned uint64
+	if len(globals[global]) != 0 {
+		var err error
+		burned, err = oneGlobalAmount(globals, global)
+		if err != nil {
+			return err
+		}
+		if burned == 0 {
+			return fmt.Errorf("%w: zero explicit burn", ErrSchemaScript)
+		}
+	}
+	if output > math.MaxUint64-burned || input != output+burned || (input > 0 && burned == 0) {
+		return fmt.Errorf("%w: burn accounting", ErrSchemaScript)
+	}
+	return nil
 }

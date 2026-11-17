@@ -25,8 +25,7 @@ func TestIFAInflationAndBurnRules(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	schema, _ := issued.Container.Value.Field("schema")
-	types, _ := issued.Container.Value.Field("types")
+	schema, types := issued.Container.SchemaValues()
 	genesis, _ := issued.Container.Value.Field("genesis")
 	genesisCommitment, err := operations.CommitGenesis(genesis)
 	if err != nil {
@@ -59,7 +58,7 @@ func TestIFAInflationAndBurnRules(t *testing.T) {
 
 	burn, _, err := operations.BuildTransition(operations.TransitionSpec{
 		ContractID: genesisCommitment.OperationID, Nonce: 2, TransitionType: 8010,
-		Metadata: map[uint16][]byte{1001: amountBytes(10), 1002: amountBytes(50)},
+		Globals: map[uint16][][]byte{2015: {amountBytes(10)}, 2016: {amountBytes(50)}},
 		Inputs: []operations.TransitionInput{
 			{OperationID: genesisCommitment.OperationID, AssignmentType: 4000, Index: 0},
 			{OperationID: genesisCommitment.OperationID, AssignmentType: 4010, Index: 0},

@@ -13,10 +13,10 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-ops
-// Upstream-Version: 0.11.1
-// Upstream-Commit: 8bcdbf2fd706782948a4cbd799639709a4ed10d9
+// Upstream-Version: 0.11.2-rc.1
+// Upstream-Commit: 55918e00629fe103d0de1e7392bf3a20dec305d8
 // Upstream-File: invoice/src/invoice.rs
-// Translation-Revision: 1
+// Translation-Revision: 2
 
 type ChainNet string
 

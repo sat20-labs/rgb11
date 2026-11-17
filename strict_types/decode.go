@@ -14,11 +14,11 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-strict-types
-// Upstream-Version: 1.0.4
-// Upstream-Commit: 9eb3b484f23b01c70f2a940bda07a207377b3864
+// Upstream-Version: 1.0.5
+// Upstream-Commit: 7a666da4ad3914bca2a3d23cc5cf6316276c8210
 // Upstream-File: src/value/decode.rs
-// Upstream-File-SHA256: f254e3dd82c18ca116d2bbae6f3b55bfbf11130d7820d7584b2730e619046464
-// Translation-Revision: 1
+// Upstream-File-SHA256: 8f31c442cbb76b7552333661b48b4c4fb5075bd60c0676a3b82535f55bc0cf4f
+// Translation-Revision: 2
 
 var (
 	ErrMalformedType  = errors.New("malformed strict type definition")
@@ -27,6 +27,7 @@ var (
 )
 
 type decoder struct {
+	semantic bool
 	registry *Registry
 	reader   *bytes.Reader
 	strict   *strict.Decoder
@@ -330,12 +331,16 @@ func (d *decoder) restrictedString(lib *typeLibrary, refs []typeRef) (*typeLibra
 		return nil, typeRef{}, sizing{}, false
 	}
 	restLib, restType, err := d.resolveRef(lib, refs[1])
-	if err != nil || restType == nil || restType.kind != "List" || !d.refIsCharEnum(restLib, restType.refs[0]) || restType.limits.Max == math.MaxUint64 {
+	if err != nil || restType == nil || restType.kind != "List" || !d.refIsCharEnum(restLib, restType.refs[0]) {
 		return nil, typeRef{}, sizing{}, false
 	}
 	limits := restType.limits
-	limits.Min++
-	limits.Max++
+	if limits.Min < math.MaxUint64 {
+		limits.Min++
+	}
+	if limits.Max < math.MaxUint64 {
+		limits.Max++
+	}
 	return restLib, restType.refs[0], limits, true
 }
 
@@ -371,6 +376,9 @@ func (d *decoder) decodeArray(lib *typeLibrary, ref typeRef, length uint16, path
 }
 
 func (d *decoder) decodeList(lib *typeLibrary, kind string, ref typeRef, limits sizing, path string) (Value, error) {
+	if d.semantic && kind == "Set" && !d.validKeyType(lib, ref) {
+		return Value{}, fmt.Errorf("%s: %w unorderable set element type", path, ErrNonCanonical)
+	}
 	length, err := d.strict.Length(limits.Max)
 	if err != nil || length < limits.Min {
 		if err == nil {
@@ -411,7 +419,7 @@ func (d *decoder) decodeList(lib *typeLibrary, kind string, ref typeRef, limits 
 		}
 		return Value{Kind: ValueString, Text: string(raw), Raw: raw}, nil
 	}
-	items := make([]Value, 0, int(length))
+	items := make([]Value, 0, int(min(length, 1024)))
 	seen := make(map[string]struct{})
 	var previous *Value
 	for index := uint64(0); index < length; index++ {
@@ -447,6 +455,9 @@ func (d *decoder) decodeList(lib *typeLibrary, kind string, ref typeRef, limits 
 }
 
 func (d *decoder) decodeMap(lib *typeLibrary, refs []typeRef, limits sizing, path string) (Value, error) {
+	if d.semantic && !d.validKeyType(lib, refs[0]) {
+		return Value{}, fmt.Errorf("%s: %w unorderable map key type", path, ErrNonCanonical)
+	}
 	length, err := d.strict.Length(limits.Max)
 	if err != nil || length < limits.Min {
 		if err == nil {
@@ -454,7 +465,7 @@ func (d *decoder) decodeMap(lib *typeLibrary, refs []typeRef, limits sizing, pat
 		}
 		return Value{}, fmt.Errorf("%s: %w", path, err)
 	}
-	entries := make([]Entry, 0, int(length))
+	entries := make([]Entry, 0, int(min(length, 1024)))
 	seen := make(map[string]struct{})
 	var previous *Value
 	for index := uint64(0); index < length; index++ {
@@ -534,4 +545,26 @@ func (d *decoder) refEnumHasTag(lib *typeLibrary, ref typeRef, wanted uint8) boo
 		return false
 	}
 	return typeDef.kind == "Tuple" && len(typeDef.refs) > 0 && d.refEnumHasTag(resolvedLib, typeDef.refs[0], wanted)
+}
+
+// Dynamic semantic types carry no Rust Ord implementation. Only primitives
+// and one-level sequences of primitives have an unambiguous native ordering.
+// Frozen protocol library decoding retains its audited type-specific order.
+func (d *decoder) validKeyType(lib *typeLibrary, ref typeRef) bool {
+	lib, ty, err := d.resolveRef(lib, ref)
+	if err != nil || ty == nil {
+		return false
+	}
+	if ty.kind == "Primitive" {
+		return orderablePrimitive(ty.primitive)
+	}
+	if (ty.kind == "List" || ty.kind == "Array") && len(ty.refs) == 1 {
+		_, el, err := d.resolveRef(lib, ty.refs[0])
+		return err == nil && el != nil && el.kind == "Primitive" && orderablePrimitive(el.primitive)
+	}
+	return false
+}
+
+func orderablePrimitive(p uint8) bool {
+	return p == 0 || p == 0x40 || (primitiveSize(p) > 0 && p&0xc0 != 0xc0)
 }

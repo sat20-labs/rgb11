@@ -122,7 +122,7 @@ func TestDecodeEveryOfficialWalletSchemaContract(t *testing.T) {
 		"uda-example.rgba",
 	} {
 		t.Run(fixture, func(t *testing.T) {
-			raw, err := os.ReadFile("../testvectors/rc11/" + fixture)
+			raw, err := os.ReadFile("../testvectors/rc1/" + fixture)
 			if err != nil {
 				t.Fatal(err)
 			}

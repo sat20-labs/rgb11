@@ -32,6 +32,15 @@ type parsedField struct {
 }
 
 func parseType(raw json.RawMessage) (*parsedType, error) {
+	// Serde encodes the unit Ty::UnicodeChar variant as a JSON string.
+	// Other string variants are not part of the frozen type grammar.
+	var unit string
+	if json.Unmarshal(raw, &unit) == nil {
+		if unit != "UnicodeChar" {
+			return nil, ErrMalformedType
+		}
+		return &parsedType{kind: unit, raw: append(json.RawMessage(nil), raw...)}, nil
+	}
 	var variants map[string]json.RawMessage
 	if err := json.Unmarshal(raw, &variants); err != nil || len(variants) != 1 {
 		return nil, ErrMalformedType

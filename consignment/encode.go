@@ -8,14 +8,13 @@ import (
 
 	"github.com/sat20-labs/rgb11/baid64"
 	"github.com/sat20-labs/rgb11/operations"
-	"github.com/sat20-labs/rgb11/schemas"
 	"github.com/sat20-labs/rgb11/strict_types"
 )
 
 const armorColumns = 80
 
 // EncodeArmor serializes a canonical RGBStd consignment and wraps it in the
-// ASCII armor format used by the frozen Rust RGB 0.11.1 stack.
+// ASCII armor format used by the frozen Rust RGB 0.11.2-rc.1 stack.
 func EncodeArmor(value strict_types.Value) (string, error) {
 	transferValue, ok := value.Field("transfer")
 	if !ok {
@@ -25,7 +24,7 @@ func EncodeArmor(value strict_types.Value) (string, error) {
 	if !ok {
 		return "", ErrContainerType
 	}
-	registry, err := strict_types.RC11Registry()
+	registry, err := valueRegistry(value)
 	if err != nil {
 		return "", err
 	}
@@ -65,11 +64,14 @@ func EncodeArmor(value strict_types.Value) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	schema, ok := rebuilt.Field("schema")
-	if !ok {
+	schemaRef, ok := genesis.Field("schemaId")
+	schemaBytes, valid := schemaRef.Bytes()
+	if !ok || !valid || len(schemaBytes) != 32 {
 		return "", ErrSchemaMismatch
 	}
-	schemaID, err := schemas.ID(schema)
+	var schemaHash [32]byte
+	copy(schemaHash[:], schemaBytes)
+	schemaID, err := baid64.Encode32(schemaHash, baid64.SchemaIDOptions())
 	if err != nil {
 		return "", err
 	}

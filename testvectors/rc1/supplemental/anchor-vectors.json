@@ -1,0 +1,5 @@
+{
+  "opretHex": "0000000000000002",
+  "purpose": "Strict encoding vectors only; not valid on-chain anchor proofs",
+  "tapretHex": "000000000000000100000101010101010101010101010101010101010101010101010101010101010101"
+}

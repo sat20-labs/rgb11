@@ -17,8 +17,7 @@ func TestExtractOfficialNIAMetadata(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	schema, _ := container.Value.Field("schema")
-	types, _ := container.Value.Field("types")
+	schema, types := container.SchemaValues()
 	genesis, _ := container.Value.Field("genesis")
 	metadata, err := schemas.ExtractGenesisAssetMetadata(schema, types, genesis)
 	if err != nil {
@@ -38,7 +37,7 @@ func TestExtractEveryOfficialWalletSchemaMetadata(t *testing.T) {
 		"uda-example.rgba",
 	} {
 		t.Run(fixture, func(t *testing.T) {
-			armored, err := os.ReadFile("../testvectors/rc11/" + fixture)
+			armored, err := os.ReadFile("../testvectors/rc1/" + fixture)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -46,8 +45,7 @@ func TestExtractEveryOfficialWalletSchemaMetadata(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			schema, _ := container.Value.Field("schema")
-			types, _ := container.Value.Field("types")
+			schema, types := container.SchemaValues()
 			genesis, _ := container.Value.Field("genesis")
 			metadata, err := schemas.ExtractGenesisAssetMetadata(schema, types, genesis)
 			if err != nil {

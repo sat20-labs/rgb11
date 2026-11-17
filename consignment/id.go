@@ -29,7 +29,7 @@ func ID(value strict_types.Value) ([32]byte, error) {
 	bundles, bundlesOK := value.Field("bundles")
 	types, typesOK := value.Field("types")
 	scripts, scriptsOK := value.Field("scripts")
-	if !versionOK || !transferOK || !terminalsOK || !genesisOK || !bundlesOK || !typesOK || !scriptsOK {
+	if !versionOK || !transferOK || !terminalsOK || !genesisOK || !bundlesOK {
 		return [32]byte{}, ErrConsignmentID
 	}
 	genesisCommitment, err := operations.CommitGenesis(genesis)
@@ -49,13 +49,12 @@ func ID(value strict_types.Value) ([32]byte, error) {
 		bundleID := consensus.TaggedHash(operations.DiscloseCommitmentTag, item.Encoded)
 		bundleDisclosures = append(bundleDisclosures, bundleID)
 	}
-	typeSystemID, err := typeSystemID(types)
-	if err != nil {
-		return [32]byte{}, err
+	v := version.Unwrap()
+	if v.Kind != strict_types.ValueEnum || v.Tag > 1 {
+		return [32]byte{}, ErrContainerVersion
 	}
-	scriptIDs, err := aluVMLibraryIDs(scripts)
-	if err != nil {
-		return [32]byte{}, err
+	if v.Tag == 0 && (!typesOK || !scriptsOK) {
+		return [32]byte{}, ErrConsignmentID
 	}
 	encoded := append(append([]byte(nil), version.Encoded...), transfer.Encoded...)
 	encoded = append(encoded, genesisCommitment.OperationID[:]...)
@@ -67,12 +66,22 @@ func ID(value strict_types.Value) ([32]byte, error) {
 		encoded = append(encoded, id[:]...)
 	}
 	encoded = append(encoded, terminals.Encoded...)
-	encoded = append(encoded, typeSystemID[:]...)
-	var scriptCount [2]byte
-	binary.LittleEndian.PutUint16(scriptCount[:], uint16(len(scriptIDs)))
-	encoded = append(encoded, scriptCount[:]...)
-	for _, id := range scriptIDs {
-		encoded = append(encoded, id[:]...)
+	if v.Tag == 0 {
+		typeID, err := typeSystemID(types)
+		if err != nil {
+			return [32]byte{}, err
+		}
+		scriptIDs, err := aluVMLibraryIDs(scripts)
+		if err != nil {
+			return [32]byte{}, err
+		}
+		encoded = append(encoded, typeID[:]...)
+		var scriptCount [2]byte
+		binary.LittleEndian.PutUint16(scriptCount[:], uint16(len(scriptIDs)))
+		encoded = append(encoded, scriptCount[:]...)
+		for _, id := range scriptIDs {
+			encoded = append(encoded, id[:]...)
+		}
 	}
 	return consensus.TaggedHash(consignmentCommitmentTag, encoded), nil
 }

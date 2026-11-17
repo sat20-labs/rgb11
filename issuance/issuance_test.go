@@ -2,15 +2,24 @@ package issuance_test
 
 import (
 	"bytes"
+	"fmt"
 	"testing"
 
 	"github.com/sat20-labs/rgb11/consignment"
 	"github.com/sat20-labs/rgb11/issuance"
 	"github.com/sat20-labs/rgb11/schemas"
 	"github.com/sat20-labs/rgb11/seals"
+	"github.com/sat20-labs/rgb11/strict_types"
 )
 
-type existingOutputs struct{}
+type existingOutputs struct{ network issuance.ChainNet }
+
+func (r existingOutputs) CheckRGB11ChainNet(network strict_types.Value) error {
+	if network.Unwrap().Tag != uint8(r.network) {
+		return fmt.Errorf("test evidence network mismatch")
+	}
+	return nil
+}
 
 func (existingOutputs) ResolveRGB11Witness([32]byte) (consignment.WitnessEvidence, error) {
 	return consignment.WitnessEvidence{}, nil
@@ -63,11 +72,23 @@ func TestIssueFirstReleaseSchemas(t *testing.T) {
 			if issued.ContractID == "" || issued.SchemaID == "" || issued.Container == nil || issued.Armor == "" {
 				t.Fatalf("incomplete issuance result: %+v", issued)
 			}
+			version, _ := issued.Container.Value.Field("version")
+			if version.Unwrap().Tag != 1 || issued.Container.Definition == nil {
+				t.Fatal("issuance did not use rc1 external schema rules")
+			}
+			file, err := consignment.EncodeFile(issued.Container)
+			if err != nil {
+				t.Fatal(err)
+			}
+			reloaded, err := consignment.DecodeFile(file)
+			if err != nil || reloaded.ContractID != issued.ContractID || reloaded.SchemaID != issued.SchemaID {
+				t.Fatalf("issued file round-trip: %v", err)
+			}
 			if _, duplicate := seen[issued.ContractID]; duplicate {
 				t.Fatalf("duplicate contract id %s", issued.ContractID)
 			}
 			seen[issued.ContractID] = struct{}{}
-			report, err := issued.Container.Validate(existingOutputs{})
+			report, err := issued.Container.Validate(existingOutputs{network: spec.Network})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -96,5 +117,12 @@ func TestIssueRejectsCFAInFirstRelease(t *testing.T) {
 	})
 	if err != issuance.ErrUnsupportedSchema {
 		t.Fatalf("CFA issuance error=%v, want %v", err, issuance.ErrUnsupportedSchema)
+	}
+}
+
+func TestIssueRejectsBFA(t *testing.T) {
+	_, err := issuance.Issue(issuance.Spec{Kind: schemas.BFA})
+	if err != issuance.ErrUnsupportedSchema {
+		t.Fatalf("BFA issuance unexpectedly enabled: %v", err)
 	}
 }

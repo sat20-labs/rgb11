@@ -3,7 +3,7 @@ package schemas
 import "testing"
 
 func TestFrozenStandardSchemaCatalog(t *testing.T) {
-	if len(Standard) != 5 {
+	if len(Standard) != 6 {
 		t.Fatalf("schema count = %d", len(Standard))
 	}
 	for _, descriptor := range Standard {

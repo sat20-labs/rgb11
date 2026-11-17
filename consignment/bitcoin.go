@@ -213,3 +213,38 @@ func signedNumber(value strict_types.Value) (int64, bool) {
 	}
 	return 0, false
 }
+
+// bundleWitness adapts v1's mandatory full transaction to the shared resolver.
+// SPV is currently an optional transport hint: chain evidence is independently
+// fetched and verified, never accepted from an unverified peer proof.
+func bundleWitness(bundle strict_types.Value) (strict_types.Value, bool) {
+	if tx, ok := bundle.Field("tx"); ok {
+		return strict_types.Value{Kind: strict_types.ValueUnion, Name: "tx", Tag: 1, Inner: &tx}, true
+	}
+	return bundle.Field("pubWitness")
+}
+
+var ErrChainNetUnverified = errors.New("RGB11 resolver chain-network is unverified")
+
+// ChainNetResolver must independently check its actual node/network against
+// the contract commitment; comparing configuration labels alone is insufficient.
+type ChainNetResolver interface {
+	CheckRGB11ChainNet(strict_types.Value) error
+}
+
+func checkChainNet(value strict_types.Value, resolver BitcoinResolver) error {
+	version, _ := value.Field("version")
+	if version.Unwrap().Tag != 1 {
+		return nil
+	}
+	genesis, ok := value.Field("genesis")
+	chainNet, netOK := genesis.Field("chainNet")
+	checker, supported := resolver.(ChainNetResolver)
+	if !ok || !netOK || !supported {
+		return ErrChainNetUnverified
+	}
+	if err := checker.CheckRGB11ChainNet(chainNet.Clone()); err != nil {
+		return fmt.Errorf("%w: %v", ErrChainNetUnverified, err)
+	}
+	return nil
+}

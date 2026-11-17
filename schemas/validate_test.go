@@ -1,6 +1,7 @@
 package schemas_test
 
 import (
+	"errors"
 	"os"
 	"testing"
 
@@ -18,8 +19,7 @@ func TestValidateOfficialNiaGenesis(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	schema, _ := container.Value.Field("schema")
-	types, _ := container.Value.Field("types")
+	schema, types := container.SchemaValues()
 	genesis, _ := container.Value.Field("genesis")
 	report, err := schemas.ValidateGenesis(schema, types, genesis)
 	if err != nil {
@@ -42,7 +42,7 @@ func TestValidateEveryOfficialWalletSchemaGenesis(t *testing.T) {
 	}
 	for fixture, kind := range fixtures {
 		t.Run(fixture, func(t *testing.T) {
-			armored, err := os.ReadFile("../testvectors/rc11/" + fixture)
+			armored, err := os.ReadFile("../testvectors/rc1/" + fixture)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -50,8 +50,7 @@ func TestValidateEveryOfficialWalletSchemaGenesis(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			schema, _ := container.Value.Field("schema")
-			types, _ := container.Value.Field("types")
+			schema, types := container.SchemaValues()
 			genesis, _ := container.Value.Field("genesis")
 			report, err := schemas.ValidateGenesis(schema, types, genesis)
 			if err != nil {
@@ -73,8 +72,7 @@ func TestNiaGenesisRejectsForgedIssuedSupply(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	schema, _ := container.Value.Field("schema")
-	types, _ := container.Value.Field("types")
+	schema, types := container.SchemaValues()
 	genesis, _ := container.Value.Field("genesis")
 	globals, _ := genesis.Field("globals")
 	globalMap := globals.Unwrap()
@@ -111,4 +109,14 @@ func testNumber(value strict_types.Value) (uint64, bool) {
 		return testNumber(*value.Inner)
 	}
 	return value.Uint64()
+}
+
+func TestLegacyIFARejected(t *testing.T) {
+	raw, err := os.ReadFile("../testvectors/rc11/ifa-example.rgba")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = consignment.DecodeArmor(string(raw)); !errors.Is(err, schemas.ErrUnknownSchema) {
+		t.Fatalf("legacy IFA rejection was not schema mismatch: %v", err)
+	}
 }

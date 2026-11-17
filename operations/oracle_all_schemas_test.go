@@ -13,7 +13,7 @@ import (
 )
 
 func TestBuildEveryWalletSchemaTransferMatchesRust(t *testing.T) {
-	raw, err := os.ReadFile("../testvectors/rc11/core.json")
+	raw, err := os.ReadFile("../testvectors/rc1/core.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -30,7 +30,7 @@ func TestBuildEveryWalletSchemaTransferMatchesRust(t *testing.T) {
 	}
 	for _, name := range []string{"nia", "ifa", "cfa", "uda"} {
 		t.Run(name, func(t *testing.T) {
-			armored, err := os.ReadFile("../testvectors/rc11/" + name + "-example.rgba")
+			armored, err := os.ReadFile("../testvectors/rc1/" + name + "-example.rgba")
 			if err != nil {
 				t.Fatal(err)
 			}

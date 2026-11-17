@@ -103,10 +103,10 @@ func BuildTransition(spec TransitionSpec) (strict_types.Value, TransitionCommitm
 		assignmentType := uint16(typeNumber)
 		outputs := groups[assignmentType]
 		sort.Slice(outputs, func(i, j int) bool {
-			return bytes.Compare(outputs[i].encoded, outputs[j].encoded) < 0
+			return bytes.Compare(outputs[i].secret[:], outputs[j].secret[:]) < 0
 		})
 		for index := 1; index < len(outputs); index++ {
-			if bytes.Equal(outputs[index-1].encoded, outputs[index].encoded) {
+			if outputs[index-1].secret == outputs[index].secret {
 				return strict_types.Value{}, TransitionCommitment{}, ErrBuildTransition
 			}
 		}
@@ -131,7 +131,7 @@ func BuildTransition(spec TransitionSpec) (strict_types.Value, TransitionCommitm
 		encoded.Write(spec.Signature)
 	}
 
-	registry, err := strict_types.RC11Registry()
+	registry, err := strict_types.RC1Registry()
 	if err != nil {
 		return strict_types.Value{}, TransitionCommitment{}, err
 	}
@@ -148,6 +148,7 @@ func BuildTransition(spec TransitionSpec) (strict_types.Value, TransitionCommitm
 
 type encodedTransitionOutput struct {
 	encoded []byte
+	secret  [32]byte
 }
 
 func encodeTransitionOutput(output TransitionOutput) (encodedTransitionOutput, error) {
@@ -155,16 +156,22 @@ func encodeTransitionOutput(output TransitionOutput) (encodedTransitionOutput, e
 	if secretSet == (output.RevealedSeal != nil) {
 		return encodedTransitionOutput{}, ErrBuildTransition
 	}
+	secret := output.SecretSeal
 	var encoded bytes.Buffer
 	if output.RevealedSeal != nil {
 		seal, err := output.RevealedSeal.StrictBytes()
 		if err != nil {
 			return encodedTransitionOutput{}, ErrBuildTransition
 		}
-		encoded.WriteByte(0) // Assign::Revealed
+		concealed, err := output.RevealedSeal.Conceal()
+		if err != nil {
+			return encodedTransitionOutput{}, ErrBuildTransition
+		}
+		secret = [32]byte(concealed)
+		encoded.WriteByte(0) // BuilderSeal::Revealed
 		encoded.Write(seal)
 	} else {
-		encoded.WriteByte(1) // Assign::ConfidentialSeal
+		encoded.WriteByte(1) // BuilderSeal::Concealed
 		encoded.Write(output.SecretSeal[:])
 	}
 	switch output.Class {
@@ -178,7 +185,7 @@ func encodeTransitionOutput(output TransitionOutput) (encodedTransitionOutput, e
 	default:
 		return encodedTransitionOutput{}, ErrBuildTransition
 	}
-	return encodedTransitionOutput{encoded: encoded.Bytes()}, nil
+	return encodedTransitionOutput{encoded: encoded.Bytes(), secret: secret}, nil
 }
 
 func writeMetadata(encoded *bytes.Buffer, metadata map[uint16][]byte) error {
@@ -261,7 +268,7 @@ func BuildBundle(inputs []TransitionInput, transition strict_types.Value) (stric
 	encoded.Write(commitment.OperationID[:])
 	encoded.Write(transition.Encoded)
 
-	registry, err := strict_types.RC11Registry()
+	registry, err := strict_types.RC1Registry()
 	if err != nil {
 		return strict_types.Value{}, BundleCommitment{}, err
 	}
@@ -273,7 +280,8 @@ func BuildBundle(inputs []TransitionInput, transition strict_types.Value) (stric
 	return value, bundle, err
 }
 
-// BuildOpretWitnessBundle links a transition bundle to its Bitcoin witness.
+// BuildOpretWitnessBundle builds the legacy V0 txid-only witness format.
+// V1 exports require BuildOpretWitnessBundleWithTx and the full transaction.
 func BuildOpretWitnessBundle(witnessTxID [32]byte, bundle strict_types.Value, proof anchors.MPCProof) (strict_types.Value, error) {
 	if len(proof.Path) > 31 {
 		return strict_types.Value{}, ErrBuildTransition
@@ -297,7 +305,7 @@ func BuildOpretWitnessBundle(witnessTxID [32]byte, bundle strict_types.Value, pr
 }
 
 // BuildOpretWitnessBundleWithTx embeds the public witness transaction.
-// Witness recipients need PubWitness::Tx (not only PubWitness::Txid) so an
+// The V1 format requires a full transaction (not a legacy txid-only witness) so an
 // independent RGB wallet can match the invoice script to the assigned vout
 // before the transaction has been broadcast. Standard acknowledged transfers
 // pass the unsigned PSBT transaction here; only donation flows may embed a
@@ -307,8 +315,8 @@ func BuildOpretWitnessBundleWithTx(tx *wire.MsgTx, bundle strict_types.Value, pr
 		return strict_types.Value{}, ErrBuildTransition
 	}
 	var encoded bytes.Buffer
-	encoded.WriteByte(1) // PubWitness::Tx
 	writeStrictBitcoinTx(&encoded, tx)
+	encoded.WriteByte(0) // Option<SpvProof>::None
 	writeU32(&encoded, proof.Position)
 	writeU16(&encoded, proof.Cofactor)
 	encoded.WriteByte(byte(len(proof.Path)))
@@ -317,7 +325,7 @@ func BuildOpretWitnessBundleWithTx(tx *wire.MsgTx, bundle strict_types.Value, pr
 	}
 	encoded.WriteByte(2) // DbcProof::Opret(OpretProof)
 	encoded.Write(bundle.Encoded)
-	registry, err := strict_types.RC11Registry()
+	registry, err := strict_types.RC1Registry()
 	if err != nil {
 		return strict_types.Value{}, err
 	}
@@ -373,3 +381,14 @@ func compareOpout(left, right TransitionInput) int {
 func writeU16(buf *bytes.Buffer, value uint16) { _ = binary.Write(buf, binary.LittleEndian, value) }
 func writeU32(buf *bytes.Buffer, value uint32) { _ = binary.Write(buf, binary.LittleEndian, value) }
 func writeU64(buf *bytes.Buffer, value uint64) { _ = binary.Write(buf, binary.LittleEndian, value) }
+
+// StrictBitcoinTx encodes a full witness transaction with the official strict
+// Bitcoin layout (which is not Bitcoin consensus wire serialization).
+func StrictBitcoinTx(tx *wire.MsgTx) ([]byte, error) {
+	if tx == nil {
+		return nil, ErrBuildTransition
+	}
+	var encoded bytes.Buffer
+	writeStrictBitcoinTx(&encoded, tx)
+	return encoded.Bytes(), nil
+}

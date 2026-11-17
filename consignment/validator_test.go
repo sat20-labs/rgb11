@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/hex"
 	"errors"
+	"github.com/sat20-labs/rgb11/strict_types"
 	"os"
 	"testing"
 
@@ -11,6 +12,7 @@ import (
 )
 
 type vectorResolver struct {
+	chainNet       []byte
 	raw            []byte
 	txid           [32]byte
 	prev           Outpoint
@@ -19,6 +21,23 @@ type vectorResolver struct {
 	unknown        bool
 	currentSpent   bool
 	prevUnspent    bool
+}
+
+func (r vectorResolver) CheckRGB11ChainNet(value strict_types.Value) error {
+	if len(r.chainNet) == 0 || !bytes.Equal(r.chainNet, value.Encoded) {
+		return errors.New("fixture chain-network mismatch")
+	}
+	return nil
+}
+
+func fixtureChainNet(t *testing.T, c *Container) []byte {
+	t.Helper()
+	g, ok := c.Value.Field("genesis")
+	n, nok := g.Field("chainNet")
+	if !ok || !nok || len(n.Encoded) == 0 {
+		t.Fatal("fixture chain-network missing")
+	}
+	return append([]byte(nil), n.Encoded...)
 }
 
 func (r vectorResolver) ResolveRGB11Witness(txid [32]byte) (WitnessEvidence, error) {
@@ -154,12 +173,15 @@ func loadValidationVector(t *testing.T) (*Container, vectorResolver) {
 		t.Fatal(err)
 	}
 	bundles, _ := container.Value.Field("bundles")
-	publicWitness, _ := bundles.Items[0].Field("pubWitness")
-	tx, err := txFromStrictValue(publicWitness.Unwrap().Inner.Unwrap())
+	witnessTx, ok := bundles.Unwrap().Items[0].Field("tx")
+	if !ok {
+		t.Fatal("v1 witness transaction missing")
+	}
+	tx, err := txFromStrictValue(witnessTx.Unwrap())
 	if err != nil {
 		t.Fatal(err)
 	}
 	txid := hashArray(tx.TxHash())
 	prev := Outpoint{TxID: [32]byte(tx.TxIn[0].PreviousOutPoint.Hash), Vout: tx.TxIn[0].PreviousOutPoint.Index}
-	return container, vectorResolver{raw: raw, txid: txid, prev: prev}
+	return container, vectorResolver{raw: raw, txid: txid, prev: prev, chainNet: fixtureChainNet(t, container)}
 }

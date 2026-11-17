@@ -69,11 +69,11 @@ func TestEncodeOfficialConsignmentRoundTrip(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", fixture.path, err)
 		}
-		decoded, err := DecodeArmor(armored)
+		decoded, err := ParseArmor(armored)
 		if err != nil {
 			t.Fatalf("round-trip %s: %v", fixture.path, err)
 		}
-		if !bytes.Equal(decoded.Armor.Data, value.Encoded) {
+		if !bytes.Equal(decoded.Data, value.Encoded) {
 			t.Fatalf("round-trip %s changed strict payload", fixture.path)
 		}
 	}

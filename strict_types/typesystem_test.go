@@ -18,11 +18,8 @@ func TestContractTypeSystemDecodesAllNiaGlobals(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	types, ok := container.Value.Field("types")
-	if !ok {
-		t.Fatal("consignment types missing")
-	}
-	registry, err := strict_types.RC11Registry()
+	schema, types := container.SchemaValues()
+	registry, err := strict_types.RC1Registry()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -30,7 +27,6 @@ func TestContractTypeSystemDecodesAllNiaGlobals(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	schema, _ := container.Value.Field("schema")
 	genesis, _ := container.Value.Field("genesis")
 	globalTypes, _ := schema.Field("globalTypes")
 	globals, _ := genesis.Field("globals")

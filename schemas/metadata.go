@@ -1,15 +1,21 @@
 package schemas
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/sat20-labs/rgb11/strict_types"
 )
 
+// ErrUnsupportedRejectList is a consumer capability limit, not an RGB
+// consensus error: this library does not resolve EVM-hosted reject lists.
+var ErrUnsupportedRejectList = errors.New("EVM reject list policy is unsupported")
+
 // GenesisAssetMetadata is the display and denomination information committed
 // by the standard-schema genesis. Amounts remain atomic u64 values; Precision
 // only controls their decimal representation.
 type GenesisAssetMetadata struct {
+	RejectListEVM *BridgeLocation
 	Ticker        string
 	DisplayName   string
 	Precision     uint8
@@ -19,7 +25,7 @@ type GenesisAssetMetadata struct {
 }
 
 // ExtractGenesisAssetMetadata decodes the official AssetSpec/ContractSpec and
-// supply globals using the TypeSystem carried by the consignment.
+// supply globals using the supplied trusted schema TypeSystem.
 func ExtractGenesisAssetMetadata(schema, typeSystem, genesis strict_types.Value) (GenesisAssetMetadata, error) {
 	descriptorID, err := ID(schema)
 	if err != nil {
@@ -29,7 +35,7 @@ func ExtractGenesisAssetMetadata(schema, typeSystem, genesis strict_types.Value)
 	if err != nil {
 		return GenesisAssetMetadata{}, err
 	}
-	registry, err := strict_types.RC11Registry()
+	registry, err := strict_types.RC1Registry()
 	if err != nil {
 		return GenesisAssetMetadata{}, err
 	}
@@ -110,6 +116,19 @@ func ExtractGenesisAssetMetadata(schema, typeSystem, genesis strict_types.Value)
 			return GenesisAssetMetadata{}, fmt.Errorf("%w: reject list URL", ErrStateType)
 		}
 		metadata.RejectListURL = url
+	}
+	if descriptor.Kind == BFA {
+		location, err := BfaRejectList(genesis)
+		if err != nil {
+			return metadata, err
+		}
+		if location != nil {
+			metadata.RejectListURL = location.URL
+			metadata.RejectListEVM = location.EVM
+			if location.EVM != nil {
+				return metadata, ErrUnsupportedRejectList
+			}
+		}
 	}
 	return metadata, nil
 }

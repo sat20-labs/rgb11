@@ -1,4 +1,4 @@
-// Offline history oracle against the exact 0.11.1 dependencies in Cargo.toml.
+// Offline history oracle against the exact 0.11.2-rc.1 dependencies in Cargo.toml.
 // The input is an SDK-generated test consignment, never a live wallet.
 use armor::AsciiArmor;
 use bitcoin::{Transaction, Txid};
@@ -6,11 +6,14 @@ use rgbstd::containers::{ConsignmentExt, Transfer};
 use rgbstd::validation::{ResolveWitness, ValidationConfig, WitnessResolverError, WitnessStatus};
 use rgbstd::vm::{WitnessOrd, WitnessPos};
 use rgbstd::ChainNet;
-use std::{collections::BTreeMap, env, fs, num::NonZeroU32, path::Path};
+use rgbstd::contract::IssuerWrapper;
+use schemata::{NonInflatableAsset, InflatableFungibleAsset, CollectibleFungibleAsset, UniqueDigitalAsset, BridgedFungibleAsset};
+use std::{collections::BTreeMap, env, fs, num::NonZeroU32, path::Path, str::FromStr};
 
 struct Resolver {
     txs: BTreeMap<Txid, Transaction>,
     mode: String,
+    chain: ChainNet,
 }
 impl ResolveWitness for Resolver {
     fn resolve_witness(&self, id: Txid) -> Result<WitnessStatus, WitnessResolverError> {
@@ -27,8 +30,8 @@ impl ResolveWitness for Resolver {
         };
         Ok(WitnessStatus::Resolved(tx, ord))
     }
-    fn check_chain_net(&self, _: ChainNet) -> Result<(), WitnessResolverError> {
-        Ok(())
+    fn check_chain_net(&self, chain: ChainNet) -> Result<(), WitnessResolverError> {
+        if chain == self.chain { Ok(()) } else { Err(WitnessResolverError::WrongChainNet) }
     }
 }
 fn main() {
@@ -39,22 +42,26 @@ fn main() {
     let txs = transfer
         .bundled_witnesses()
         .map(|b| {
-            let id = b.pub_witness.txid();
+            let id = b.witness_id();
             let raw = fs::read(path.parent().unwrap().join(format!("{id}.tx"))).unwrap();
             let tx: Transaction = bitcoin::consensus::deserialize(&raw).unwrap();
             assert_eq!(tx.compute_txid(), id);
             (id, tx)
         })
         .collect();
+    // The test evidence network is explicit, never inferred from untrusted consignment bytes.
+    let expected_chain = ChainNet::from_str(args.get(3).map(String::as_str).unwrap_or("tb4")).unwrap();
     let config = ValidationConfig {
-        chain_net: transfer.genesis().chain_net,
-        trusted_typesystem: transfer.types.clone(),
+        chain_net: expected_chain,
         ..Default::default()
     };
+    let rules = [NonInflatableAsset::schema_rules(), InflatableFungibleAsset::schema_rules(), CollectibleFungibleAsset::schema_rules(), UniqueDigitalAsset::schema_rules(), BridgedFungibleAsset::schema_rules()].into_iter().find(|r| r.schema_id() == transfer.schema_id()).expect("frozen schema");
     let result = transfer.validate(
+        &rules,
         &Resolver {
             txs,
             mode: mode.clone(),
+            chain: config.chain_net,
         },
         &config,
     );

@@ -1,4 +1,4 @@
-// Package issuance constructs standard RGB 0.11.1 contracts without a
+// Package issuance constructs standard RGB 0.11.2-rc.1 contracts without a
 // Rust runtime. It starts from the exact official rgb-schemas templates and
 // changes only issuer-controlled genesis state and seals.
 package issuance
@@ -91,14 +91,13 @@ func Issue(spec Spec) (*Result, error) {
 		return nil, err
 	}
 	value := template.Value.Clone()
-	schema, _ := value.Field("schema")
-	typeSystem, _ := value.Field("types")
+	schema, typeSystem := template.SchemaValues()
 	genesis := fieldPointer(&value, "genesis")
 	if genesis == nil {
 		return nil, ErrInvalidSpec
 	}
 
-	registry, err := strict_types.RC11Registry()
+	registry, err := strict_types.RC1Registry()
 	if err != nil {
 		return nil, err
 	}
@@ -355,11 +354,19 @@ func setGenesisAssignments(schema strict_types.Value, genesis *strict_types.Valu
 
 func mutateAssignment(value *strict_types.Value, allocation Allocation, uda bool) error {
 	value = unwrapPointer(value)
-	if value == nil || value.Kind != strict_types.ValueUnion || value.Name != "revealed" || value.Inner == nil {
+	if value == nil || value.Kind != strict_types.ValueStruct {
 		return ErrInvalidSpec
 	}
-	fields := unwrapPointer(value.Inner)
-	seal := fieldPointer(fields, "seal")
+	fields := value
+	builder := fieldPointer(fields, "seal")
+	if builder == nil {
+		return ErrInvalidSpec
+	}
+	builder = unwrapPointer(builder)
+	if builder.Kind != strict_types.ValueUnion || builder.Name != "revealed" || builder.Inner == nil {
+		return ErrInvalidSpec
+	}
+	seal := unwrapPointer(builder.Inner)
 	state := fieldPointer(fields, "state")
 	if seal == nil || state == nil || allocation.Seal.TxID == nil {
 		return ErrInvalidSpec
@@ -387,8 +394,9 @@ func mutateAssignment(value *strict_types.Value, allocation Allocation, uda bool
 
 func assignmentSecret(value strict_types.Value) [32]byte {
 	value = value.Unwrap()
-	fields := value.Inner.Unwrap()
-	seal, _ := fields.Field("seal")
+	fields := value
+	builder, _ := fields.Field("seal")
+	seal := builder.Unwrap().Inner.Unwrap()
 	txid, _ := seal.Field("txid")
 	vout, _ := seal.Field("vout")
 	blinding, _ := seal.Field("blinding")

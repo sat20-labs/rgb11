@@ -66,18 +66,12 @@ func EncodeDisclose(operation strict_types.Value) ([]byte, error) {
 			return nil, ErrInvalidDisclosure
 		}
 		for index, assignment := range items.Items {
-			assignment = assignment.Unwrap()
-			if assignment.Kind != strict_types.ValueUnion || assignment.Inner == nil {
-				return nil, ErrInvalidDisclosure
-			}
-			fields := assignment.Inner.Unwrap()
-			state, stateOK := fields.Field("state")
-			seal, sealOK := fields.Field("seal")
-			if !stateOK || !sealOK {
+			kind, seal, state, err := AssignmentParts(assignment)
+			if err != nil {
 				return nil, ErrInvalidDisclosure
 			}
 			entry := discloseEntry{assignmentType: uint16(typeNumber), index: uint16(index), value: append([]byte(nil), state.Encoded...)}
-			if assignment.Name == "revealed" {
+			if kind == "revealed" {
 				secret, err := disclosureSecret(seal, isGenesis)
 				if err != nil {
 					return nil, err

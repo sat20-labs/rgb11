@@ -1,4 +1,4 @@
-// Package invoicing implements RGB 0.11.1 invoice parsing and formatting.
+// Package invoicing implements RGB 0.11.2-rc.1 invoice parsing and formatting.
 package invoicing
 
 import (
@@ -8,10 +8,10 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-ops
-// Upstream-Version: 0.11.1
-// Upstream-Commit: 8bcdbf2fd706782948a4cbd799639709a4ed10d9
+// Upstream-Version: 0.11.2-rc.1
+// Upstream-Commit: 55918e00629fe103d0de1e7392bf3a20dec305d8
 // Upstream-File: invoice/src/amount.rs
-// Translation-Revision: 1
+// Translation-Revision: 2
 
 const amountAlphabet = "abcdefghkmnABCDEFGHKMNPQRSTVWXYZ"
 

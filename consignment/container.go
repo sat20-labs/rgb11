@@ -5,16 +5,17 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/sat20-labs/rgb11/baid64"
 	"github.com/sat20-labs/rgb11/operations"
 	"github.com/sat20-labs/rgb11/schemas"
 	"github.com/sat20-labs/rgb11/strict_types"
 )
 
 // Upstream-Repository: rgb-protocol/rgb-ops
-// Upstream-Version: 0.11.1
-// Upstream-Commit: 8bcdbf2fd706782948a4cbd799639709a4ed10d9
+// Upstream-Version: 0.11.2-rc.1
+// Upstream-Commit: 55918e00629fe103d0de1e7392bf3a20dec305d8
 // Upstream-File: src/containers/consignment.rs
-// Translation-Revision: 1
+// Translation-Revision: 2
 
 var (
 	ErrContainerType    = errors.New("RGB11 consignment container type mismatch")
@@ -36,6 +37,7 @@ var (
 // bundle anchors, witness history and schema VM execution are validated by the
 // consensus validator built on top of this representation.
 type Container struct {
+	Definition      *schemas.Definition
 	Armor           *Armor
 	Value           strict_types.Value
 	ContractID      string
@@ -94,9 +96,12 @@ func DecodeFile(raw []byte) (*Container, error) {
 // Decode accepts either the official ASCII armor transport or the canonical
 // strict-encoded container bytes written by rgb-lib. Binary inputs are decoded
 // first and then passed through the same commitment and schema checks as armor.
-func Decode(raw []byte) (*Container, error) {
+func Decode(raw []byte) (*Container, error) { return DecodeWithResolver(raw, nil) }
+
+// DecodeWithResolver upgrades official v0 txid-only witnesses using chain evidence.
+func DecodeWithResolver(raw []byte, resolver BitcoinResolver) (*Container, error) {
 	if bytes.Contains(raw, []byte(armorBegin)) {
-		return DecodeArmor(string(raw))
+		return decodeArmorWithResolver(string(raw), resolver)
 	}
 	payload := raw
 	typeNames := []string{"Consignmenttrue", "Consignmentfalse"}
@@ -114,7 +119,7 @@ func Decode(raw []byte) (*Container, error) {
 	if len(payload) == 0 || len(payload) > maxArmoredDataSize {
 		return nil, ErrArmorTooLarge
 	}
-	registry, err := strict_types.RC11Registry()
+	registry, err := wireRegistry(payload)
 	if err != nil {
 		return nil, err
 	}
@@ -127,26 +132,29 @@ func Decode(raw []byte) (*Container, error) {
 			if err != nil {
 				return nil, err
 			}
-			return DecodeArmor(armored)
+			return decodeArmorWithResolver(armored, resolver)
 		}
 	}
 	return nil, fmt.Errorf("strict decode RGB11 consignment: %w", decodeErr)
 }
 
 func DecodeArmor(text string) (*Container, error) {
+	return decodeArmorWithResolver(text, nil)
+}
+
+func decodeArmorWithResolver(text string, resolver BitcoinResolver) (*Container, error) {
 	armor, err := ParseArmor(text)
 	if err != nil {
 		return nil, err
 	}
-	registry, err := strict_types.RC11Registry()
+	registry, err := wireRegistry(armor.Data)
 	if err != nil {
 		return nil, err
 	}
 	typeName := "Consignmentfalse"
-	wantTransfer := false
-	if armor.Type == "transfer" {
+	wantTransfer := armor.Type == "transfer"
+	if wantTransfer {
 		typeName = "Consignmenttrue"
-		wantTransfer = true
 	}
 	value, err := registry.Decode("RGBStd", typeName, armor.Data)
 	if err != nil {
@@ -156,61 +164,97 @@ func DecodeArmor(text string) (*Container, error) {
 		return nil, err
 	}
 	version, ok := value.Field("version")
-	if !ok || version.Unwrap().Kind != strict_types.ValueEnum || version.Unwrap().Tag != 0 {
+	if !ok || version.Unwrap().Kind != strict_types.ValueEnum || version.Unwrap().Tag > 1 {
+		return nil, ErrContainerVersion
+	}
+	if armor.Version != uint32(version.Unwrap().Tag) {
 		return nil, ErrContainerVersion
 	}
 	transfer, ok := value.Field("transfer")
-	if !ok {
+	isTransfer, valid := transfer.Bool()
+	if !ok || !valid || isTransfer != wantTransfer {
 		return nil, ErrContainerType
-	}
-	isTransfer, ok := transfer.Bool()
-	if !ok || isTransfer != wantTransfer {
-		return nil, ErrContainerType
-	}
-	schema, ok := value.Field("schema")
-	if !ok {
-		return nil, ErrSchemaMismatch
-	}
-	schemaCommitment, err := schemas.Commitment(schema)
-	if err != nil {
-		return nil, err
-	}
-	schemaID, err := schemas.ID(schema)
-	if err != nil {
-		return nil, err
-	}
-	if armor.Schema != schemaID {
-		return nil, fmt.Errorf("%w: header=%s computed=%s", ErrSchemaMismatch, armor.Schema, schemaID)
 	}
 	genesis, ok := value.Field("genesis")
 	if !ok {
 		return nil, ErrContractMismatch
 	}
-	genesisSchema, ok := genesis.Field("schemaId")
-	if !ok {
+	schemaRef, ok := genesis.Field("schemaId")
+	schemaBytes, valid := schemaRef.Bytes()
+	if !ok || !valid || len(schemaBytes) != 32 {
 		return nil, ErrGenesisSchema
 	}
-	genesisSchemaBytes, ok := genesisSchema.Bytes()
-	if !ok || !bytes.Equal(genesisSchemaBytes, schemaCommitment[:]) {
-		return nil, ErrGenesisSchema
+	var schemaHash [32]byte
+	copy(schemaHash[:], schemaBytes)
+	schemaID, err := baid64.Encode32(schemaHash, baid64.SchemaIDOptions())
+	if err != nil {
+		return nil, err
+	}
+	if armor.Schema != schemaID {
+		return nil, ErrSchemaMismatch
 	}
 	contractID, err := operations.GenesisContractID(genesis)
 	if err != nil {
 		return nil, err
 	}
 	if armor.Contract != contractID {
-		return nil, fmt.Errorf("%w: header=%s computed=%s", ErrContractMismatch, armor.Contract, contractID)
+		return nil, ErrContractMismatch
 	}
-	types, ok := value.Field("types")
-	if !ok {
-		return nil, fmt.Errorf("%w: contract type system missing", schemas.ErrStateType)
+	if version.Unwrap().Tag == 0 {
+		upgraded, err := UpgradeV0(value, resolver)
+		if err != nil {
+			return nil, err
+		}
+		text, err := EncodeArmor(upgraded)
+		if err != nil {
+			return nil, err
+		}
+		return decodeArmorWithResolver(text, resolver)
 	}
-	genesisReport, err := schemas.ValidateGenesis(schema, types, genesis)
+	definition, err := schemas.StandardDefinition(schemaID)
 	if err != nil {
 		return nil, err
 	}
-	return &Container{
-		Armor: armor, Value: value, ContractID: contractID, SchemaID: schemaID,
-		StructuralValid: true, GenesisValid: true, GenesisReport: genesisReport,
-	}, nil
+	report, err := schemas.ValidateGenesis(definition.Schema, definition.Types, genesis)
+	if err != nil {
+		return nil, err
+	}
+	return &Container{Armor: armor, Value: value, ContractID: contractID, SchemaID: schemaID,
+		Definition: definition, StructuralValid: true, GenesisValid: true, GenesisReport: report}, nil
+}
+
+func wireRegistry(raw []byte) (*strict_types.Registry, error) {
+	if len(raw) == 0 {
+		return nil, ErrContainerVersion
+	}
+	switch raw[0] {
+	case 0:
+		return strict_types.RC11Registry()
+	case 1:
+		return strict_types.RC1Registry()
+	default:
+		return nil, ErrContainerVersion
+	}
+}
+
+func valueRegistry(v strict_types.Value) (*strict_types.Registry, error) {
+	version, ok := v.Field("version")
+	if !ok || version.Unwrap().Kind != strict_types.ValueEnum {
+		return nil, ErrContainerVersion
+	}
+	return wireRegistry([]byte{version.Unwrap().Tag})
+}
+
+// SchemaValues returns the verified out-of-band rules for a v1 container.
+// Embedded values are retained only while decoding the official v0 format.
+func (c *Container) SchemaValues() (strict_types.Value, strict_types.Value) {
+	if c == nil {
+		return strict_types.Value{}, strict_types.Value{}
+	}
+	if c.Definition != nil {
+		return c.Definition.Schema, c.Definition.Types
+	}
+	schema, _ := c.Value.Field("schema")
+	types, _ := c.Value.Field("types")
+	return schema, types
 }

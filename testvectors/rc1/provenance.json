@@ -1,0 +1,64 @@
+{
+  "scope": "Official rc1 reference type and schema export; no live chain interoperability claim",
+  "coreCrates": [
+    {
+      "name": "rgb-aluvm",
+      "version": "0.11.2-rc.1",
+      "checksum": "21de8dc75b4ce90dffe66cff585053e9f5d2abe6436589c95e6308f0605195f4"
+    },
+    {
+      "name": "rgb-ascii-armor",
+      "version": "1.0.5",
+      "checksum": "0b3a739537822793adce1f9539bb3fae3d54a16f409e8353ac85281bdfcec078"
+    },
+    {
+      "name": "rgb-consensus",
+      "version": "0.11.2-rc.1",
+      "checksum": "cd5d6c21f60f24976d8b983b6b5925cd87a4865af8ad6d965d45360518bbfd24"
+    },
+    {
+      "name": "rgb-invoicing",
+      "version": "0.11.2-rc.1",
+      "checksum": "76692ae2017e3b4789d2539dcf483b5e5e9f4468030d9ffb619aabeab7cd43b4"
+    },
+    {
+      "name": "rgb-ops",
+      "version": "0.11.2-rc.1",
+      "checksum": "a0b0b332a32be0e41ce328d534d559e67a0add6381d250bdc188e44eb8777ca7"
+    },
+    {
+      "name": "rgb-psbt-utils",
+      "version": "0.11.2-rc.1",
+      "checksum": "16167fb6520c432702b42dbc6344c94573ff8873082386c129718a66bcb535ce"
+    },
+    {
+      "name": "rgb-schemas",
+      "version": "0.11.2-rc.1",
+      "checksum": "480f3d71e0f1b23b3c75b59255d62de178259e074f4a74410c330c734f52246f"
+    },
+    {
+      "name": "rgb-strict-encoding",
+      "version": "1.0.5",
+      "checksum": "43cf06a3afea7b29f92f279a5fabb39215d1287f796a8d1a75ce77dd4f807fd4"
+    },
+    {
+      "name": "rgb-strict-encoding-derive",
+      "version": "1.0.5",
+      "checksum": "473d4bc563f8db593abf7213f82fafc5bc667125f2c39222cd66ead369e60421"
+    },
+    {
+      "name": "rgb-strict-types",
+      "version": "1.0.5",
+      "checksum": "5efea5be04a66a22f96580fb8c7fd9558f7c5d74039c096bb024e4f325f4529a"
+    }
+  ],
+  "lockSHA256": "3c4d679eca7fa7d7291732dcf3e20544c0a0c17bdfda841129ab59303d8da10a",
+  "extraSources": [
+    {
+      "file": "armored_transfer.txt",
+      "url": "https://raw.githubusercontent.com/rgb-protocol/rgb-ops/55918e00/asset/armored_transfer.default",
+      "sha256": "63bf03bf3bfe63a57954287d6278f0fa5bc250cfeb21e5604e38ccd09263256e"
+    }
+  ],
+  "supplemental": "Rust-generated supplementary type envelopes, not substitutes for published TypeLib IDs; Anchor compiler conflict is recorded separately."
+}

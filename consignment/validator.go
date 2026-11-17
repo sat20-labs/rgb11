@@ -57,6 +57,8 @@ type Validation struct {
 	CurrentStates        []ValidatedState
 	ConsensusValid       bool
 	PreparedValid        bool
+	ExternalAnchors      []schemas.ExternalAnchor
+	WitnessTxIDs         [][32]byte
 }
 
 type validatedOp struct {
@@ -82,7 +84,7 @@ func (c *Container) Validate(resolver BitcoinResolver) (Validation, error) {
 }
 
 // ValidateHistory checks operations, their ancestor graph, seal closures and
-// freshly resolved Bitcoin witnesses, as in official RGB 0.11.1. A historical
+// freshly resolved Bitcoin witnesses, as in official RGB 0.11.2-rc.1. A historical
 // terminal need not remain unspent. This method produces no spendable projection
 // and does not mark the container ConsensusValid for wallet import.
 func (c *Container) ValidateHistory(resolver BitcoinResolver) error {
@@ -103,13 +105,24 @@ func (c *Container) validate(resolver BitcoinResolver, allowPrepared, historyOnl
 
 func (c *Container) validateWithHistoryReport(resolver BitcoinResolver, allowPrepared, historyOnly bool,
 	collector *historyReportCollector) (Validation, error) {
+	return c.validateMode(resolver, allowPrepared, historyOnly, collector, false)
+}
+
+func (c *Container) validateMode(resolver BitcoinResolver, allowPrepared, historyOnly bool, collector *historyReportCollector, deterministic bool) (Validation, error) {
 	report := Validation{}
+	if c != nil {
+		c.ConsensusValid = false
+	}
 	if c == nil || !c.StructuralValid || !c.GenesisValid {
 		return report, ErrContainerType
 	}
 	genesis, _ := c.Value.Field("genesis")
-	schema, _ := c.Value.Field("schema")
-	typeSystem, _ := c.Value.Field("types")
+	if !deterministic {
+		if err := checkChainNet(c.Value, resolver); err != nil {
+			return report, err
+		}
+	}
+	schema, typeSystem := c.SchemaValues()
 	genesisCommitment, err := operations.CommitGenesis(genesis)
 	if err != nil {
 		return report, err
@@ -136,7 +149,7 @@ func (c *Container) validateWithHistoryReport(resolver BitcoinResolver, allowPre
 	}
 	for _, witnessBundle := range bundlesValue.Items {
 		witnessBundle = witnessBundle.Unwrap()
-		publicWitness, witnessOK := witnessBundle.Field("pubWitness")
+		publicWitness, witnessOK := bundleWitness(witnessBundle)
 		anchorValue, anchorOK := witnessBundle.Field("anchor")
 		bundleValue, bundleOK := witnessBundle.Field("bundle")
 		if !witnessOK || !anchorOK || !bundleOK {
@@ -157,7 +170,9 @@ func (c *Container) validateWithHistoryReport(resolver BitcoinResolver, allowPre
 		var witnessTx *wire.MsgTx
 		var witnessTxID [32]byte
 		var evidence WitnessEvidence
-		if allowPrepared {
+		if deterministic {
+			witnessTx, witnessTxID, evidence, err = resolvePreparedWitness(publicWitness, nil)
+		} else if allowPrepared {
 			witnessTx, witnessTxID, evidence, err = resolvePreparedWitness(publicWitness, resolver)
 		} else {
 			witnessTx, witnessTxID, evidence, err = resolveWitness(publicWitness, resolver)
@@ -172,6 +187,7 @@ func (c *Container) validateWithHistoryReport(resolver BitcoinResolver, allowPre
 		if err != nil {
 			return report, err
 		}
+		report.WitnessTxIDs = append(report.WitnessTxIDs, witnessTxID)
 		report.Bundles++
 		report.Anchors++
 		if evidence.State == WitnessMined {
@@ -209,7 +225,7 @@ func (c *Container) validateWithHistoryReport(resolver BitcoinResolver, allowPre
 				if !txSpends(witnessTx, previous.outpoint) {
 					return report, ErrSealNotClosed
 				}
-				if evidence.State == WitnessPrepared && !(historyOnly && collector != nil) {
+				if evidence.State == WitnessPrepared && !deterministic && !(historyOnly && collector != nil) {
 					if err := verifyPreparedInputOutpoint(resolver, previous.outpoint, witnessTxID); err != nil {
 						return report, err
 					}
@@ -226,6 +242,7 @@ func (c *Container) validateWithHistoryReport(resolver BitcoinResolver, allowPre
 			if err != nil {
 				return report, err
 			}
+			report.ExternalAnchors = append(report.ExternalAnchors, validation.ExternalAnchors...)
 			if collector != nil {
 				collector.recordConsumption(c.ContractID, inputs, states, validation.OperationID,
 					bundle.BundleID, witnessTxID, evidence.State)
@@ -256,6 +273,15 @@ func (c *Container) validateWithHistoryReport(resolver BitcoinResolver, allowPre
 		}
 	}
 
+	if err := validateTerminals(c.Value, consumed); err != nil {
+		return report, err
+	}
+	if deterministic {
+		return report, nil
+	}
+	if err := confirmAnchors(c.Value, report.ExternalAnchors, resolver); err != nil {
+		return report, err
+	}
 	historical, err := historicalSideOpsWithReport(c.Value, graph, bundleOps, completeGraph, collector)
 	if err != nil {
 		return report, err

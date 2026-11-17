@@ -17,6 +17,7 @@ import (
 	"github.com/sat20-labs/rgb11/operations"
 	"github.com/sat20-labs/rgb11/schemas"
 	"github.com/sat20-labs/rgb11/seals"
+	"github.com/sat20-labs/rgb11/strict_types"
 )
 
 type witnessFact struct {
@@ -79,6 +80,13 @@ func writeValidationCases(dir string) error {
 		item := validationCase{Name: name, Path: filepath.Join(dir, name+".rgba"), Evidence: filepath.Join(dir, name+".json"), Expected: expected}
 		c, err := consignment.DecodeArmor(armor)
 		if err == nil {
+			// The importer upgrades legacy V0 before validation. Export that exact
+			// V1 value so the independent rc1 oracle checks the same bytes.
+			canonical, encodeErr := consignment.EncodeArmor(c.Value)
+			if encodeErr != nil {
+				return encodeErr
+			}
+			armor = canonical
 			item.PayloadHex = hex.EncodeToString(c.Armor.Data)
 			err = c.ValidateHistory(e)
 		}
@@ -235,7 +243,7 @@ func writeValidationCases(dir string) error {
 }
 
 func buildValidationTransfer(kind, mutation string) (string, validationEvidence, error) {
-	data, err := os.ReadFile("testvectors/rc11/" + kind + "-example.rgba")
+	data, err := os.ReadFile("testvectors/rc1/" + kind + "-example.rgba")
 	if err != nil {
 		return "", validationEvidence{}, err
 	}
@@ -349,4 +357,13 @@ func buildValidationTransfer(kind, mutation string) (string, validationEvidence,
 	chain := []string{"bc", "tb", "tb4", "sb", "bcrt"}[network.Unwrap().Tag]
 	e := validationEvidence{Chain: chain, prev: prev, Witnesses: []witnessFact{{TxID: tx.TxHash().String(), Raw: hex.EncodeToString(raw.Bytes()), State: "tentative", Height: 800000, Timestamp: 1700000100}}}
 	return armor, e, err
+}
+
+func (e validationEvidence) CheckRGB11ChainNet(v strict_types.Value) error {
+	v = v.Unwrap()
+	names := []string{"bc", "tb", "tb4", "sb", "bcrt"}
+	if v.Kind != strict_types.ValueEnum || int(v.Tag) >= len(names) || names[v.Tag] != e.Chain {
+		return consignment.ErrChainNetUnverified
+	}
+	return nil
 }

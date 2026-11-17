@@ -12,11 +12,11 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-strict-types
-// Upstream-Version: 1.0.4
-// Upstream-Commit: 9eb3b484f23b01c70f2a940bda07a207377b3864
+// Upstream-Version: 1.0.5
+// Upstream-Commit: 7a666da4ad3914bca2a3d23cc5cf6316276c8210
 // Upstream-File: src/typelib/type_lib.rs
 // Upstream-File: src/typesys/translate.rs
-// Translation-Revision: 1
+// Translation-Revision: 2
 
 var (
 	ErrLibraryAbsent = errors.New("strict type library is absent")
