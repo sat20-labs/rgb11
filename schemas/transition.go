@@ -8,6 +8,7 @@ import (
 
 	"github.com/btcsuite/btcd/btcec/v2"
 	"github.com/btcsuite/btcd/btcec/v2/ecdsa"
+	"github.com/sat20-labs/rgb11/consensus"
 	"github.com/sat20-labs/rgb11/operations"
 	"github.com/sat20-labs/rgb11/strict_types"
 )
@@ -39,20 +40,29 @@ func (f InputResolverFunc) ResolveRGB11Input(ref InputRef) (ResolvedInput, error
 
 type TransitionContext struct {
 	ContractID      [32]byte
+	WitnessTxID     [32]byte
 	ContractGlobals map[uint64][][]byte
 }
 
-// ExternalAnchor is a deterministic obligation emitted by the rc1 BFA mint
-// validator. It is not proof of a bridge event: callers must resolve every
-// obligation against the genesis bridge location before finalizing history.
-type ExternalAnchor struct {
+// LockClaim is the BFA mint obligation to verify against the genesis bridge.
+// WitnessTxID uses the internal byte order used by Bitcoin strict encoding.
+type LockClaim struct {
 	OperationID [32]byte
+	WitnessTxID [32]byte
 	Amount      uint64
-	AfterBlock  uint64
+	BeforeBlock uint64
+}
+
+// LockID is the identifier the bridge must record under the claim.
+func (c LockClaim) LockID() [32]byte {
+	var raw [64]byte
+	copy(raw[:32], c.OperationID[:])
+	copy(raw[32:], c.WitnessTxID[:])
+	return consensus.TaggedHash("urn:lnp-bp:rgb:lock#2026-11-04", raw[:])
 }
 
 type TransitionValidation struct {
-	ExternalAnchors  []ExternalAnchor
+	Claims           []LockClaim
 	OperationID      [32]byte
 	TransitionType   uint64
 	ConformanceValid bool
@@ -115,7 +125,7 @@ func ValidateTransition(
 		return report, fmt.Errorf("%w: transition schema %d", ErrSchemaConformance, typeID)
 	}
 
-	registry, err := strict_types.RC1Registry()
+	registry, err := strict_types.RC2Registry()
 	if err != nil {
 		return report, err
 	}
@@ -158,7 +168,6 @@ func ValidateTransition(
 		return report, fmt.Errorf("%w: transition inputs", ErrSchemaConformance)
 	}
 	inputCounts := make(map[uint64]uint64)
-	inputClasses := make(map[uint64]string)
 	inputData := make(map[uint64][][]byte)
 	for _, input := range inputs {
 		input = input.Unwrap()
@@ -192,7 +201,6 @@ func ValidateTransition(
 		if state.Class != stateSchema.Name {
 			return report, fmt.Errorf("%w: input state class %d", ErrStateType, assignmentType)
 		}
-		inputClasses[assignmentType] = state.Class
 		if state.Class == "fungible" {
 			if math.MaxUint64-report.InputAmounts[assignmentType] < state.Amount {
 				return report, fmt.Errorf("%w: input amount overflow %d", ErrStateType, assignmentType)
@@ -212,7 +220,7 @@ func ValidateTransition(
 	report.InputsResolved = true
 
 	if err := validateTransitionScript(descriptor.Kind, typeID, transition, commitment.OperationID, context,
-		metadataAmounts, transitionGlobals, inputCounts, report.InputAmounts, inputData, outputs); err != nil {
+		metadataAmounts, transitionGlobals, report.InputAmounts, inputData, outputs); err != nil {
 		return report, err
 	}
 	if descriptor.Kind == BFA && typeID == 8013 {
@@ -220,10 +228,15 @@ func ValidateTransition(
 		if err != nil {
 			return report, err
 		}
-		report.ExternalAnchors = []ExternalAnchor{{OperationID: commitment.OperationID, Amount: issued, AfterBlock: metadataAmounts[1003]}}
+		if context.WitnessTxID == ([32]byte{}) {
+			return report, fmt.Errorf("%w: BFA mint witness", ErrSchemaScript)
+		}
+		report.Claims = []LockClaim{{
+			OperationID: commitment.OperationID, WitnessTxID: context.WitnessTxID,
+			Amount: issued, BeforeBlock: metadataAmounts[1003],
+		}}
 	}
 	report.ScriptValid = true
-	_ = inputClasses
 	return report, nil
 }
 
@@ -235,7 +248,6 @@ func validateTransitionScript(
 	context TransitionContext,
 	metadata map[uint64]uint64,
 	globals map[uint64][]decodedGlobal,
-	inputCounts map[uint64]uint64,
 	inputAmounts map[uint64]uint64,
 	inputData map[uint64][][]byte,
 	outputs map[uint64]decodedOwned,
@@ -255,10 +267,12 @@ func validateTransitionScript(
 	case IFA:
 		switch transitionType {
 		case 10000:
-			if inputAmounts[ownedAsset] != outputs[ownedAsset].sum ||
-				inputAmounts[ownedInflation] != outputs[ownedInflation].sum ||
-				inputCounts[4012] != outputs[4012].count {
-				return fmt.Errorf("%w: IFA transfer conservation", ErrSchemaScript)
+			if inputAmounts[ownedAsset] != outputs[ownedAsset].sum {
+				return fmt.Errorf("%w: IFA asset transfer conservation", ErrSchemaScript)
+			}
+		case 8015:
+			if inputAmounts[ownedInflation] != outputs[ownedInflation].sum {
+				return fmt.Errorf("%w: IFA inflation right conservation", ErrSchemaScript)
 			}
 		case 8000:
 			issued, err := oneGlobalAmount(globals, globalIssuedSupply)
@@ -270,11 +284,11 @@ func validateTransitionScript(
 				inputAmounts[ownedInflation] != issued+remaining || issued+remaining < issued {
 				return fmt.Errorf("%w: IFA inflation allowance", ErrSchemaScript)
 			}
-		case 8012:
-			// Link has no VM script; schema occurrences enforce its rights.
+		case 8012, 8016:
+			// The schema enforces the link right occurrences.
 		case 8010:
 			for _, item := range []struct{ owned, global uint64 }{{ownedAsset, 2015}, {ownedInflation, 2016}} {
-				if err := validateBurn(globals, item.global, inputAmounts[item.owned], outputs[item.owned].sum); err != nil {
+				if err := validateBurn(globals, item.global, inputAmounts[item.owned]); err != nil {
 					return err
 				}
 			}
@@ -284,8 +298,7 @@ func validateTransitionScript(
 	case BFA:
 		switch transitionType {
 		case 10000:
-			if inputAmounts[ownedAsset] != outputs[ownedAsset].sum || inputCounts[4012] != outputs[4012].count ||
-				(inputCounts[4013] == 0 && outputs[4013].count != 0) || outputs[4013].count < inputCounts[4013] {
+			if inputAmounts[ownedAsset] != outputs[ownedAsset].sum {
 				return fmt.Errorf("%w: BFA transfer conservation", ErrSchemaScript)
 			}
 		case 8013:
@@ -293,13 +306,13 @@ func validateTransitionScript(
 			if err != nil {
 				return err
 			}
-			if _, ok := metadata[1003]; !ok || issued != outputs[ownedAsset].sum {
-				return fmt.Errorf("%w: BFA mint amount or afterBlock", ErrSchemaScript)
+			if _, ok := metadata[1003]; !ok || issued == 0 || issued != outputs[ownedAsset].sum {
+				return fmt.Errorf("%w: BFA mint amount or beforeBlock", ErrSchemaScript)
 			}
 		case 8010:
-			return validateBurn(globals, 2015, inputAmounts[ownedAsset], outputs[ownedAsset].sum)
-		case 8012:
-			// Link has no VM script; schema occurrences enforce its rights.
+			return validateBurn(globals, 2015, inputAmounts[ownedAsset])
+		case 8012, 8014, 8016:
+			// The schema enforces the mint and link right occurrences.
 		default:
 			return fmt.Errorf("%w: BFA transition %d", ErrUnsupportedTransition, transitionType)
 		}
@@ -367,7 +380,7 @@ func verifyPfaSignature(transition strict_types.Value, operationID [32]byte, pub
 		return fmt.Errorf("%w: permissioned transition signature", ErrSchemaScript)
 	}
 	var r, s btcec.ModNScalar
-	if r.SetByteSlice(compact[:32]) || s.SetByteSlice(compact[32:]) || r.IsZero() || s.IsZero() {
+	if r.SetByteSlice(compact[:32]) || s.SetByteSlice(compact[32:]) || r.IsZero() || s.IsZero() || s.IsOverHalfOrder() {
 		return fmt.Errorf("%w: permissioned transition signature scalar", ErrSchemaScript)
 	}
 	if !ecdsa.NewSignature(&r, &s).Verify(operationID[:], pubkey) {
@@ -382,7 +395,7 @@ func binaryLittleEndianUint64(data []byte) uint64 {
 }
 
 // Missing burn globals mean zero. An explicitly present zero amount is invalid.
-func validateBurn(globals map[uint64][]decodedGlobal, global, input, output uint64) error {
+func validateBurn(globals map[uint64][]decodedGlobal, global, input uint64) error {
 	var burned uint64
 	if len(globals[global]) != 0 {
 		var err error
@@ -394,7 +407,7 @@ func validateBurn(globals map[uint64][]decodedGlobal, global, input, output uint
 			return fmt.Errorf("%w: zero explicit burn", ErrSchemaScript)
 		}
 	}
-	if output > math.MaxUint64-burned || input != output+burned || (input > 0 && burned == 0) {
+	if input != burned {
 		return fmt.Errorf("%w: burn accounting", ErrSchemaScript)
 	}
 	return nil

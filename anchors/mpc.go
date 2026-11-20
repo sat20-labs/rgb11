@@ -11,8 +11,8 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-consensus
-// Upstream-Version: 0.11.2-rc.1
-// Upstream-Commit: 56fb6bad6e51908e296cc6c25ad2fecde3f6977f
+// Upstream-Version: 0.11.2-rc.2
+// Upstream-Commit: f5a353e84719f0a8c076d0e7a6152222f1feb4e1
 // Upstream-File: src/commit_verify/mpc/block.rs
 // Upstream-File: src/commit_verify/mpc/tree.rs
 // Translation-Revision: 2

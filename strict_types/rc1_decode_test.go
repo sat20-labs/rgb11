@@ -25,7 +25,7 @@ func rc1TypeRegistry(t *testing.T, def any) (*Registry, string) {
 	return r, id
 }
 
-func TestRC1SemanticCollectionKeys(t *testing.T) {
+func TestRC2SemanticCollectionKeys(t *testing.T) {
 	inline := func(v any) any { return map[string]any{"inline": v} }
 	primitive := func(p int) any { return inline(map[string]any{"Primitive": p}) }
 	limits := map[string]int{"min": 0, "max": 255}
@@ -56,7 +56,7 @@ func TestRC1SemanticCollectionKeys(t *testing.T) {
 	}
 }
 
-func TestRC1DecodeDeclaredBounds(t *testing.T) {
+func TestRC2DecodeDeclaredBounds(t *testing.T) {
 	inline := func(v any) any { return map[string]any{"inline": v} }
 	for _, def := range []any{
 		map[string]any{"List": []any{inline(map[string]any{"Primitive": 0x40}), map[string]int{"min": 1, "max": 3}}},
@@ -76,7 +76,7 @@ func TestRC1DecodeDeclaredBounds(t *testing.T) {
 	}
 }
 
-func TestRC1InnerTypeClosure(t *testing.T) {
+func TestRC2InnerTypeClosure(t *testing.T) {
 	root := Value{Kind: ValueBytes, Raw: bytes.Repeat([]byte{1}, 32)}
 	missing := Value{Kind: ValueBytes, Raw: bytes.Repeat([]byte{2}, 32)}
 	zero, one := uint64(0), uint64(1)

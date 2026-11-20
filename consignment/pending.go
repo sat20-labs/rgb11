@@ -8,15 +8,15 @@ import (
 	"github.com/sat20-labs/rgb11/strict_types"
 )
 
-var ErrExternalAnchorsPending = errors.New("RGB11 external anchors pending")
-var ErrAnchorChain = errors.New("RGB11 external anchor chain mismatch")
-var ErrAnchorUnconfirmed = errors.New("RGB11 external anchor is unconfirmed")
+var ErrClaimsPending = errors.New("RGB11 bridge claims pending")
+var ErrClaimChain = errors.New("RGB11 bridge claim chain mismatch")
+var ErrClaimUnconfirmed = errors.New("RGB11 bridge claim is unconfirmed")
 
-// AnchorResolver supplies external facts, never an RGB balance. Implementations
-// must check the event's bridge address, operation, amount and after-block bound.
-type AnchorResolver interface {
+// ClaimResolver supplies external facts, never an RGB balance. Implementations
+// must check the bridge address, LockID, exact amount and exclusive before-block bound.
+type ClaimResolver interface {
 	RGB11EVMChainID() (uint64, error)
-	ConfirmRGB11Anchor(schemas.BridgeLocation, schemas.ExternalAnchor) (bool, error)
+	ConfirmRGB11Claim(schemas.BridgeLocation, schemas.LockClaim) (bool, error)
 }
 
 // PendingValidation owns a snapshot. No caller-supplied boolean can discharge
@@ -24,7 +24,7 @@ type AnchorResolver interface {
 type PendingValidation struct {
 	container *Container
 	witnesses [][32]byte
-	anchors   []schemas.ExternalAnchor
+	claims    []schemas.LockClaim
 }
 
 func (p *PendingValidation) Witnesses() [][32]byte {
@@ -33,11 +33,11 @@ func (p *PendingValidation) Witnesses() [][32]byte {
 	}
 	return append([][32]byte(nil), p.witnesses...)
 }
-func (p *PendingValidation) ExternalAnchors() []schemas.ExternalAnchor {
+func (p *PendingValidation) Claims() []schemas.LockClaim {
 	if p == nil {
 		return nil
 	}
-	return append([]schemas.ExternalAnchor(nil), p.anchors...)
+	return append([]schemas.LockClaim(nil), p.claims...)
 }
 func (c *Container) ValidateDeterministic() (*PendingValidation, error) {
 	if c == nil {
@@ -55,47 +55,47 @@ func (c *Container) ValidateDeterministic() (*PendingValidation, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &PendingValidation{container: &snapshot, witnesses: report.WitnessTxIDs, anchors: report.ExternalAnchors}, nil
+	return &PendingValidation{container: &snapshot, witnesses: report.WitnessTxIDs, claims: report.Claims}, nil
 }
-func (p *PendingValidation) Finalize(chain BitcoinResolver, anchors AnchorResolver) (Validation, error) {
+func (p *PendingValidation) Finalize(chain BitcoinResolver, claims ClaimResolver) (Validation, error) {
 	if p == nil || p.container == nil {
 		return Validation{}, ErrContainerType
 	}
-	return p.container.ValidateWithAnchors(chain, anchors)
+	return p.container.ValidateWithClaims(chain, claims)
 }
 
-type anchorChainResolver struct {
+type claimChainResolver struct {
 	BitcoinResolver
-	AnchorResolver
+	ClaimResolver
 }
 
-func (r anchorChainResolver) CheckRGB11ChainNet(value strict_types.Value) error {
+func (r claimChainResolver) CheckRGB11ChainNet(value strict_types.Value) error {
 	checker, ok := r.BitcoinResolver.(ChainNetResolver)
 	if !ok {
 		return ErrChainNetUnverified
 	}
 	return checker.CheckRGB11ChainNet(value)
 }
-func (c *Container) ValidateWithAnchors(chain BitcoinResolver, anchors AnchorResolver) (Validation, error) {
+func (c *Container) ValidateWithClaims(chain BitcoinResolver, claims ClaimResolver) (Validation, error) {
 	if chain == nil {
 		if c != nil {
 			c.ConsensusValid = false
 		}
 		return Validation{}, ErrWitnessUnresolved
 	}
-	if anchors == nil {
+	if claims == nil {
 		return c.Validate(chain)
 	}
-	return c.Validate(anchorChainResolver{chain, anchors})
+	return c.Validate(claimChainResolver{chain, claims})
 }
 
-func confirmAnchors(value strict_types.Value, anchors []schemas.ExternalAnchor, resolver BitcoinResolver) error {
-	if len(anchors) == 0 {
+func confirmClaims(value strict_types.Value, claims []schemas.LockClaim, resolver BitcoinResolver) error {
+	if len(claims) == 0 {
 		return nil
 	}
-	r, ok := resolver.(AnchorResolver)
+	r, ok := resolver.(ClaimResolver)
 	if !ok || r == nil {
-		return ErrExternalAnchorsPending
+		return ErrClaimsPending
 	}
 	genesis, ok := value.Field("genesis")
 	if !ok {
@@ -107,24 +107,24 @@ func confirmAnchors(value strict_types.Value, anchors []schemas.ExternalAnchor, 
 	}
 	chainID, err := r.RGB11EVMChainID()
 	if err != nil {
-		return fmt.Errorf("%w: %v", ErrExternalAnchorsPending, err)
+		return fmt.Errorf("%w: %v", ErrClaimsPending, err)
 	}
 	if chainID != location.ChainID {
-		return ErrAnchorChain
+		return ErrClaimChain
 	}
-	seen := make(map[schemas.ExternalAnchor]bool)
-	for _, anchor := range anchors {
-		if seen[anchor] {
+	seen := make(map[schemas.LockClaim]bool)
+	for _, claim := range claims {
+		if seen[claim] {
 			continue
 		}
-		confirmed, err := r.ConfirmRGB11Anchor(location, anchor)
+		confirmed, err := r.ConfirmRGB11Claim(location, claim)
 		if err != nil {
-			return fmt.Errorf("%w: %v", ErrExternalAnchorsPending, err)
+			return fmt.Errorf("%w: %v", ErrClaimsPending, err)
 		}
 		if !confirmed {
-			return ErrAnchorUnconfirmed
+			return ErrClaimUnconfirmed
 		}
-		seen[anchor] = true
+		seen[claim] = true
 	}
 	return nil
 }

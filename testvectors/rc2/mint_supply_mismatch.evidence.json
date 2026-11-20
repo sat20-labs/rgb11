@@ -1,0 +1,19 @@
+{
+  "chain_net": "tb4",
+  "witnesses": [
+    {
+      "height": 100,
+      "raw_tx": "0200000001ab72ef5be10efab9f91065e20fc12bac1c2f960b2a96431cbdd17e5d6cc9f3f20100000000fdffffff020000000000000000226a20a23b6595f888fcfd71e1f4ca9cd4d32883208043200d8ffad2de1ca67037fd1522020000000000000000000000",
+      "state": "mined",
+      "timestamp": 1713261844,
+      "txid": "619cb677a61fe2eb9210b3b1a170761ea6fedb6e2f1cff405c4e6f0a67790c97"
+    },
+    {
+      "height": 100,
+      "raw_tx": "0200000001c568200c10c4ca3c351108bffc3d1e4238f94d94c06d28b6cd91a1b15b5d29140100000000fdffffff020000000000000000226a20524b14ebf448d4bfece48fccfab7b2b28ee768de400b3ec4d25b3fca5526b73f22020000000000000000000000",
+      "state": "mined",
+      "timestamp": 1713261844,
+      "txid": "f2f3c96c5d7ed1bd1c43962a0b962f1cac2bc10fe26510f9b9fa0ee15bef72ab"
+    }
+  ]
+}

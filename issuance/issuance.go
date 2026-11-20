@@ -1,10 +1,9 @@
-// Package issuance constructs standard RGB 0.11.2-rc.1 contracts without a
+// Package issuance constructs standard RGB 0.11.2-rc.2 contracts without a
 // Rust runtime. It starts from the exact official rgb-schemas templates and
 // changes only issuer-controlled genesis state and seals.
 package issuance
 
 import (
-	"bytes"
 	"embed"
 	"encoding/binary"
 	"errors"
@@ -97,7 +96,7 @@ func Issue(spec Spec) (*Result, error) {
 		return nil, ErrInvalidSpec
 	}
 
-	registry, err := strict_types.RC1Registry()
+	registry, err := strict_types.RC2Registry()
 	if err != nil {
 		return nil, err
 	}
@@ -155,20 +154,12 @@ func validateSpec(spec Spec) error {
 	if spec.RejectListURL != "" && !validText(spec.RejectListURL, 1, 8000) {
 		return ErrInvalidSpec
 	}
-	seen := make(map[string]struct{})
-	for _, allocation := range append(append([]Allocation(nil), spec.Allocations...), spec.InflationRights...) {
-		if allocation.Seal.TxID == nil || allocation.Amount == 0 {
-			return ErrInvalidSpec
+	for _, group := range [][]Allocation{spec.Allocations, spec.InflationRights} {
+		for _, allocation := range group {
+			if allocation.Seal.TxID == nil || allocation.Amount == 0 {
+				return ErrInvalidSpec
+			}
 		}
-		encoded, err := allocation.Seal.StrictBytes()
-		if err != nil {
-			return ErrInvalidSpec
-		}
-		key := string(encoded)
-		if _, duplicate := seen[key]; duplicate {
-			return ErrInvalidSpec
-		}
-		seen[key] = struct{}{}
 	}
 	if _, overflow := sumAmounts(spec.Allocations); overflow {
 		return ErrInvalidSpec
@@ -334,18 +325,17 @@ func setGenesisAssignments(schema strict_types.Value, genesis *strict_types.Valu
 		}
 		template := list.Items[0]
 		items := make([]strict_types.Value, 0, len(allocations))
-		for _, allocation := range allocations {
+		ordered := append([]Allocation(nil), allocations...)
+		sort.SliceStable(ordered, func(i, j int) bool {
+			return ordered[i].Seal.Compare(ordered[j].Seal) < 0
+		})
+		for _, allocation := range ordered {
 			item := template.Clone()
 			if err := mutateAssignment(&item, allocation, spec.Kind == schemas.UDA); err != nil {
 				return err
 			}
 			items = append(items, item)
 		}
-		sort.Slice(items, func(i, j int) bool {
-			left := assignmentSecret(items[i])
-			right := assignmentSecret(items[j])
-			return bytes.Compare(left[:], right[:]) < 0
-		})
 		list.Items = items
 	}
 	_ = schema
@@ -390,22 +380,6 @@ func mutateAssignment(value *strict_types.Value, allocation Allocation, uda bool
 		return ErrInvalidSpec
 	}
 	return nil
-}
-
-func assignmentSecret(value strict_types.Value) [32]byte {
-	value = value.Unwrap()
-	fields := value
-	builder, _ := fields.Field("seal")
-	seal := builder.Unwrap().Inner.Unwrap()
-	txid, _ := seal.Field("txid")
-	vout, _ := seal.Field("vout")
-	blinding, _ := seal.Field("blinding")
-	raw, _ := txid.Bytes()
-	index, _ := number(vout)
-	blind, _ := number(blinding)
-	graph, _ := seals.NewGraphBlindSeal(raw, uint32(index), blind)
-	secret, _ := graph.Conceal()
-	return [32]byte(secret)
 }
 
 func decodeGlobal(registry *strict_types.Registry, schema, genesis strict_types.Value, typeID uint64) (strict_types.Value, string, error) {

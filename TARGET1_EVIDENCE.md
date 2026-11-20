@@ -1,10 +1,8 @@
 # RGB11 目标一开发验收证据（历史记录）
 
-本文件保留既有 SDK/PWA 目标一验收历史。当前 **rgb11 库** 已对齐 `0.11.2-rc.1`，
-但本轮没有更新 SDK/PWA 依赖、版本或验收结论。新库门禁和真实边界见
-[`RC1_ALIGNMENT.md`](./RC1_ALIGNMENT.md)，不能用下列旧钱包记录替代 rc.1 链上验收。
+本文件保留 SDK/PWA 目标一验收历史。独立 **rgb11 Go 库** 的最新对齐范围和离线验证见
+[`RC2_ALIGNMENT.md`](./RC2_ALIGNMENT.md)。历史用例的结果适用于各自记录中的 SDK/PWA 候选。
 
-历史协议基线为 RGB `0.11.1` 正式版；`rgb-lib 0.3.0-beta.7` 与 RGB
 `0.11.1-rc.11` 的真实钱包互操作记录保留为历史证据。目标范围仅为 PWA /
 Wallet SDK 原生管理 Bitcoin L1 RGB11；STP 和 SatoshiNet RGB11 入口保持关闭。
 

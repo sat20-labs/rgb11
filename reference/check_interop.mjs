@@ -46,13 +46,18 @@ try {
   for (const item of cases) {
     const official = JSON.parse(run(cargo, [...rustBase, item.binary ? 'inspect-transfer-payload' : 'inspect-transfer', item.path, item.evidence]))
     const { payload_hex, ...result } = official
-    differential.push({ name: item.name, expected: item.expected, goOutcome: item.go_outcome, goStage: item.go_stage, goError: item.go_error, official: result })
+    const payload = item.binary ? readFileSync(item.path) : Buffer.from(payload_hex ?? '', 'hex')
+    const payloadSHA256 = createHash('sha256').update(payload).digest('hex')
+    differential.push({ name: item.name, expected: item.expected, goOutcome: item.go_outcome, goStage: item.go_stage, goError: item.go_error, payloadSHA256, official: result })
     if (official.outcome !== item.go_outcome || official.outcome !== item.expected) {
       const { payload_hex, ...failure } = official
       throw new Error(`${item.name}: official=${official.outcome}, Go=${item.go_outcome}, expected=${item.expected}; ${JSON.stringify(failure)}`)
     }
     if (item.payload_hex && official.payload_hex !== item.payload_hex) {
       throw new Error(`${item.name}: Go and official strict payload bytes differ`)
+    }
+    if (payload_hex && !official.canonical_roundtrip) {
+      throw new Error(`${item.name}: official payload did not canonically round-trip`)
     }
     if (item.go_stage === 'schema_script' && !official.error?.includes('ScriptFailure(')) {
       throw new Error(`${item.name}: official validation did not reach the schema script: ${official.error}`)
@@ -81,7 +86,7 @@ try {
   }
   console.log(JSON.stringify({
     status: 'ok',
-    protocolOracle: 'rgb-protocol 0.11.2-rc.1 exact pinned release set',
+    protocolOracle: 'rgb-protocol 0.11.2-rc.2 exact pinned release set',
     transfer: { ...rustTransfer, payload_hex: undefined },
     invoice: rustInvoice.invoice,
 	regtestContract: rustRegtestContract,

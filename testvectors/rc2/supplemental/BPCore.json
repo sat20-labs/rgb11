@@ -1,0 +1,61 @@
+{
+  "id": "3fcef5eae436c01c393fa8f4acc2ab43dd1c1086e5620a9cf9f3cf87812caa0a",
+  "library": {
+    "dependencies": [
+      {
+        "id": "e5b79918d1d9d9b67976ea95901e73d44426ac7a2f944971d18fe7b83c8eb702",
+        "name": "Bitcoin"
+      }
+    ],
+    "extern_types": {
+      "Bitcoin": {
+        "56e24cf4658b8b2f3a655b174767ba57943929986f6e13617b33e9fe51696399": "TxMerkleNode"
+      }
+    },
+    "name": "BPCore",
+    "types": {
+      "SpvProof": {
+        "Struct": [
+          {
+            "name": "blockHeight",
+            "ty": {
+              "inline": {
+                "Primitive": 4
+              }
+            }
+          },
+          {
+            "name": "pos",
+            "ty": {
+              "inline": {
+                "Primitive": 4
+              }
+            }
+          },
+          {
+            "name": "merkle",
+            "ty": {
+              "inline": {
+                "List": [
+                  {
+                    "extern": {
+                      "libId": "e5b79918d1d9d9b67976ea95901e73d44426ac7a2f944971d18fe7b83c8eb702",
+                      "semId": "56e24cf4658b8b2f3a655b174767ba57943929986f6e13617b33e9fe51696399"
+                    }
+                  },
+                  {
+                    "max": 32,
+                    "min": 0
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "namedSemIds": {
+    "SpvProof": "692a599f3b5ac844d3861c947600241b2a9d9a59013f2572513a7f09b3e7d642"
+  }
+}

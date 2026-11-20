@@ -1,0 +1,12 @@
+{
+  "protocol_oracle": "rgb-protocol 0.11.2-rc.2 exact pinned release set",
+  "case_count": 52,
+  "interop_output_sha256": "dc1c8ba57549876effe0678b2af7a8ca64a84a15a423f34f0bf3f70dbf3e5e18",
+  "vector_result": {
+    "status": "ok",
+    "oracleVectors": 77,
+    "goDifferentialVectors": 47,
+    "oracleCanonicalSHA256": "d80bbaac8ba8dfe67f913f8e4bcec103153650bd9c598ecbebacfd6fced48437"
+  },
+  "verification": "Official, Go and expected outcomes agree for every case. Parsable payloads matched byte for byte and canonical round-trips passed."
+}

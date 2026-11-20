@@ -37,7 +37,7 @@ func TestExtractEveryOfficialWalletSchemaMetadata(t *testing.T) {
 		"uda-example.rgba",
 	} {
 		t.Run(fixture, func(t *testing.T) {
-			armored, err := os.ReadFile("../testvectors/rc1/" + fixture)
+			armored, err := os.ReadFile("../testvectors/rc2/" + fixture)
 			if err != nil {
 				t.Fatal(err)
 			}

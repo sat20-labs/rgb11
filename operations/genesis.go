@@ -12,8 +12,8 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-consensus
-// Upstream-Version: 0.11.2-rc.1
-// Upstream-Commit: 56fb6bad6e51908e296cc6c25ad2fecde3f6977f
+// Upstream-Version: 0.11.2-rc.2
+// Upstream-Commit: f5a353e84719f0a8c076d0e7a6152222f1feb4e1
 // Upstream-File: src/operation/commit.rs
 // Upstream-File: src/operation/operations.rs
 // Translation-Revision: 2
@@ -150,7 +150,7 @@ func commitAssignments(value strict_types.Value) ([32]byte, error) {
 			if err != nil {
 				return [32]byte{}, err
 			}
-			secret, err := assignmentSecret(kind, sealValue)
+			secret, err := AssignmentSecret(kind, sealValue)
 			if err != nil {
 				return [32]byte{}, err
 			}
@@ -162,7 +162,8 @@ func commitAssignments(value strict_types.Value) ([32]byte, error) {
 	return consensus.MerkleRoot(leaves), nil
 }
 
-func assignmentSecret(kind string, value strict_types.Value) ([32]byte, error) {
+// AssignmentSecret computes the seal commitment from a decoded assignment seal.
+func AssignmentSecret(kind string, value strict_types.Value) ([32]byte, error) {
 	if kind == "confidentialSeal" {
 		raw, ok := asBytes(value)
 		if !ok || len(raw) != 32 {

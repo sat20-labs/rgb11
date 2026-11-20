@@ -5,8 +5,8 @@ package strict_types
 import "errors"
 
 // Upstream-Repository: rgb-protocol/rgb-strict-encoding
-// Upstream-Version: 1.0.5
-// Upstream-Commit: b3b7c2074ae3ff3b7635260d7ac0008e63aaed2c
+// Upstream-Version: 1.0.6
+// Upstream-Commit: b8cd17ff56db3f3969ea1de2424b4447938924d5
 // Upstream-File: rust/src/ident.rs
 // Translation-Revision: 2
 

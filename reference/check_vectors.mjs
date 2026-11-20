@@ -25,7 +25,7 @@ if (run.status !== 0) {
 }
 
 const oracle = JSON.parse(run.stdout)
-const fixture = JSON.parse(readFileSync(new URL('../testvectors/rc1/core.json', import.meta.url), 'utf8'))
+const fixture = JSON.parse(readFileSync(new URL('../testvectors/rc2/core.json', import.meta.url), 'utf8'))
 const canonical = JSON.stringify(oracle)
 const digest = createHash('sha256').update(canonical).digest('hex')
 

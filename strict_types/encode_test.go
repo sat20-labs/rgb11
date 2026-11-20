@@ -76,14 +76,14 @@ func BenchmarkRC11RegistryLoad(b *testing.B) {
 	}
 }
 
-func TestRC1StrictRoundTrip(t *testing.T) {
-	registry, err := strict_types.RC1Registry()
+func TestRC2StrictRoundTrip(t *testing.T) {
+	registry, err := strict_types.RC2Registry()
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, vector := range []struct{ path, typeName string }{
-		{"../testvectors/rc1/nia-example.rgba", "Consignmentfalse"},
-		{"../testvectors/rc1/armored_transfer.txt", "Consignmenttrue"},
+		{"../testvectors/rc2/nia-example.rgba", "Consignmentfalse"},
+		{"../testvectors/rc2/armored_transfer.txt", "Consignmenttrue"},
 	} {
 		raw, err := os.ReadFile(vector.path)
 		if err != nil {

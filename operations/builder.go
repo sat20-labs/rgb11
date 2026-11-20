@@ -41,10 +41,10 @@ type TransitionSpec struct {
 }
 
 // BuildTransition creates the canonical strict Transition representation used
-// by the standard RGB11 transfer schemas. Outputs are sorted by concealed seal,
-// exactly as Assign implements Ord in the frozen Rust consensus library.
+// by the standard RGB11 schemas. The official builder sorts by BuilderSeal and
+// preserves insertion order for repeated assignments to the same seal.
 func BuildTransition(spec TransitionSpec) (strict_types.Value, TransitionCommitment, error) {
-	if len(spec.Inputs) == 0 || len(spec.Outputs) == 0 || len(spec.Inputs) > 0xffff || len(spec.Outputs) > 0xffff ||
+	if len(spec.Inputs) == 0 || len(spec.Inputs) > 0xffff ||
 		(len(spec.Signature) != 0 && len(spec.Signature) != 64) {
 		return strict_types.Value{}, TransitionCommitment{}, ErrBuildTransition
 	}
@@ -102,14 +102,12 @@ func BuildTransition(spec TransitionSpec) (strict_types.Value, TransitionCommitm
 	for _, typeNumber := range types {
 		assignmentType := uint16(typeNumber)
 		outputs := groups[assignmentType]
-		sort.Slice(outputs, func(i, j int) bool {
-			return bytes.Compare(outputs[i].secret[:], outputs[j].secret[:]) < 0
-		})
-		for index := 1; index < len(outputs); index++ {
-			if outputs[index-1].secret == outputs[index].secret {
-				return strict_types.Value{}, TransitionCommitment{}, ErrBuildTransition
-			}
+		if len(outputs) > 0xffff {
+			return strict_types.Value{}, TransitionCommitment{}, ErrBuildTransition
 		}
+		sort.SliceStable(outputs, func(i, j int) bool {
+			return outputs[i].less(outputs[j])
+		})
 		writeU16(&encoded, assignmentType)
 		switch classes[assignmentType] {
 		case "declarative":
@@ -131,7 +129,7 @@ func BuildTransition(spec TransitionSpec) (strict_types.Value, TransitionCommitm
 		encoded.Write(spec.Signature)
 	}
 
-	registry, err := strict_types.RC1Registry()
+	registry, err := strict_types.RC2Registry()
 	if err != nil {
 		return strict_types.Value{}, TransitionCommitment{}, err
 	}
@@ -148,7 +146,15 @@ func BuildTransition(spec TransitionSpec) (strict_types.Value, TransitionCommitm
 
 type encodedTransitionOutput struct {
 	encoded []byte
+	seal    *seals.GraphBlindSeal
 	secret  [32]byte
+}
+
+func (o encodedTransitionOutput) less(other encodedTransitionOutput) bool {
+	if o.seal == nil && other.seal == nil {
+		return bytes.Compare(o.secret[:], other.secret[:]) < 0
+	}
+	return o.seal != nil && (other.seal == nil || o.seal.Compare(*other.seal) < 0)
 }
 
 func encodeTransitionOutput(output TransitionOutput) (encodedTransitionOutput, error) {
@@ -156,18 +162,12 @@ func encodeTransitionOutput(output TransitionOutput) (encodedTransitionOutput, e
 	if secretSet == (output.RevealedSeal != nil) {
 		return encodedTransitionOutput{}, ErrBuildTransition
 	}
-	secret := output.SecretSeal
 	var encoded bytes.Buffer
 	if output.RevealedSeal != nil {
 		seal, err := output.RevealedSeal.StrictBytes()
 		if err != nil {
 			return encodedTransitionOutput{}, ErrBuildTransition
 		}
-		concealed, err := output.RevealedSeal.Conceal()
-		if err != nil {
-			return encodedTransitionOutput{}, ErrBuildTransition
-		}
-		secret = [32]byte(concealed)
 		encoded.WriteByte(0) // BuilderSeal::Revealed
 		encoded.Write(seal)
 	} else {
@@ -185,7 +185,7 @@ func encodeTransitionOutput(output TransitionOutput) (encodedTransitionOutput, e
 	default:
 		return encodedTransitionOutput{}, ErrBuildTransition
 	}
-	return encodedTransitionOutput{encoded: encoded.Bytes(), secret: secret}, nil
+	return encodedTransitionOutput{encoded: encoded.Bytes(), seal: output.RevealedSeal, secret: output.SecretSeal}, nil
 }
 
 func writeMetadata(encoded *bytes.Buffer, metadata map[uint16][]byte) error {
@@ -268,7 +268,7 @@ func BuildBundle(inputs []TransitionInput, transition strict_types.Value) (stric
 	encoded.Write(commitment.OperationID[:])
 	encoded.Write(transition.Encoded)
 
-	registry, err := strict_types.RC1Registry()
+	registry, err := strict_types.RC2Registry()
 	if err != nil {
 		return strict_types.Value{}, BundleCommitment{}, err
 	}
@@ -325,7 +325,7 @@ func BuildOpretWitnessBundleWithTx(tx *wire.MsgTx, bundle strict_types.Value, pr
 	}
 	encoded.WriteByte(2) // DbcProof::Opret(OpretProof)
 	encoded.Write(bundle.Encoded)
-	registry, err := strict_types.RC1Registry()
+	registry, err := strict_types.RC2Registry()
 	if err != nil {
 		return strict_types.Value{}, err
 	}

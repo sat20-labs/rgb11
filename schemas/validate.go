@@ -11,8 +11,8 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-schemas
-// Upstream-Version: 0.11.2-rc.1
-// Upstream-Commit: 83c24f6ac3852a8b824393256eab4daea4c8ca78
+// Upstream-Version: 0.11.2-rc.2
+// Upstream-Commit: 9ae0f35aee3b572ae47320e7d0300c2719749c74
 // Upstream-File: src/nia.rs
 // Upstream-File: src/bfa.rs
 // Upstream-File: src/cfa.rs
@@ -64,7 +64,7 @@ func ValidateGenesis(schema, typeSystem, genesis strict_types.Value) (GenesisVal
 	}
 	report := GenesisValidation{SchemaID: schemaID, Kind: descriptor.Kind, FungibleAmounts: make(map[uint64]uint64)}
 
-	registry, err := strict_types.RC1Registry()
+	registry, err := strict_types.RC2Registry()
 	if err != nil {
 		return report, err
 	}

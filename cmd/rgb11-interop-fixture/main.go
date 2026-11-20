@@ -30,7 +30,7 @@ type output struct {
 
 func main() {
 	contractPath := flag.String("contract", "testvectors/rc11/nia-example.rgba", "base contract fixture")
-	transferPath := flag.String("transfer", "testvectors/rc11/nia-transfer.rgba", "official transfer fixture providing the witness bundle")
+	transferPath := flag.String("transfer", "testvectors/rc2/nia-transfer.rgba", "official transfer fixture providing the witness bundle")
 	outputPath := flag.String("output", "", "Go-built transfer output path")
 	regtestOutputPath := flag.String("regtest-output", "", "Go-built regtest contract output path")
 	validationDir := flag.String("validation-dir", "", "full-validation differential artifacts directory")
@@ -51,27 +51,7 @@ func main() {
 	if !ok || len(bundles.Unwrap().Items) == 0 {
 		fail(fmt.Errorf("official transfer has no witness bundle"))
 	}
-	terminals, ok := official.Value.Field("terminals")
-	if !ok {
-		fail(fmt.Errorf("official transfer has no terminals"))
-	}
-	var secrets [][32]byte
-	for _, terminal := range terminals.Unwrap().Entries {
-		for _, item := range terminal.Value.Unwrap().Items {
-			item = item.Unwrap()
-			if item.Inner == nil || item.Name != "concealed" {
-				fail(fmt.Errorf("expected concealed terminal"))
-			}
-			raw, ok := item.Inner.Bytes()
-			if !ok || len(raw) != 32 {
-				fail(fmt.Errorf("invalid terminal secret"))
-			}
-			var secret [32]byte
-			copy(secret[:], raw)
-			secrets = append(secrets, secret)
-		}
-	}
-	built, err := consignment.BuildTransfer(base, bundles.Unwrap().Items[0], secrets)
+	built, err := consignment.BuildTransfer(base, bundles.Unwrap().Items[0], nil)
 	fail(err)
 	armored, err := consignment.EncodeArmor(built.Value)
 	fail(err)

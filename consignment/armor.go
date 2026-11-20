@@ -17,10 +17,10 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-ops
-// Upstream-Version: 0.11.2-rc.1
-// Upstream-Commit: 55918e00629fe103d0de1e7392bf3a20dec305d8
+// Upstream-Version: 0.11.2-rc.2
+// Upstream-Commit: a15396db9dee9ed097b770c0b42a2450cbe578c0
 // Upstream-File: src/containers/consignment.rs
-// Upstream-File-SHA256: 5086a2c72e82a2cb115321986a2aa6cf380ed5d9e351dc35f9fb837d83a39a51
+// Upstream-File-SHA256: 66a556a55ad12bfda7f73401aadc652568708da354a23a2f2b0c065fad3955fe
 // Translation-Revision: 2
 
 const (

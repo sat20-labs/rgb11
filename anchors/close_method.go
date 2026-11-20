@@ -6,8 +6,8 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-consensus
-// Upstream-Version: 0.11.2-rc.1
-// Upstream-Commit: 56fb6bad6e51908e296cc6c25ad2fecde3f6977f
+// Upstream-Version: 0.11.2-rc.2
+// Upstream-Commit: f5a353e84719f0a8c076d0e7a6152222f1feb4e1
 // Upstream-File: src/dbc/proof.rs
 // Upstream-File-SHA256: 52d66b04e55c1928acc1d37a9a6b7a561d933283b99b0a9fcff9c616bec99bf1
 // Translation-Revision: 2

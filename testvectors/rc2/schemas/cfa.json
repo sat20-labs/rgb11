@@ -1,0 +1,3386 @@
+{
+  "definition": {
+    "libs": {
+      "0554d6f91fc2ca75cfef468e961c176bc49b5e4b66aeef75daf5b5ced232c619": {
+        "dependencies": [
+          {
+            "id": "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a",
+            "name": "Std"
+          },
+          {
+            "id": "e5b79918d1d9d9b67976ea95901e73d44426ac7a2f944971d18fe7b83c8eb702",
+            "name": "Bitcoin"
+          }
+        ],
+        "extern_types": {
+          "Bitcoin": {
+            "21e33e43c5aa5cf2292753a338c167ed3b639c4dd9cebda98f346917bac94375": "Vout",
+            "a38242f3cbd7d1d0a112da8de1602f56d4f86f0ec4c476c5c068594c4b046556": "Txid",
+            "e86a40cd5c25f9bde284ff69a51132a7412b2155bd0e5612c1bfe3849560c506": "Outpoint"
+          },
+          "Std": {
+            "48be23172ae884459ae78334a0063f09fa0e317bea8b233ce782a38875e796b8": "AsciiPrintable",
+            "5f5e26e5c5053c1b4544515bc6a0653da02a0791fb31116d71a4fad916e15355": "AlphaNum",
+            "822380f475f0edb4b5dc517991de7390ada2dbb3752c4c066851aa01630296c2": "Alpha",
+            "f9170804ddae0479f8d5af74ab3bd202e6ea4172d9a9b93707151adb7fc40ca1": "AlphaSmall"
+          }
+        },
+        "name": "RGBContract",
+        "types": {
+          "Allocation": {
+            "Tuple": [
+              {
+                "named": "65015643e4488cf3f714340179d725e828f2c04bfc41cc3b27f6054fda37731d"
+              },
+              {
+                "named": "19ebe69d137048e1596fc1e7e950af0a64c1765f29e41224ab2d2bf4e7605c77"
+              }
+            ]
+          },
+          "Amount": {
+            "Tuple": [
+              {
+                "inline": {
+                  "Primitive": 8
+                }
+              }
+            ]
+          },
+          "Article": {
+            "Tuple": [
+              {
+                "inline": {
+                  "Tuple": [
+                    {
+                      "extern": {
+                        "libId": "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a",
+                        "semId": "822380f475f0edb4b5dc517991de7390ada2dbb3752c4c066851aa01630296c2"
+                      }
+                    },
+                    {
+                      "inline": {
+                        "List": [
+                          {
+                            "extern": {
+                              "libId": "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a",
+                              "semId": "5f5e26e5c5053c1b4544515bc6a0653da02a0791fb31116d71a4fad916e15355"
+                            }
+                          },
+                          {
+                            "max": 31,
+                            "min": 0
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "AssetSpec": {
+            "Struct": [
+              {
+                "name": "ticker",
+                "ty": {
+                  "named": "5b772c8eb15fd74700c79241f60f8fda37e736b3fd462ab017ce4d454efa81aa"
+                }
+              },
+              {
+                "name": "name",
+                "ty": {
+                  "named": "805ec5bc5312c84190445da16aa1c08a09e300e8323acfae6a23420a29ad003d"
+                }
+              },
+              {
+                "name": "details",
+                "ty": {
+                  "inline": {
+                    "Union": {
+                      "none:0": {
+                        "inline": {
+                          "Primitive": 0
+                        }
+                      },
+                      "some:1": {
+                        "inline": {
+                          "Tuple": [
+                            {
+                              "named": "3f2b72b7c4af1a630cb6d3ff088baf351093ee465b9e7d472a610082e449d7e4"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "name": "precision",
+                "ty": {
+                  "named": "5d03c4178da98e7e3f3af343e3997d74201d11f42732cfbea2b04b8e3ff15f22"
+                }
+              }
+            ]
+          },
+          "Attachment": {
+            "Struct": [
+              {
+                "name": "type",
+                "ty": {
+                  "named": "b10ddefe8020add8a0ca08292150abb13c514d76de5168c1c97105a27e676660"
+                }
+              },
+              {
+                "name": "digest",
+                "ty": {
+                  "inline": {
+                    "Array": [
+                      {
+                        "inline": {
+                          "Primitive": 64
+                        }
+                      },
+                      32
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "AttachmentName": {
+            "Tuple": [
+              {
+                "inline": {
+                  "List": [
+                    {
+                      "extern": {
+                        "libId": "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a",
+                        "semId": "48be23172ae884459ae78334a0063f09fa0e317bea8b233ce782a38875e796b8"
+                      }
+                    },
+                    {
+                      "max": 20,
+                      "min": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "AttachmentType": {
+            "Struct": [
+              {
+                "name": "id",
+                "ty": {
+                  "inline": {
+                    "Primitive": 1
+                  }
+                }
+              },
+              {
+                "name": "name",
+                "ty": {
+                  "named": "4eb17198dace6eab335df297084e11d28211661717d5b9272a8e6f751eb16c6d"
+                }
+              }
+            ]
+          },
+          "BurnMeta": {
+            "Struct": [
+              {
+                "name": "burnProofs",
+                "ty": {
+                  "inline": {
+                    "Set": [
+                      {
+                        "named": "0ed21a3b1985f8f55f1affc7261d551f6bab4bf206cdc448fdcb97b7c44809cd"
+                      },
+                      {
+                        "max": 65535,
+                        "min": 0
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "ContractSpec": {
+            "Struct": [
+              {
+                "name": "article",
+                "ty": {
+                  "inline": {
+                    "Union": {
+                      "none:0": {
+                        "inline": {
+                          "Primitive": 0
+                        }
+                      },
+                      "some:1": {
+                        "inline": {
+                          "Tuple": [
+                            {
+                              "named": "76fff03d2ac1e46969c0fdeb766a29ac9aac98a44e90f88dabc0cf38eb7c2d5f"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "name": "name",
+                "ty": {
+                  "named": "805ec5bc5312c84190445da16aa1c08a09e300e8323acfae6a23420a29ad003d"
+                }
+              },
+              {
+                "name": "details",
+                "ty": {
+                  "inline": {
+                    "Union": {
+                      "none:0": {
+                        "inline": {
+                          "Primitive": 0
+                        }
+                      },
+                      "some:1": {
+                        "inline": {
+                          "Tuple": [
+                            {
+                              "named": "3f2b72b7c4af1a630cb6d3ff088baf351093ee465b9e7d472a610082e449d7e4"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "name": "precision",
+                "ty": {
+                  "named": "5d03c4178da98e7e3f3af343e3997d74201d11f42732cfbea2b04b8e3ff15f22"
+                }
+              }
+            ]
+          },
+          "ContractTerms": {
+            "Struct": [
+              {
+                "name": "text",
+                "ty": {
+                  "named": "18cb946f1293cf180e9d78dcc65bc59b472ffffeadfbf58db198cc8328f64b01"
+                }
+              },
+              {
+                "name": "media",
+                "ty": {
+                  "inline": {
+                    "Union": {
+                      "none:0": {
+                        "inline": {
+                          "Primitive": 0
+                        }
+                      },
+                      "some:1": {
+                        "inline": {
+                          "Tuple": [
+                            {
+                              "named": "43aa7fc5f6f5644fe5a2ae5e1aa99042cdeb879442e34c723ff5827fb133de8a"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "Details": {
+            "Tuple": [
+              {
+                "inline": {
+                  "List": [
+                    {
+                      "inline": "UnicodeChar"
+                    },
+                    {
+                      "max": 255,
+                      "min": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "EmbeddedMedia": {
+            "Struct": [
+              {
+                "name": "type",
+                "ty": {
+                  "named": "b10ddefe8020add8a0ca08292150abb13c514d76de5168c1c97105a27e676660"
+                }
+              },
+              {
+                "name": "data",
+                "ty": {
+                  "inline": {
+                    "List": [
+                      {
+                        "inline": {
+                          "Primitive": 64
+                        }
+                      },
+                      {
+                        "max": 65535,
+                        "min": 0
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "IssueMeta": {
+            "Struct": [
+              {
+                "name": "reserves",
+                "ty": {
+                  "inline": {
+                    "Set": [
+                      {
+                        "named": "0ed21a3b1985f8f55f1affc7261d551f6bab4bf206cdc448fdcb97b7c44809cd"
+                      },
+                      {
+                        "max": 65535,
+                        "min": 0
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "MediaRegName": {
+            "Tuple": [
+              {
+                "inline": {
+                  "Tuple": [
+                    {
+                      "extern": {
+                        "libId": "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a",
+                        "semId": "f9170804ddae0479f8d5af74ab3bd202e6ea4172d9a9b93707151adb7fc40ca1"
+                      }
+                    },
+                    {
+                      "inline": {
+                        "List": [
+                          {
+                            "named": "3cd1a29dccad9b917b26305f89a8a4fb2118302a4e73c5ac0a780de6ab005e73"
+                          },
+                          {
+                            "max": 63,
+                            "min": 0
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "MediaType": {
+            "Struct": [
+              {
+                "name": "type",
+                "ty": {
+                  "named": "1cb0758e14c2008c0f008ce6d2d41e9e1937e1cd0f9914c59a7e29e1ce7ba0bb"
+                }
+              },
+              {
+                "name": "subtype",
+                "ty": {
+                  "inline": {
+                    "Union": {
+                      "none:0": {
+                        "inline": {
+                          "Primitive": 0
+                        }
+                      },
+                      "some:1": {
+                        "inline": {
+                          "Tuple": [
+                            {
+                              "named": "1cb0758e14c2008c0f008ce6d2d41e9e1937e1cd0f9914c59a7e29e1ce7ba0bb"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "name": "charset",
+                "ty": {
+                  "inline": {
+                    "Union": {
+                      "none:0": {
+                        "inline": {
+                          "Primitive": 0
+                        }
+                      },
+                      "some:1": {
+                        "inline": {
+                          "Tuple": [
+                            {
+                              "named": "1cb0758e14c2008c0f008ce6d2d41e9e1937e1cd0f9914c59a7e29e1ce7ba0bb"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "MimeChar": {
+            "Enum": [
+              "excl:33",
+              "hash:35",
+              "dollar:36",
+              "amp:38",
+              "plus:43",
+              "dash:45",
+              "dot:46",
+              "zero:48",
+              "one:49",
+              "two:50",
+              "three:51",
+              "four:52",
+              "five:53",
+              "six:54",
+              "seven:55",
+              "eight:56",
+              "nine:57",
+              "caret:94",
+              "lodash:95",
+              "a:97",
+              "b:98",
+              "c:99",
+              "d:100",
+              "e:101",
+              "f:102",
+              "g:103",
+              "h:104",
+              "i:105",
+              "j:106",
+              "k:107",
+              "l:108",
+              "m:109",
+              "n:110",
+              "o:111",
+              "p:112",
+              "q:113",
+              "r:114",
+              "s:115",
+              "t:116",
+              "u:117",
+              "v:118",
+              "w:119",
+              "x:120",
+              "y:121",
+              "z:122"
+            ]
+          },
+          "Name": {
+            "Tuple": [
+              {
+                "inline": {
+                  "Tuple": [
+                    {
+                      "extern": {
+                        "libId": "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a",
+                        "semId": "48be23172ae884459ae78334a0063f09fa0e317bea8b233ce782a38875e796b8"
+                      }
+                    },
+                    {
+                      "inline": {
+                        "List": [
+                          {
+                            "extern": {
+                              "libId": "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a",
+                              "semId": "48be23172ae884459ae78334a0063f09fa0e317bea8b233ce782a38875e796b8"
+                            }
+                          },
+                          {
+                            "max": 39,
+                            "min": 0
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "OwnedFraction": {
+            "Tuple": [
+              {
+                "inline": {
+                  "Primitive": 8
+                }
+              }
+            ]
+          },
+          "Precision": {
+            "Enum": [
+              "indivisible:0",
+              "deci:1",
+              "centi:2",
+              "milli:3",
+              "deciMilli:4",
+              "centiMilli:5",
+              "micro:6",
+              "deciMicro:7",
+              "centiMicro:8",
+              "nano:9",
+              "deciNano:10",
+              "centiNano:11",
+              "pico:12",
+              "deciPico:13",
+              "centiPico:14",
+              "femto:15",
+              "deciFemto:16",
+              "centiFemto:17",
+              "atto:18"
+            ]
+          },
+          "ProofOfReserves": {
+            "Struct": [
+              {
+                "name": "utxo",
+                "ty": {
+                  "extern": {
+                    "libId": "e5b79918d1d9d9b67976ea95901e73d44426ac7a2f944971d18fe7b83c8eb702",
+                    "semId": "e86a40cd5c25f9bde284ff69a51132a7412b2155bd0e5612c1bfe3849560c506"
+                  }
+                }
+              },
+              {
+                "name": "proof",
+                "ty": {
+                  "inline": {
+                    "List": [
+                      {
+                        "inline": {
+                          "Primitive": 64
+                        }
+                      },
+                      {
+                        "max": 65535,
+                        "min": 0
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "RejectListUrl": {
+            "Tuple": [
+              {
+                "inline": {
+                  "Tuple": [
+                    {
+                      "extern": {
+                        "libId": "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a",
+                        "semId": "48be23172ae884459ae78334a0063f09fa0e317bea8b233ce782a38875e796b8"
+                      }
+                    },
+                    {
+                      "inline": {
+                        "List": [
+                          {
+                            "extern": {
+                              "libId": "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a",
+                              "semId": "48be23172ae884459ae78334a0063f09fa0e317bea8b233ce782a38875e796b8"
+                            }
+                          },
+                          {
+                            "max": 7999,
+                            "min": 0
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "RicardianContract": {
+            "Tuple": [
+              {
+                "inline": {
+                  "List": [
+                    {
+                      "inline": "UnicodeChar"
+                    },
+                    {
+                      "max": 65535,
+                      "min": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "Ticker": {
+            "Tuple": [
+              {
+                "inline": {
+                  "Tuple": [
+                    {
+                      "extern": {
+                        "libId": "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a",
+                        "semId": "822380f475f0edb4b5dc517991de7390ada2dbb3752c4c066851aa01630296c2"
+                      }
+                    },
+                    {
+                      "inline": {
+                        "List": [
+                          {
+                            "extern": {
+                              "libId": "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a",
+                              "semId": "5f5e26e5c5053c1b4544515bc6a0653da02a0791fb31116d71a4fad916e15355"
+                            }
+                          },
+                          {
+                            "max": 7,
+                            "min": 0
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "TokenData": {
+            "Struct": [
+              {
+                "name": "index",
+                "ty": {
+                  "named": "65015643e4488cf3f714340179d725e828f2c04bfc41cc3b27f6054fda37731d"
+                }
+              },
+              {
+                "name": "ticker",
+                "ty": {
+                  "inline": {
+                    "Union": {
+                      "none:0": {
+                        "inline": {
+                          "Primitive": 0
+                        }
+                      },
+                      "some:1": {
+                        "inline": {
+                          "Tuple": [
+                            {
+                              "named": "5b772c8eb15fd74700c79241f60f8fda37e736b3fd462ab017ce4d454efa81aa"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "name": "name",
+                "ty": {
+                  "inline": {
+                    "Union": {
+                      "none:0": {
+                        "inline": {
+                          "Primitive": 0
+                        }
+                      },
+                      "some:1": {
+                        "inline": {
+                          "Tuple": [
+                            {
+                              "named": "805ec5bc5312c84190445da16aa1c08a09e300e8323acfae6a23420a29ad003d"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "name": "details",
+                "ty": {
+                  "inline": {
+                    "Union": {
+                      "none:0": {
+                        "inline": {
+                          "Primitive": 0
+                        }
+                      },
+                      "some:1": {
+                        "inline": {
+                          "Tuple": [
+                            {
+                              "named": "3f2b72b7c4af1a630cb6d3ff088baf351093ee465b9e7d472a610082e449d7e4"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "name": "preview",
+                "ty": {
+                  "inline": {
+                    "Union": {
+                      "none:0": {
+                        "inline": {
+                          "Primitive": 0
+                        }
+                      },
+                      "some:1": {
+                        "inline": {
+                          "Tuple": [
+                            {
+                              "named": "0eaaae1a79a70473acc7a68651fd2fc1ff001ed7d2ee4080d9129c8c777182fb"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "name": "media",
+                "ty": {
+                  "inline": {
+                    "Union": {
+                      "none:0": {
+                        "inline": {
+                          "Primitive": 0
+                        }
+                      },
+                      "some:1": {
+                        "inline": {
+                          "Tuple": [
+                            {
+                              "named": "43aa7fc5f6f5644fe5a2ae5e1aa99042cdeb879442e34c723ff5827fb133de8a"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "name": "attachments",
+                "ty": {
+                  "inline": {
+                    "Map": [
+                      {
+                        "inline": {
+                          "Primitive": 1
+                        }
+                      },
+                      {
+                        "named": "43aa7fc5f6f5644fe5a2ae5e1aa99042cdeb879442e34c723ff5827fb133de8a"
+                      },
+                      {
+                        "max": 20,
+                        "min": 0
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "reserves",
+                "ty": {
+                  "inline": {
+                    "Union": {
+                      "none:0": {
+                        "inline": {
+                          "Primitive": 0
+                        }
+                      },
+                      "some:1": {
+                        "inline": {
+                          "Tuple": [
+                            {
+                              "named": "0ed21a3b1985f8f55f1affc7261d551f6bab4bf206cdc448fdcb97b7c44809cd"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "TokenIndex": {
+            "Tuple": [
+              {
+                "inline": {
+                  "Primitive": 4
+                }
+              }
+            ]
+          }
+        }
+      },
+      "8289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a": {
+        "dependencies": [],
+        "extern_types": {},
+        "name": "Std",
+        "types": {
+          "Alpha": {
+            "Enum": [
+              "_A:65",
+              "_B:66",
+              "_C:67",
+              "_D:68",
+              "_E:69",
+              "_F:70",
+              "_G:71",
+              "_H:72",
+              "_I:73",
+              "_J:74",
+              "_K:75",
+              "_L:76",
+              "_M:77",
+              "_N:78",
+              "_O:79",
+              "_P:80",
+              "_Q:81",
+              "_R:82",
+              "_S:83",
+              "_T:84",
+              "_U:85",
+              "_V:86",
+              "_W:87",
+              "_X:88",
+              "_Y:89",
+              "_Z:90",
+              "a:97",
+              "b:98",
+              "c:99",
+              "d:100",
+              "e:101",
+              "f:102",
+              "g:103",
+              "h:104",
+              "i:105",
+              "j:106",
+              "k:107",
+              "l:108",
+              "m:109",
+              "n:110",
+              "o:111",
+              "p:112",
+              "q:113",
+              "r:114",
+              "s:115",
+              "t:116",
+              "u:117",
+              "v:118",
+              "w:119",
+              "x:120",
+              "y:121",
+              "z:122"
+            ]
+          },
+          "AlphaCaps": {
+            "Enum": [
+              "_A:65",
+              "_B:66",
+              "_C:67",
+              "_D:68",
+              "_E:69",
+              "_F:70",
+              "_G:71",
+              "_H:72",
+              "_I:73",
+              "_J:74",
+              "_K:75",
+              "_L:76",
+              "_M:77",
+              "_N:78",
+              "_O:79",
+              "_P:80",
+              "_Q:81",
+              "_R:82",
+              "_S:83",
+              "_T:84",
+              "_U:85",
+              "_V:86",
+              "_W:87",
+              "_X:88",
+              "_Y:89",
+              "_Z:90"
+            ]
+          },
+          "AlphaCapsDash": {
+            "Enum": [
+              "dash:45",
+              "_A:65",
+              "_B:66",
+              "_C:67",
+              "_D:68",
+              "_E:69",
+              "_F:70",
+              "_G:71",
+              "_H:72",
+              "_I:73",
+              "_J:74",
+              "_K:75",
+              "_L:76",
+              "_M:77",
+              "_N:78",
+              "_O:79",
+              "_P:80",
+              "_Q:81",
+              "_R:82",
+              "_S:83",
+              "_T:84",
+              "_U:85",
+              "_V:86",
+              "_W:87",
+              "_X:88",
+              "_Y:89",
+              "_Z:90"
+            ]
+          },
+          "AlphaCapsDot": {
+            "Enum": [
+              "dot:46",
+              "_A:65",
+              "_B:66",
+              "_C:67",
+              "_D:68",
+              "_E:69",
+              "_F:70",
+              "_G:71",
+              "_H:72",
+              "_I:73",
+              "_J:74",
+              "_K:75",
+              "_L:76",
+              "_M:77",
+              "_N:78",
+              "_O:79",
+              "_P:80",
+              "_Q:81",
+              "_R:82",
+              "_S:83",
+              "_T:84",
+              "_U:85",
+              "_V:86",
+              "_W:87",
+              "_X:88",
+              "_Y:89",
+              "_Z:90"
+            ]
+          },
+          "AlphaCapsLodash": {
+            "Enum": [
+              "_A:65",
+              "_B:66",
+              "_C:67",
+              "_D:68",
+              "_E:69",
+              "_F:70",
+              "_G:71",
+              "_H:72",
+              "_I:73",
+              "_J:74",
+              "_K:75",
+              "_L:76",
+              "_M:77",
+              "_N:78",
+              "_O:79",
+              "_P:80",
+              "_Q:81",
+              "_R:82",
+              "_S:83",
+              "_T:84",
+              "_U:85",
+              "_V:86",
+              "_W:87",
+              "_X:88",
+              "_Y:89",
+              "_Z:90",
+              "lodash:95"
+            ]
+          },
+          "AlphaCapsNum": {
+            "Enum": [
+              "zero:48",
+              "one:49",
+              "two:50",
+              "three:51",
+              "four:52",
+              "five:53",
+              "six:54",
+              "seven:55",
+              "eight:56",
+              "nine:57",
+              "_A:65",
+              "_B:66",
+              "_C:67",
+              "_D:68",
+              "_E:69",
+              "_F:70",
+              "_G:71",
+              "_H:72",
+              "_I:73",
+              "_J:74",
+              "_K:75",
+              "_L:76",
+              "_M:77",
+              "_N:78",
+              "_O:79",
+              "_P:80",
+              "_Q:81",
+              "_R:82",
+              "_S:83",
+              "_T:84",
+              "_U:85",
+              "_V:86",
+              "_W:87",
+              "_X:88",
+              "_Y:89",
+              "_Z:90"
+            ]
+          },
+          "AlphaDash": {
+            "Enum": [
+              "dash:45",
+              "_A:65",
+              "_B:66",
+              "_C:67",
+              "_D:68",
+              "_E:69",
+              "_F:70",
+              "_G:71",
+              "_H:72",
+              "_I:73",
+              "_J:74",
+              "_K:75",
+              "_L:76",
+              "_M:77",
+              "_N:78",
+              "_O:79",
+              "_P:80",
+              "_Q:81",
+              "_R:82",
+              "_S:83",
+              "_T:84",
+              "_U:85",
+              "_V:86",
+              "_W:87",
+              "_X:88",
+              "_Y:89",
+              "_Z:90",
+              "a:97",
+              "b:98",
+              "c:99",
+              "d:100",
+              "e:101",
+              "f:102",
+              "g:103",
+              "h:104",
+              "i:105",
+              "j:106",
+              "k:107",
+              "l:108",
+              "m:109",
+              "n:110",
+              "o:111",
+              "p:112",
+              "q:113",
+              "r:114",
+              "s:115",
+              "t:116",
+              "u:117",
+              "v:118",
+              "w:119",
+              "x:120",
+              "y:121",
+              "z:122"
+            ]
+          },
+          "AlphaDot": {
+            "Enum": [
+              "dot:46",
+              "_A:65",
+              "_B:66",
+              "_C:67",
+              "_D:68",
+              "_E:69",
+              "_F:70",
+              "_G:71",
+              "_H:72",
+              "_I:73",
+              "_J:74",
+              "_K:75",
+              "_L:76",
+              "_M:77",
+              "_N:78",
+              "_O:79",
+              "_P:80",
+              "_Q:81",
+              "_R:82",
+              "_S:83",
+              "_T:84",
+              "_U:85",
+              "_V:86",
+              "_W:87",
+              "_X:88",
+              "_Y:89",
+              "_Z:90",
+              "a:97",
+              "b:98",
+              "c:99",
+              "d:100",
+              "e:101",
+              "f:102",
+              "g:103",
+              "h:104",
+              "i:105",
+              "j:106",
+              "k:107",
+              "l:108",
+              "m:109",
+              "n:110",
+              "o:111",
+              "p:112",
+              "q:113",
+              "r:114",
+              "s:115",
+              "t:116",
+              "u:117",
+              "v:118",
+              "w:119",
+              "x:120",
+              "y:121",
+              "z:122"
+            ]
+          },
+          "AlphaLodash": {
+            "Enum": [
+              "_A:65",
+              "_B:66",
+              "_C:67",
+              "_D:68",
+              "_E:69",
+              "_F:70",
+              "_G:71",
+              "_H:72",
+              "_I:73",
+              "_J:74",
+              "_K:75",
+              "_L:76",
+              "_M:77",
+              "_N:78",
+              "_O:79",
+              "_P:80",
+              "_Q:81",
+              "_R:82",
+              "_S:83",
+              "_T:84",
+              "_U:85",
+              "_V:86",
+              "_W:87",
+              "_X:88",
+              "_Y:89",
+              "_Z:90",
+              "lodash:95",
+              "a:97",
+              "b:98",
+              "c:99",
+              "d:100",
+              "e:101",
+              "f:102",
+              "g:103",
+              "h:104",
+              "i:105",
+              "j:106",
+              "k:107",
+              "l:108",
+              "m:109",
+              "n:110",
+              "o:111",
+              "p:112",
+              "q:113",
+              "r:114",
+              "s:115",
+              "t:116",
+              "u:117",
+              "v:118",
+              "w:119",
+              "x:120",
+              "y:121",
+              "z:122"
+            ]
+          },
+          "AlphaNum": {
+            "Enum": [
+              "zero:48",
+              "one:49",
+              "two:50",
+              "three:51",
+              "four:52",
+              "five:53",
+              "six:54",
+              "seven:55",
+              "eight:56",
+              "nine:57",
+              "_A:65",
+              "_B:66",
+              "_C:67",
+              "_D:68",
+              "_E:69",
+              "_F:70",
+              "_G:71",
+              "_H:72",
+              "_I:73",
+              "_J:74",
+              "_K:75",
+              "_L:76",
+              "_M:77",
+              "_N:78",
+              "_O:79",
+              "_P:80",
+              "_Q:81",
+              "_R:82",
+              "_S:83",
+              "_T:84",
+              "_U:85",
+              "_V:86",
+              "_W:87",
+              "_X:88",
+              "_Y:89",
+              "_Z:90",
+              "a:97",
+              "b:98",
+              "c:99",
+              "d:100",
+              "e:101",
+              "f:102",
+              "g:103",
+              "h:104",
+              "i:105",
+              "j:106",
+              "k:107",
+              "l:108",
+              "m:109",
+              "n:110",
+              "o:111",
+              "p:112",
+              "q:113",
+              "r:114",
+              "s:115",
+              "t:116",
+              "u:117",
+              "v:118",
+              "w:119",
+              "x:120",
+              "y:121",
+              "z:122"
+            ]
+          },
+          "AlphaNumDash": {
+            "Enum": [
+              "dash:45",
+              "zero:48",
+              "one:49",
+              "two:50",
+              "three:51",
+              "four:52",
+              "five:53",
+              "six:54",
+              "seven:55",
+              "eight:56",
+              "nine:57",
+              "_A:65",
+              "_B:66",
+              "_C:67",
+              "_D:68",
+              "_E:69",
+              "_F:70",
+              "_G:71",
+              "_H:72",
+              "_I:73",
+              "_J:74",
+              "_K:75",
+              "_L:76",
+              "_M:77",
+              "_N:78",
+              "_O:79",
+              "_P:80",
+              "_Q:81",
+              "_R:82",
+              "_S:83",
+              "_T:84",
+              "_U:85",
+              "_V:86",
+              "_W:87",
+              "_X:88",
+              "_Y:89",
+              "_Z:90",
+              "a:97",
+              "b:98",
+              "c:99",
+              "d:100",
+              "e:101",
+              "f:102",
+              "g:103",
+              "h:104",
+              "i:105",
+              "j:106",
+              "k:107",
+              "l:108",
+              "m:109",
+              "n:110",
+              "o:111",
+              "p:112",
+              "q:113",
+              "r:114",
+              "s:115",
+              "t:116",
+              "u:117",
+              "v:118",
+              "w:119",
+              "x:120",
+              "y:121",
+              "z:122"
+            ]
+          },
+          "AlphaNumDot": {
+            "Enum": [
+              "dot:46",
+              "zero:48",
+              "one:49",
+              "two:50",
+              "three:51",
+              "four:52",
+              "five:53",
+              "six:54",
+              "seven:55",
+              "eight:56",
+              "nine:57",
+              "_A:65",
+              "_B:66",
+              "_C:67",
+              "_D:68",
+              "_E:69",
+              "_F:70",
+              "_G:71",
+              "_H:72",
+              "_I:73",
+              "_J:74",
+              "_K:75",
+              "_L:76",
+              "_M:77",
+              "_N:78",
+              "_O:79",
+              "_P:80",
+              "_Q:81",
+              "_R:82",
+              "_S:83",
+              "_T:84",
+              "_U:85",
+              "_V:86",
+              "_W:87",
+              "_X:88",
+              "_Y:89",
+              "_Z:90",
+              "a:97",
+              "b:98",
+              "c:99",
+              "d:100",
+              "e:101",
+              "f:102",
+              "g:103",
+              "h:104",
+              "i:105",
+              "j:106",
+              "k:107",
+              "l:108",
+              "m:109",
+              "n:110",
+              "o:111",
+              "p:112",
+              "q:113",
+              "r:114",
+              "s:115",
+              "t:116",
+              "u:117",
+              "v:118",
+              "w:119",
+              "x:120",
+              "y:121",
+              "z:122"
+            ]
+          },
+          "AlphaNumLodash": {
+            "Enum": [
+              "zero:48",
+              "one:49",
+              "two:50",
+              "three:51",
+              "four:52",
+              "five:53",
+              "six:54",
+              "seven:55",
+              "eight:56",
+              "nine:57",
+              "_A:65",
+              "_B:66",
+              "_C:67",
+              "_D:68",
+              "_E:69",
+              "_F:70",
+              "_G:71",
+              "_H:72",
+              "_I:73",
+              "_J:74",
+              "_K:75",
+              "_L:76",
+              "_M:77",
+              "_N:78",
+              "_O:79",
+              "_P:80",
+              "_Q:81",
+              "_R:82",
+              "_S:83",
+              "_T:84",
+              "_U:85",
+              "_V:86",
+              "_W:87",
+              "_X:88",
+              "_Y:89",
+              "_Z:90",
+              "lodash:95",
+              "a:97",
+              "b:98",
+              "c:99",
+              "d:100",
+              "e:101",
+              "f:102",
+              "g:103",
+              "h:104",
+              "i:105",
+              "j:106",
+              "k:107",
+              "l:108",
+              "m:109",
+              "n:110",
+              "o:111",
+              "p:112",
+              "q:113",
+              "r:114",
+              "s:115",
+              "t:116",
+              "u:117",
+              "v:118",
+              "w:119",
+              "x:120",
+              "y:121",
+              "z:122"
+            ]
+          },
+          "AlphaSmall": {
+            "Enum": [
+              "a:97",
+              "b:98",
+              "c:99",
+              "d:100",
+              "e:101",
+              "f:102",
+              "g:103",
+              "h:104",
+              "i:105",
+              "j:106",
+              "k:107",
+              "l:108",
+              "m:109",
+              "n:110",
+              "o:111",
+              "p:112",
+              "q:113",
+              "r:114",
+              "s:115",
+              "t:116",
+              "u:117",
+              "v:118",
+              "w:119",
+              "x:120",
+              "y:121",
+              "z:122"
+            ]
+          },
+          "AlphaSmallDash": {
+            "Enum": [
+              "dash:45",
+              "a:97",
+              "b:98",
+              "c:99",
+              "d:100",
+              "e:101",
+              "f:102",
+              "g:103",
+              "h:104",
+              "i:105",
+              "j:106",
+              "k:107",
+              "l:108",
+              "m:109",
+              "n:110",
+              "o:111",
+              "p:112",
+              "q:113",
+              "r:114",
+              "s:115",
+              "t:116",
+              "u:117",
+              "v:118",
+              "w:119",
+              "x:120",
+              "y:121",
+              "z:122"
+            ]
+          },
+          "AlphaSmallDot": {
+            "Enum": [
+              "dot:46",
+              "a:97",
+              "b:98",
+              "c:99",
+              "d:100",
+              "e:101",
+              "f:102",
+              "g:103",
+              "h:104",
+              "i:105",
+              "j:106",
+              "k:107",
+              "l:108",
+              "m:109",
+              "n:110",
+              "o:111",
+              "p:112",
+              "q:113",
+              "r:114",
+              "s:115",
+              "t:116",
+              "u:117",
+              "v:118",
+              "w:119",
+              "x:120",
+              "y:121",
+              "z:122"
+            ]
+          },
+          "AlphaSmallLodash": {
+            "Enum": [
+              "lodash:95",
+              "a:97",
+              "b:98",
+              "c:99",
+              "d:100",
+              "e:101",
+              "f:102",
+              "g:103",
+              "h:104",
+              "i:105",
+              "j:106",
+              "k:107",
+              "l:108",
+              "m:109",
+              "n:110",
+              "o:111",
+              "p:112",
+              "q:113",
+              "r:114",
+              "s:115",
+              "t:116",
+              "u:117",
+              "v:118",
+              "w:119",
+              "x:120",
+              "y:121",
+              "z:122"
+            ]
+          },
+          "Ascii": {
+            "Enum": [
+              "nul:0",
+              "soh:1",
+              "stx:2",
+              "etx:3",
+              "eot:4",
+              "enq:5",
+              "ack:6",
+              "bel:7",
+              "bs:8",
+              "ht:9",
+              "lf:10",
+              "vt:11",
+              "ff:12",
+              "cr:13",
+              "so:14",
+              "si:15",
+              "dle:16",
+              "dc1:17",
+              "dc2:18",
+              "dc3:19",
+              "dc4:20",
+              "nack:21",
+              "syn:22",
+              "etb:23",
+              "can:24",
+              "em:25",
+              "sub:26",
+              "esc:27",
+              "fs:28",
+              "gs:29",
+              "rs:30",
+              "us:31",
+              "space:32",
+              "excl:33",
+              "quotes:34",
+              "hash:35",
+              "dollar:36",
+              "percent:37",
+              "ampersand:38",
+              "apostrophe:39",
+              "bracketL:40",
+              "bracketR:41",
+              "asterisk:42",
+              "plus:43",
+              "comma:44",
+              "minus:45",
+              "dot:46",
+              "slash:47",
+              "zero:48",
+              "one:49",
+              "two:50",
+              "three:51",
+              "four:52",
+              "five:53",
+              "six:54",
+              "seven:55",
+              "eight:56",
+              "nine:57",
+              "colon:58",
+              "semiColon:59",
+              "less:60",
+              "equal:61",
+              "greater:62",
+              "question:63",
+              "at:64",
+              "_A:65",
+              "_B:66",
+              "_C:67",
+              "_D:68",
+              "_E:69",
+              "_F:70",
+              "_G:71",
+              "_H:72",
+              "_I:73",
+              "_J:74",
+              "_K:75",
+              "_L:76",
+              "_M:77",
+              "_N:78",
+              "_O:79",
+              "_P:80",
+              "_Q:81",
+              "_R:82",
+              "_S:83",
+              "_T:84",
+              "_U:85",
+              "_V:86",
+              "_W:87",
+              "_X:88",
+              "_Y:89",
+              "_Z:90",
+              "sqBracketL:91",
+              "backSlash:92",
+              "sqBracketR:93",
+              "caret:94",
+              "lodash:95",
+              "backtick:96",
+              "a:97",
+              "b:98",
+              "c:99",
+              "d:100",
+              "e:101",
+              "f:102",
+              "g:103",
+              "h:104",
+              "i:105",
+              "j:106",
+              "k:107",
+              "l:108",
+              "m:109",
+              "n:110",
+              "o:111",
+              "p:112",
+              "q:113",
+              "r:114",
+              "s:115",
+              "t:116",
+              "u:117",
+              "v:118",
+              "w:119",
+              "x:120",
+              "y:121",
+              "z:122",
+              "cBracketL:123",
+              "pipe:124",
+              "cBracketR:125",
+              "tilde:126",
+              "del:127"
+            ]
+          },
+          "AsciiPrintable": {
+            "Enum": [
+              "space:32",
+              "excl:33",
+              "quotes:34",
+              "hash:35",
+              "dollar:36",
+              "percent:37",
+              "ampersand:38",
+              "apostrophe:39",
+              "bracketL:40",
+              "bracketR:41",
+              "asterisk:42",
+              "plus:43",
+              "comma:44",
+              "minus:45",
+              "dot:46",
+              "slash:47",
+              "zero:48",
+              "one:49",
+              "two:50",
+              "three:51",
+              "four:52",
+              "five:53",
+              "six:54",
+              "seven:55",
+              "eight:56",
+              "nine:57",
+              "colon:58",
+              "semiColon:59",
+              "less:60",
+              "equal:61",
+              "greater:62",
+              "question:63",
+              "at:64",
+              "_A:65",
+              "_B:66",
+              "_C:67",
+              "_D:68",
+              "_E:69",
+              "_F:70",
+              "_G:71",
+              "_H:72",
+              "_I:73",
+              "_J:74",
+              "_K:75",
+              "_L:76",
+              "_M:77",
+              "_N:78",
+              "_O:79",
+              "_P:80",
+              "_Q:81",
+              "_R:82",
+              "_S:83",
+              "_T:84",
+              "_U:85",
+              "_V:86",
+              "_W:87",
+              "_X:88",
+              "_Y:89",
+              "_Z:90",
+              "sqBracketL:91",
+              "backSlash:92",
+              "sqBracketR:93",
+              "caret:94",
+              "lodash:95",
+              "backtick:96",
+              "a:97",
+              "b:98",
+              "c:99",
+              "d:100",
+              "e:101",
+              "f:102",
+              "g:103",
+              "h:104",
+              "i:105",
+              "j:106",
+              "k:107",
+              "l:108",
+              "m:109",
+              "n:110",
+              "o:111",
+              "p:112",
+              "q:113",
+              "r:114",
+              "s:115",
+              "t:116",
+              "u:117",
+              "v:118",
+              "w:119",
+              "x:120",
+              "y:121",
+              "z:122",
+              "cBracketL:123",
+              "pipe:124",
+              "cBracketR:125",
+              "tilde:126"
+            ]
+          },
+          "Bool": {
+            "Enum": [
+              "false:0",
+              "true:1"
+            ]
+          },
+          "Dec": {
+            "Enum": [
+              "zero:48",
+              "one:49",
+              "two:50",
+              "three:51",
+              "four:52",
+              "five:53",
+              "six:54",
+              "seven:55",
+              "eight:56",
+              "nine:57"
+            ]
+          },
+          "DecDot": {
+            "Enum": [
+              "dot:46",
+              "zero:48",
+              "one:49",
+              "two:50",
+              "three:51",
+              "four:52",
+              "five:53",
+              "six:54",
+              "seven:55",
+              "eight:56",
+              "nine:57"
+            ]
+          },
+          "HexDecCaps": {
+            "Enum": [
+              "zero:48",
+              "one:49",
+              "two:50",
+              "three:51",
+              "four:52",
+              "five:53",
+              "six:54",
+              "seven:55",
+              "eight:56",
+              "nine:57",
+              "ten:65",
+              "eleven:66",
+              "twelve:67",
+              "thirteen:68",
+              "fourteen:69",
+              "fifteen:70"
+            ]
+          },
+          "HexDecSmall": {
+            "Enum": [
+              "zero:48",
+              "one:49",
+              "two:50",
+              "three:51",
+              "four:52",
+              "five:53",
+              "six:54",
+              "seven:55",
+              "eight:56",
+              "nine:57",
+              "ten:97",
+              "eleven:98",
+              "twelve:99",
+              "thirteen:100",
+              "fourteen:101",
+              "fifteen:102"
+            ]
+          },
+          "U1": {
+            "Enum": [
+              "_0:0",
+              "_1:1"
+            ]
+          },
+          "U2": {
+            "Enum": [
+              "_0:0",
+              "_1:1",
+              "_2:2",
+              "_3:3"
+            ]
+          },
+          "U3": {
+            "Enum": [
+              "_0:0",
+              "_1:1",
+              "_2:2",
+              "_3:3",
+              "_4:4",
+              "_5:5",
+              "_6:6",
+              "_7:7"
+            ]
+          },
+          "U4": {
+            "Enum": [
+              "_0:0",
+              "_1:1",
+              "_2:2",
+              "_3:3",
+              "_4:4",
+              "_5:5",
+              "_6:6",
+              "_7:7",
+              "_8:8",
+              "_9:9",
+              "_10:10",
+              "_11:11",
+              "_12:12",
+              "_13:13",
+              "_14:14",
+              "_15:15"
+            ]
+          },
+          "U5": {
+            "Enum": [
+              "_0:0",
+              "_1:1",
+              "_2:2",
+              "_3:3",
+              "_4:4",
+              "_5:5",
+              "_6:6",
+              "_7:7",
+              "_8:8",
+              "_9:9",
+              "_10:10",
+              "_11:11",
+              "_12:12",
+              "_13:13",
+              "_14:14",
+              "_15:15",
+              "_16:16",
+              "_17:17",
+              "_18:18",
+              "_19:19",
+              "_20:20",
+              "_21:21",
+              "_22:22",
+              "_23:23",
+              "_24:24",
+              "_25:25",
+              "_26:26",
+              "_27:27",
+              "_28:28",
+              "_29:29",
+              "_30:30",
+              "_31:31"
+            ]
+          },
+          "U6": {
+            "Enum": [
+              "_0:0",
+              "_1:1",
+              "_2:2",
+              "_3:3",
+              "_4:4",
+              "_5:5",
+              "_6:6",
+              "_7:7",
+              "_8:8",
+              "_9:9",
+              "_10:10",
+              "_11:11",
+              "_12:12",
+              "_13:13",
+              "_14:14",
+              "_15:15",
+              "_16:16",
+              "_17:17",
+              "_18:18",
+              "_19:19",
+              "_20:20",
+              "_21:21",
+              "_22:22",
+              "_23:23",
+              "_24:24",
+              "_25:25",
+              "_26:26",
+              "_27:27",
+              "_28:28",
+              "_29:29",
+              "_30:30",
+              "_31:31",
+              "_32:32",
+              "_33:33",
+              "_34:34",
+              "_35:35",
+              "_36:36",
+              "_37:37",
+              "_38:38",
+              "_39:39",
+              "_40:40",
+              "_41:41",
+              "_42:42",
+              "_43:43",
+              "_44:44",
+              "_45:45",
+              "_46:46",
+              "_47:47",
+              "_48:48",
+              "_49:49",
+              "_50:50",
+              "_51:51",
+              "_52:52",
+              "_53:53",
+              "_54:54",
+              "_55:55",
+              "_56:56",
+              "_57:57",
+              "_58:58",
+              "_59:59",
+              "_60:60",
+              "_61:61",
+              "_62:62",
+              "_63:63"
+            ]
+          },
+          "U7": {
+            "Enum": [
+              "_0:0",
+              "_1:1",
+              "_2:2",
+              "_3:3",
+              "_4:4",
+              "_5:5",
+              "_6:6",
+              "_7:7",
+              "_8:8",
+              "_9:9",
+              "_10:10",
+              "_11:11",
+              "_12:12",
+              "_13:13",
+              "_14:14",
+              "_15:15",
+              "_16:16",
+              "_17:17",
+              "_18:18",
+              "_19:19",
+              "_20:20",
+              "_21:21",
+              "_22:22",
+              "_23:23",
+              "_24:24",
+              "_25:25",
+              "_26:26",
+              "_27:27",
+              "_28:28",
+              "_29:29",
+              "_30:30",
+              "_31:31",
+              "_32:32",
+              "_33:33",
+              "_34:34",
+              "_35:35",
+              "_36:36",
+              "_37:37",
+              "_38:38",
+              "_39:39",
+              "_40:40",
+              "_41:41",
+              "_42:42",
+              "_43:43",
+              "_44:44",
+              "_45:45",
+              "_46:46",
+              "_47:47",
+              "_48:48",
+              "_49:49",
+              "_50:50",
+              "_51:51",
+              "_52:52",
+              "_53:53",
+              "_54:54",
+              "_55:55",
+              "_56:56",
+              "_57:57",
+              "_58:58",
+              "_59:59",
+              "_60:60",
+              "_61:61",
+              "_62:62",
+              "_63:63",
+              "_64:64",
+              "_65:65",
+              "_66:66",
+              "_67:67",
+              "_68:68",
+              "_69:69",
+              "_70:70",
+              "_71:71",
+              "_72:72",
+              "_73:73",
+              "_74:74",
+              "_75:75",
+              "_76:76",
+              "_77:77",
+              "_78:78",
+              "_79:79",
+              "_80:80",
+              "_81:81",
+              "_82:82",
+              "_83:83",
+              "_84:84",
+              "_85:85",
+              "_86:86",
+              "_87:87",
+              "_88:88",
+              "_89:89",
+              "_90:90",
+              "_91:91",
+              "_92:92",
+              "_93:93",
+              "_94:94",
+              "_95:95",
+              "_96:96",
+              "_97:97",
+              "_98:98",
+              "_99:99",
+              "_100:100",
+              "_101:101",
+              "_102:102",
+              "_103:103",
+              "_104:104",
+              "_105:105",
+              "_106:106",
+              "_107:107",
+              "_108:108",
+              "_109:109",
+              "_110:110",
+              "_111:111",
+              "_112:112",
+              "_113:113",
+              "_114:114",
+              "_115:115",
+              "_116:116",
+              "_117:117",
+              "_118:118",
+              "_119:119",
+              "_120:120",
+              "_121:121",
+              "_122:122",
+              "_123:123",
+              "_124:124",
+              "_125:125",
+              "_126:126",
+              "_127:127"
+            ]
+          }
+        }
+      },
+      "e5b79918d1d9d9b67976ea95901e73d44426ac7a2f944971d18fe7b83c8eb702": {
+        "dependencies": [],
+        "extern_types": {},
+        "name": "Bitcoin",
+        "types": {
+          "ByteStr": {
+            "Tuple": [
+              {
+                "inline": {
+                  "List": [
+                    {
+                      "inline": {
+                        "Primitive": 64
+                      }
+                    },
+                    {
+                      "max": 4294967295,
+                      "min": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "ChainHash": {
+            "Tuple": [
+              {
+                "inline": {
+                  "Array": [
+                    {
+                      "inline": {
+                        "Primitive": 64
+                      }
+                    },
+                    32
+                  ]
+                }
+              }
+            ]
+          },
+          "CompressedPk": {
+            "Tuple": [
+              {
+                "inline": {
+                  "Array": [
+                    {
+                      "inline": {
+                        "Primitive": 64
+                      }
+                    },
+                    33
+                  ]
+                }
+              }
+            ]
+          },
+          "LeafScript": {
+            "Struct": [
+              {
+                "name": "version",
+                "ty": {
+                  "named": "b63309a918bfb6920d6ec858a4248723465a693f724307bfff1dd73a73814ec9"
+                }
+              },
+              {
+                "name": "script",
+                "ty": {
+                  "named": "25abf5b9121417baa339d45f7b1575a7714be17a75185dd031357ad4c92de986"
+                }
+              }
+            ]
+          },
+          "LeafVer": {
+            "Tuple": [
+              {
+                "inline": {
+                  "Primitive": 1
+                }
+              }
+            ]
+          },
+          "LockTime": {
+            "Tuple": [
+              {
+                "inline": {
+                  "Primitive": 4
+                }
+              }
+            ]
+          },
+          "Outpoint": {
+            "Struct": [
+              {
+                "name": "txid",
+                "ty": {
+                  "named": "a38242f3cbd7d1d0a112da8de1602f56d4f86f0ec4c476c5c068594c4b046556"
+                }
+              },
+              {
+                "name": "vout",
+                "ty": {
+                  "named": "21e33e43c5aa5cf2292753a338c167ed3b639c4dd9cebda98f346917bac94375"
+                }
+              }
+            ]
+          },
+          "OutputPk": {
+            "Tuple": [
+              {
+                "named": "fca2a72abe91fecd82a8b198906322c24e76aaaa35f224d1730563a0182e8859"
+              }
+            ]
+          },
+          "Sats": {
+            "Tuple": [
+              {
+                "inline": {
+                  "Primitive": 8
+                }
+              }
+            ]
+          },
+          "ScriptBytes": {
+            "Tuple": [
+              {
+                "inline": {
+                  "List": [
+                    {
+                      "inline": {
+                        "Primitive": 64
+                      }
+                    },
+                    {
+                      "max": 4294967295,
+                      "min": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "ScriptPubkey": {
+            "Tuple": [
+              {
+                "named": "25abf5b9121417baa339d45f7b1575a7714be17a75185dd031357ad4c92de986"
+              }
+            ]
+          },
+          "SeqNo": {
+            "Tuple": [
+              {
+                "inline": {
+                  "Primitive": 4
+                }
+              }
+            ]
+          },
+          "SigScript": {
+            "Tuple": [
+              {
+                "named": "25abf5b9121417baa339d45f7b1575a7714be17a75185dd031357ad4c92de986"
+              }
+            ]
+          },
+          "TapNodeHash": {
+            "Tuple": [
+              {
+                "inline": {
+                  "Array": [
+                    {
+                      "inline": {
+                        "Primitive": 64
+                      }
+                    },
+                    32
+                  ]
+                }
+              }
+            ]
+          },
+          "Tx": {
+            "Struct": [
+              {
+                "name": "version",
+                "ty": {
+                  "named": "a87cc6796467e557d744e5c9623ae00ccb95d91a0d2f03df74c075124fbec79e"
+                }
+              },
+              {
+                "name": "inputs",
+                "ty": {
+                  "inline": {
+                    "List": [
+                      {
+                        "named": "0a1990d753f20a95661f133bf5234a258ffe4bc8dd0927a41be404bd8ea246aa"
+                      },
+                      {
+                        "max": 4294967295,
+                        "min": 0
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "outputs",
+                "ty": {
+                  "inline": {
+                    "List": [
+                      {
+                        "named": "903b647079848f1b26532ae4cec6a68944a05358b8f081cb26b3bbf82d9e3bf3"
+                      },
+                      {
+                        "max": 4294967295,
+                        "min": 0
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "lockTime",
+                "ty": {
+                  "named": "35da1d1539206ebbdddca4c33d8731eaf29ba7da74df3dc882201c4e16b5b91c"
+                }
+              }
+            ]
+          },
+          "TxIn": {
+            "Struct": [
+              {
+                "name": "prevOutput",
+                "ty": {
+                  "named": "e86a40cd5c25f9bde284ff69a51132a7412b2155bd0e5612c1bfe3849560c506"
+                }
+              },
+              {
+                "name": "sigScript",
+                "ty": {
+                  "named": "387504b14b7c0e466d479e17477d2474247ff80364ec3d4baaf73a20f741746b"
+                }
+              },
+              {
+                "name": "sequence",
+                "ty": {
+                  "named": "01196d8529c8f6da444d154e8d9c8cbd9e0f8d89025a3bb09121c63d52b01e87"
+                }
+              },
+              {
+                "name": "witness",
+                "ty": {
+                  "named": "9d5593acbaf9cde09b3846f8830971d338c92f6e75bc7ce320459eab3819a61e"
+                }
+              }
+            ]
+          },
+          "TxOut": {
+            "Struct": [
+              {
+                "name": "value",
+                "ty": {
+                  "named": "97f5d70642ae2a3392253ba84e1dcec493e3bf3ed371b1877386354ecc88826b"
+                }
+              },
+              {
+                "name": "scriptPubkey",
+                "ty": {
+                  "named": "befc1efc66a519fd64526a3a138740e7f1102d0bbeff3ac1464ef3f74076745c"
+                }
+              }
+            ]
+          },
+          "TxVer": {
+            "Tuple": [
+              {
+                "inline": {
+                  "Primitive": 68
+                }
+              }
+            ]
+          },
+          "Txid": {
+            "Tuple": [
+              {
+                "inline": {
+                  "Array": [
+                    {
+                      "inline": {
+                        "Primitive": 64
+                      }
+                    },
+                    32
+                  ]
+                }
+              }
+            ]
+          },
+          "Vout": {
+            "Tuple": [
+              {
+                "inline": {
+                  "Primitive": 4
+                }
+              }
+            ]
+          },
+          "Witness": {
+            "Tuple": [
+              {
+                "inline": {
+                  "List": [
+                    {
+                      "named": "c4726b8f8f28d17ac197c81d8e0da19b62449ce6d0645dfec7e9783cb587f1a3"
+                    },
+                    {
+                      "max": 4294967295,
+                      "min": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "XOnlyPk": {
+            "Tuple": [
+              {
+                "inline": {
+                  "Array": [
+                    {
+                      "inline": {
+                        "Primitive": 64
+                      }
+                    },
+                    32
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "schema": {
+      "defaultAssignment": 4000,
+      "ffv": 0,
+      "genesis": {
+        "assignments": {
+          "4000": "onceOrMore"
+        },
+        "globals": {
+          "2001": "once",
+          "2010": "once",
+          "3000": "noneOrOnce",
+          "3001": "once",
+          "3004": "noneOrOnce",
+          "3005": "once"
+        },
+        "metadata": [],
+        "validator": {
+          "lib": "abf099d28bed50df5e065715327f3a9b329f777cb0b9fefff634c193a03cb626",
+          "pos": 9
+        }
+      },
+      "globalTypes": {
+        "2001": {
+          "globalStateSchema": {
+            "maxItems": 1,
+            "semId": "5b8bc7543832054a1d22be94226be7538b133a26881cba4613027878e05c6cf7"
+          },
+          "name": "terms"
+        },
+        "2010": {
+          "globalStateSchema": {
+            "maxItems": 1,
+            "semId": "888c5865633af13b95b7cd1a8d8af2dac1dc140b977251d9d4daf3c7511c8e84"
+          },
+          "name": "issuedSupply"
+        },
+        "3000": {
+          "globalStateSchema": {
+            "maxItems": 1,
+            "semId": "76fff03d2ac1e46969c0fdeb766a29ac9aac98a44e90f88dabc0cf38eb7c2d5f"
+          },
+          "name": "art"
+        },
+        "3001": {
+          "globalStateSchema": {
+            "maxItems": 1,
+            "semId": "805ec5bc5312c84190445da16aa1c08a09e300e8323acfae6a23420a29ad003d"
+          },
+          "name": "name"
+        },
+        "3004": {
+          "globalStateSchema": {
+            "maxItems": 1,
+            "semId": "3f2b72b7c4af1a630cb6d3ff088baf351093ee465b9e7d472a610082e449d7e4"
+          },
+          "name": "details"
+        },
+        "3005": {
+          "globalStateSchema": {
+            "maxItems": 1,
+            "semId": "5d03c4178da98e7e3f3af343e3997d74201d11f42732cfbea2b04b8e3ff15f22"
+          },
+          "name": "precision"
+        }
+      },
+      "metaTypes": {},
+      "name": "CollectibleFungibleAsset",
+      "ownedTypes": {
+        "4000": {
+          "defaultTransition": 10000,
+          "name": "assetOwner",
+          "ownedStateSchema": {
+            "fungible": "unsigned64Bit"
+          }
+        }
+      },
+      "transitions": {
+        "10000": {
+          "name": "transfer",
+          "transitionSchema": {
+            "assignments": {
+              "4000": "onceOrMore"
+            },
+            "globals": {},
+            "inputs": {
+              "4000": "onceOrMore"
+            },
+            "metadata": [],
+            "validator": {
+              "lib": "abf099d28bed50df5e065715327f3a9b329f777cb0b9fefff634c193a03cb626",
+              "pos": 0
+            }
+          }
+        }
+      }
+    },
+    "scripts": {
+      "abf099d28bed50df5e065715327f3a9b329f777cb0b9fefff634c193a03cb626": {
+        "code": [
+          11,
+          0,
+          0,
+          0,
+          208,
+          160,
+          15,
+          1,
+          7,
+          11,
+          0,
+          1,
+          0,
+          11,
+          8,
+          0,
+          0,
+          11,
+          1,
+          2,
+          0,
+          200,
+          218,
+          7,
+          1,
+          57,
+          48,
+          0,
+          209,
+          160,
+          15,
+          1,
+          7
+        ],
+        "data": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "isae": [
+          "ALU",
+          "BPDIGEST",
+          "RGB"
+        ],
+        "libs": []
+      }
+    }
+  },
+  "definitionType": null,
+  "schema": {
+    "defaultAssignment": 4000,
+    "ffv": 0,
+    "genesis": {
+      "assignments": {
+        "4000": "onceOrMore"
+      },
+      "globals": {
+        "2001": "once",
+        "2010": "once",
+        "3000": "noneOrOnce",
+        "3001": "once",
+        "3004": "noneOrOnce",
+        "3005": "once"
+      },
+      "metadata": [],
+      "validator": {
+        "lib": "abf099d28bed50df5e065715327f3a9b329f777cb0b9fefff634c193a03cb626",
+        "pos": 9
+      }
+    },
+    "globalTypes": {
+      "2001": {
+        "globalStateSchema": {
+          "maxItems": 1,
+          "semId": "5b8bc7543832054a1d22be94226be7538b133a26881cba4613027878e05c6cf7"
+        },
+        "name": "terms"
+      },
+      "2010": {
+        "globalStateSchema": {
+          "maxItems": 1,
+          "semId": "888c5865633af13b95b7cd1a8d8af2dac1dc140b977251d9d4daf3c7511c8e84"
+        },
+        "name": "issuedSupply"
+      },
+      "3000": {
+        "globalStateSchema": {
+          "maxItems": 1,
+          "semId": "76fff03d2ac1e46969c0fdeb766a29ac9aac98a44e90f88dabc0cf38eb7c2d5f"
+        },
+        "name": "art"
+      },
+      "3001": {
+        "globalStateSchema": {
+          "maxItems": 1,
+          "semId": "805ec5bc5312c84190445da16aa1c08a09e300e8323acfae6a23420a29ad003d"
+        },
+        "name": "name"
+      },
+      "3004": {
+        "globalStateSchema": {
+          "maxItems": 1,
+          "semId": "3f2b72b7c4af1a630cb6d3ff088baf351093ee465b9e7d472a610082e449d7e4"
+        },
+        "name": "details"
+      },
+      "3005": {
+        "globalStateSchema": {
+          "maxItems": 1,
+          "semId": "5d03c4178da98e7e3f3af343e3997d74201d11f42732cfbea2b04b8e3ff15f22"
+        },
+        "name": "precision"
+      }
+    },
+    "metaTypes": {},
+    "name": "CollectibleFungibleAsset",
+    "ownedTypes": {
+      "4000": {
+        "defaultTransition": 10000,
+        "name": "assetOwner",
+        "ownedStateSchema": {
+          "fungible": "unsigned64Bit"
+        }
+      }
+    },
+    "transitions": {
+      "10000": {
+        "name": "transfer",
+        "transitionSchema": {
+          "assignments": {
+            "4000": "onceOrMore"
+          },
+          "globals": {},
+          "inputs": {
+            "4000": "onceOrMore"
+          },
+          "metadata": [],
+          "validator": {
+            "lib": "abf099d28bed50df5e065715327f3a9b329f777cb0b9fefff634c193a03cb626",
+            "pos": 0
+          }
+        }
+      }
+    }
+  },
+  "schemaHex": "000018436f6c6c65637469626c6546756e6769626c6541737365740006d1075b8bc7543832054a1d22be94226be7538b133a26881cba4613027878e05c6cf7010000057465726d73da07888c5865633af13b95b7cd1a8d8af2dac1dc140b977251d9d4daf3c7511c8e840100000c697373756564537570706c79b80b76fff03d2ac1e46969c0fdeb766a29ac9aac98a44e90f88dabc0cf38eb7c2d5f01000003617274b90b805ec5bc5312c84190445da16aa1c08a09e300e8323acfae6a23420a29ad003d010000046e616d65bc0b3f2b72b7c4af1a630cb6d3ff088baf351093ee465b9e7d472a610082e449d7e40100000764657461696c73bd0b5d03c4178da98e7e3f3af343e3997d74201d11f42732cfbea2b04b8e3ff15f2201000009707265636973696f6e01a00f01080a61737365744f776e657210270006d10701000100da0701000100b80b00000100b90b01000100bc0b00000100bd0b0100010001a00f0100ffff01abf099d28bed50df5e065715327f3a9b329f777cb0b9fefff634c193a03cb6260900011027000001a00f0100ffff01a00f0100ffff01abf099d28bed50df5e065715327f3a9b329f777cb0b9fefff634c193a03cb6260000087472616e7366657201a00f",
+  "schemaId": "rgb:sch:JgqK5hJX9YBT4osCV7VcW_iLTcA5csUCnLzvaKTTrNY#mars-house-friend",
+  "schemaType": [
+    "RGBCommit",
+    "Schema"
+  ],
+  "scripts": [
+    {
+      "id": "alu:q~CZ0ovt-UN9eBlc-VMn86mz-Kfd3ywu-f7~9jTB-k6A8tiY#japan-nylon-center",
+      "strictHex": "0303414c550842504449474553540352474221000b000000d0a00f01070b0001000b0800000b010200c8da0701393000d1a00f010704000001000000",
+      "value": {
+        "code": [
+          11,
+          0,
+          0,
+          0,
+          208,
+          160,
+          15,
+          1,
+          7,
+          11,
+          0,
+          1,
+          0,
+          11,
+          8,
+          0,
+          0,
+          11,
+          1,
+          2,
+          0,
+          200,
+          218,
+          7,
+          1,
+          57,
+          48,
+          0,
+          209,
+          160,
+          15,
+          1,
+          7
+        ],
+        "data": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "isae": [
+          "ALU",
+          "BPDIGEST",
+          "RGB"
+        ],
+        "libs": []
+      }
+    }
+  ],
+  "scriptsHex": "0100abf099d28bed50df5e065715327f3a9b329f777cb0b9fefff634c193a03cb6260303414c550842504449474553540352474221000b000000d0a00f01070b0001000b0800000b010200c8da0701393000d1a00f010704000001000000",
+  "sd2Hex": "000018436f6c6c65637469626c6546756e6769626c6541737365740006d1075b8bc7543832054a1d22be94226be7538b133a26881cba4613027878e05c6cf7010000057465726d73da07888c5865633af13b95b7cd1a8d8af2dac1dc140b977251d9d4daf3c7511c8e840100000c697373756564537570706c79b80b76fff03d2ac1e46969c0fdeb766a29ac9aac98a44e90f88dabc0cf38eb7c2d5f01000003617274b90b805ec5bc5312c84190445da16aa1c08a09e300e8323acfae6a23420a29ad003d010000046e616d65bc0b3f2b72b7c4af1a630cb6d3ff088baf351093ee465b9e7d472a610082e449d7e40100000764657461696c73bd0b5d03c4178da98e7e3f3af343e3997d74201d11f42732cfbea2b04b8e3ff15f2201000009707265636973696f6e01a00f01080a61737365744f776e657210270006d10701000100da0701000100b80b00000100b90b01000100bc0b00000100bd0b0100010001a00f0100ffff01abf099d28bed50df5e065715327f3a9b329f777cb0b9fefff634c193a03cb6260900011027000001a00f0100ffff01a00f0100ffff01abf099d28bed50df5e065715327f3a9b329f777cb0b9fefff634c193a03cb6260000087472616e7366657201a00f030554d6f91fc2ca75cfef468e961c176bc49b5e4b66aeef75daf5b5ced232c6190b524742436f6e7472616374028289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a03537464e5b79918d1d9d9b67976ea95901e73d44426ac7a2f944971d18fe7b83c8eb70207426974636f696e0207426974636f696e030021e33e43c5aa5cf2292753a338c167ed3b639c4dd9cebda98f346917bac9437504566f7574a38242f3cbd7d1d0a112da8de1602f56d4f86f0ec4c476c5c068594c4b0465560454786964e86a40cd5c25f9bde284ff69a51132a7412b2155bd0e5612c1bfe3849560c506084f7574706f696e7403537464040048be23172ae884459ae78334a0063f09fa0e317bea8b233ce782a38875e796b80e41736369695072696e7461626c655f5e26e5c5053c1b4544515bc6a0653da02a0791fb31116d71a4fad916e1535508416c7068614e756d822380f475f0edb4b5dc517991de7390ada2dbb3752c4c066851aa01630296c205416c706861f9170804ddae0479f8d5af74ab3bd202e6ea4172d9a9b93707151adb7fc40ca10a416c706861536d616c6c19000a416c6c6f636174696f6e05020165015643e4488cf3f714340179d725e828f2c04bfc41cc3b27f6054fda37731d0119ebe69d137048e1596fc1e7e950af0a64c1765f29e41224ab2d2bf4e7605c7706416d6f756e7405010000080741727469636c650501000502028289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a822380f475f0edb4b5dc517991de7390ada2dbb3752c4c066851aa01630296c20008028289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a5f5e26e5c5053c1b4544515bc6a0653da02a0791fb31116d71a4fad916e1535500000000000000001f00000000000000094173736574537065630604067469636b6572015b772c8eb15fd74700c79241f60f8fda37e736b3fd462ab017ce4d454efa81aa046e616d6501805ec5bc5312c84190445da16aa1c08a09e300e8323acfae6a23420a29ad003d0764657461696c7300040200046e6f6e650000000104736f6d65000501013f2b72b7c4af1a630cb6d3ff088baf351093ee465b9e7d472a610082e449d7e409707265636973696f6e015d03c4178da98e7e3f3af343e3997d74201d11f42732cfbea2b04b8e3ff15f220a4174746163686d656e740602047479706501b10ddefe8020add8a0ca08292150abb13c514d76de5168c1c97105a27e67666006646967657374000700004020000e4174746163686d656e744e616d6505010008028289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a48be23172ae884459ae78334a0063f09fa0e317bea8b233ce782a38875e796b8010000000000000014000000000000000e4174746163686d656e74547970650602026964000001046e616d65014eb17198dace6eab335df297084e11d28211661717d5b9272a8e6f751eb16c6d084275726e4d65746106010a6275726e50726f6f66730009010ed21a3b1985f8f55f1affc7261d551f6bab4bf206cdc448fdcb97b7c44809cd0000000000000000ffff0000000000000c436f6e74726163745370656306040761727469636c6500040200046e6f6e650000000104736f6d650005010176fff03d2ac1e46969c0fdeb766a29ac9aac98a44e90f88dabc0cf38eb7c2d5f046e616d6501805ec5bc5312c84190445da16aa1c08a09e300e8323acfae6a23420a29ad003d0764657461696c7300040200046e6f6e650000000104736f6d65000501013f2b72b7c4af1a630cb6d3ff088baf351093ee465b9e7d472a610082e449d7e409707265636973696f6e015d03c4178da98e7e3f3af343e3997d74201d11f42732cfbea2b04b8e3ff15f220d436f6e74726163745465726d73060204746578740118cb946f1293cf180e9d78dcc65bc59b472ffffeadfbf58db198cc8328f64b01056d6564696100040200046e6f6e650000000104736f6d650005010143aa7fc5f6f5644fe5a2ae5e1aa99042cdeb879442e34c723ff5827fb133de8a0744657461696c730501000800010100000000000000ff000000000000000d456d6265646465644d656469610602047479706501b10ddefe8020add8a0ca08292150abb13c514d76de5168c1c97105a27e676660046461746100080000400000000000000000ffff0000000000000949737375654d65746106010872657365727665730009010ed21a3b1985f8f55f1affc7261d551f6bab4bf206cdc448fdcb97b7c44809cd0000000000000000ffff0000000000000c4d656469615265674e616d650501000502028289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316af9170804ddae0479f8d5af74ab3bd202e6ea4172d9a9b93707151adb7fc40ca10008013cd1a29dccad9b917b26305f89a8a4fb2118302a4e73c5ac0a780de6ab005e7300000000000000003f00000000000000094d656469615479706506030474797065011cb0758e14c2008c0f008ce6d2d41e9e1937e1cd0f9914c59a7e29e1ce7ba0bb077375627479706500040200046e6f6e650000000104736f6d65000501011cb0758e14c2008c0f008ce6d2d41e9e1937e1cd0f9914c59a7e29e1ce7ba0bb076368617273657400040200046e6f6e650000000104736f6d65000501011cb0758e14c2008c0f008ce6d2d41e9e1937e1cd0f9914c59a7e29e1ce7ba0bb084d696d6543686172032d046578636c2104686173682306646f6c6c61722403616d702604706c75732b04646173682d03646f742e047a65726f30036f6e65310374776f320574687265653304666f757234046669766535037369783605736576656e3705656967687438046e696e65390563617265745e066c6f646173685f016161016262016363016464016565016666016767016868016969016a6a016b6b016c6c016d6d016e6e016f6f017070017171017272017373017474017575017676017777017878017979017a7a044e616d650501000502028289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a48be23172ae884459ae78334a0063f09fa0e317bea8b233ce782a38875e796b80008028289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a48be23172ae884459ae78334a0063f09fa0e317bea8b233ce782a38875e796b8000000000000000027000000000000000d4f776e65644672616374696f6e050100000809507265636973696f6e03130b696e646976697369626c65000464656369010563656e746902056d696c6c690309646563694d696c6c69040a63656e74694d696c6c6905056d6963726f0609646563694d6963726f070a63656e74694d6963726f08046e616e6f0908646563694e616e6f0a0963656e74694e616e6f0b047069636f0c08646563695069636f0d0963656e74695069636f0e0566656d746f0f096465636946656d746f100a63656e746946656d746f11046174746f120f50726f6f664f6652657365727665730602047574786f02e5b79918d1d9d9b67976ea95901e73d44426ac7a2f944971d18fe7b83c8eb702e86a40cd5c25f9bde284ff69a51132a7412b2155bd0e5612c1bfe3849560c5060570726f6f6600080000400000000000000000ffff0000000000000d52656a6563744c69737455726c0501000502028289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a48be23172ae884459ae78334a0063f09fa0e317bea8b233ce782a38875e796b80008028289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a48be23172ae884459ae78334a0063f09fa0e317bea8b233ce782a38875e796b800000000000000003f1f0000000000001152696361726469616e436f6e74726163740501000800010000000000000000ffff000000000000065469636b65720501000502028289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a822380f475f0edb4b5dc517991de7390ada2dbb3752c4c066851aa01630296c20008028289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a5f5e26e5c5053c1b4544515bc6a0653da02a0791fb31116d71a4fad916e153550000000000000000070000000000000009546f6b656e44617461060805696e6465780165015643e4488cf3f714340179d725e828f2c04bfc41cc3b27f6054fda37731d067469636b657200040200046e6f6e650000000104736f6d65000501015b772c8eb15fd74700c79241f60f8fda37e736b3fd462ab017ce4d454efa81aa046e616d6500040200046e6f6e650000000104736f6d6500050101805ec5bc5312c84190445da16aa1c08a09e300e8323acfae6a23420a29ad003d0764657461696c7300040200046e6f6e650000000104736f6d65000501013f2b72b7c4af1a630cb6d3ff088baf351093ee465b9e7d472a610082e449d7e4077072657669657700040200046e6f6e650000000104736f6d65000501010eaaae1a79a70473acc7a68651fd2fc1ff001ed7d2ee4080d9129c8c777182fb056d6564696100040200046e6f6e650000000104736f6d650005010143aa7fc5f6f5644fe5a2ae5e1aa99042cdeb879442e34c723ff5827fb133de8a0b6174746163686d656e7473000a0000010143aa7fc5f6f5644fe5a2ae5e1aa99042cdeb879442e34c723ff5827fb133de8a0000000000000000140000000000000008726573657276657300040200046e6f6e650000000104736f6d65000501010ed21a3b1985f8f55f1affc7261d551f6bab4bf206cdc448fdcb97b7c44809cd0a546f6b656e496e64657805010000048289eb4d0f0b7054af744b05e8c1d79d2303a65c63cbcfa56798f9fa563c316a0353746400001f0005416c7068610334025f4141025f4242025f4343025f4444025f4545025f4646025f4747025f4848025f4949025f4a4a025f4b4b025f4c4c025f4d4d025f4e4e025f4f4f025f5050025f5151025f5252025f5353025f5454025f5555025f5656025f5757025f5858025f5959025f5a5a016161016262016363016464016565016666016767016868016969016a6a016b6b016c6c016d6d016e6e016f6f017070017171017272017373017474017575017676017777017878017979017a7a09416c70686143617073031a025f4141025f4242025f4343025f4444025f4545025f4646025f4747025f4848025f4949025f4a4a025f4b4b025f4c4c025f4d4d025f4e4e025f4f4f025f5050025f5151025f5252025f5353025f5454025f5555025f5656025f5757025f5858025f5959025f5a5a0d416c7068614361707344617368031b04646173682d025f4141025f4242025f4343025f4444025f4545025f4646025f4747025f4848025f4949025f4a4a025f4b4b025f4c4c025f4d4d025f4e4e025f4f4f025f5050025f5151025f5252025f5353025f5454025f5555025f5656025f5757025f5858025f5959025f5a5a0c416c70686143617073446f74031b03646f742e025f4141025f4242025f4343025f4444025f4545025f4646025f4747025f4848025f4949025f4a4a025f4b4b025f4c4c025f4d4d025f4e4e025f4f4f025f5050025f5151025f5252025f5353025f5454025f5555025f5656025f5757025f5858025f5959025f5a5a0f416c706861436170734c6f64617368031b025f4141025f4242025f4343025f4444025f4545025f4646025f4747025f4848025f4949025f4a4a025f4b4b025f4c4c025f4d4d025f4e4e025f4f4f025f5050025f5151025f5252025f5353025f5454025f5555025f5656025f5757025f5858025f5959025f5a5a066c6f646173685f0c416c706861436170734e756d0324047a65726f30036f6e65310374776f320574687265653304666f757234046669766535037369783605736576656e3705656967687438046e696e6539025f4141025f4242025f4343025f4444025f4545025f4646025f4747025f4848025f4949025f4a4a025f4b4b025f4c4c025f4d4d025f4e4e025f4f4f025f5050025f5151025f5252025f5353025f5454025f5555025f5656025f5757025f5858025f5959025f5a5a09416c70686144617368033504646173682d025f4141025f4242025f4343025f4444025f4545025f4646025f4747025f4848025f4949025f4a4a025f4b4b025f4c4c025f4d4d025f4e4e025f4f4f025f5050025f5151025f5252025f5353025f5454025f5555025f5656025f5757025f5858025f5959025f5a5a016161016262016363016464016565016666016767016868016969016a6a016b6b016c6c016d6d016e6e016f6f017070017171017272017373017474017575017676017777017878017979017a7a08416c706861446f74033503646f742e025f4141025f4242025f4343025f4444025f4545025f4646025f4747025f4848025f4949025f4a4a025f4b4b025f4c4c025f4d4d025f4e4e025f4f4f025f5050025f5151025f5252025f5353025f5454025f5555025f5656025f5757025f5858025f5959025f5a5a016161016262016363016464016565016666016767016868016969016a6a016b6b016c6c016d6d016e6e016f6f017070017171017272017373017474017575017676017777017878017979017a7a0b416c7068614c6f646173680335025f4141025f4242025f4343025f4444025f4545025f4646025f4747025f4848025f4949025f4a4a025f4b4b025f4c4c025f4d4d025f4e4e025f4f4f025f5050025f5151025f5252025f5353025f5454025f5555025f5656025f5757025f5858025f5959025f5a5a066c6f646173685f016161016262016363016464016565016666016767016868016969016a6a016b6b016c6c016d6d016e6e016f6f017070017171017272017373017474017575017676017777017878017979017a7a08416c7068614e756d033e047a65726f30036f6e65310374776f320574687265653304666f757234046669766535037369783605736576656e3705656967687438046e696e6539025f4141025f4242025f4343025f4444025f4545025f4646025f4747025f4848025f4949025f4a4a025f4b4b025f4c4c025f4d4d025f4e4e025f4f4f025f5050025f5151025f5252025f5353025f5454025f5555025f5656025f5757025f5858025f5959025f5a5a016161016262016363016464016565016666016767016868016969016a6a016b6b016c6c016d6d016e6e016f6f017070017171017272017373017474017575017676017777017878017979017a7a0c416c7068614e756d44617368033f04646173682d047a65726f30036f6e65310374776f320574687265653304666f757234046669766535037369783605736576656e3705656967687438046e696e6539025f4141025f4242025f4343025f4444025f4545025f4646025f4747025f4848025f4949025f4a4a025f4b4b025f4c4c025f4d4d025f4e4e025f4f4f025f5050025f5151025f5252025f5353025f5454025f5555025f5656025f5757025f5858025f5959025f5a5a016161016262016363016464016565016666016767016868016969016a6a016b6b016c6c016d6d016e6e016f6f017070017171017272017373017474017575017676017777017878017979017a7a0b416c7068614e756d446f74033f03646f742e047a65726f30036f6e65310374776f320574687265653304666f757234046669766535037369783605736576656e3705656967687438046e696e6539025f4141025f4242025f4343025f4444025f4545025f4646025f4747025f4848025f4949025f4a4a025f4b4b025f4c4c025f4d4d025f4e4e025f4f4f025f5050025f5151025f5252025f5353025f5454025f5555025f5656025f5757025f5858025f5959025f5a5a016161016262016363016464016565016666016767016868016969016a6a016b6b016c6c016d6d016e6e016f6f017070017171017272017373017474017575017676017777017878017979017a7a0e416c7068614e756d4c6f64617368033f047a65726f30036f6e65310374776f320574687265653304666f757234046669766535037369783605736576656e3705656967687438046e696e6539025f4141025f4242025f4343025f4444025f4545025f4646025f4747025f4848025f4949025f4a4a025f4b4b025f4c4c025f4d4d025f4e4e025f4f4f025f5050025f5151025f5252025f5353025f5454025f5555025f5656025f5757025f5858025f5959025f5a5a066c6f646173685f016161016262016363016464016565016666016767016868016969016a6a016b6b016c6c016d6d016e6e016f6f017070017171017272017373017474017575017676017777017878017979017a7a0a416c706861536d616c6c031a016161016262016363016464016565016666016767016868016969016a6a016b6b016c6c016d6d016e6e016f6f017070017171017272017373017474017575017676017777017878017979017a7a0e416c706861536d616c6c44617368031b04646173682d016161016262016363016464016565016666016767016868016969016a6a016b6b016c6c016d6d016e6e016f6f017070017171017272017373017474017575017676017777017878017979017a7a0d416c706861536d616c6c446f74031b03646f742e016161016262016363016464016565016666016767016868016969016a6a016b6b016c6c016d6d016e6e016f6f017070017171017272017373017474017575017676017777017878017979017a7a10416c706861536d616c6c4c6f64617368031b066c6f646173685f016161016262016363016464016565016666016767016868016969016a6a016b6b016c6c016d6d016e6e016f6f017070017171017272017373017474017575017676017777017878017979017a7a0541736369690380036e756c0003736f68010373747802036574780303656f740403656e71050361636b060362656c070262730802687409026c660a0276740b0266660c0263720d02736f0e0273690f03646c65100364633111036463321203646333130364633414046e61636b150373796e1603657462170363616e1802656d19037375621a036573631b0266731c0267731d0272731e0275731f05737061636520046578636c210671756f7465732204686173682306646f6c6c6172240770657263656e742509616d70657273616e64260a61706f7374726f7068652708627261636b65744c2808627261636b6574522908617374657269736b2a04706c75732b05636f6d6d612c056d696e75732d03646f742e05736c6173682f047a65726f30036f6e65310374776f320574687265653304666f757234046669766535037369783605736576656e3705656967687438046e696e653905636f6c6f6e3a0973656d69436f6c6f6e3b046c6573733c05657175616c3d07677265617465723e087175657374696f6e3f02617440025f4141025f4242025f4343025f4444025f4545025f4646025f4747025f4848025f4949025f4a4a025f4b4b025f4c4c025f4d4d025f4e4e025f4f4f025f5050025f5151025f5252025f5353025f5454025f5555025f5656025f5757025f5858025f5959025f5a5a0a7371427261636b65744c5b096261636b536c6173685c0a7371427261636b6574525d0563617265745e066c6f646173685f086261636b7469636b60016161016262016363016464016565016666016767016868016969016a6a016b6b016c6c016d6d016e6e016f6f017070017171017272017373017474017575017676017777017878017979017a7a0963427261636b65744c7b04706970657c0963427261636b6574527d0574696c64657e0364656c7f0e41736369695072696e7461626c65035f05737061636520046578636c210671756f7465732204686173682306646f6c6c6172240770657263656e742509616d70657273616e64260a61706f7374726f7068652708627261636b65744c2808627261636b6574522908617374657269736b2a04706c75732b05636f6d6d612c056d696e75732d03646f742e05736c6173682f047a65726f30036f6e65310374776f320574687265653304666f757234046669766535037369783605736576656e3705656967687438046e696e653905636f6c6f6e3a0973656d69436f6c6f6e3b046c6573733c05657175616c3d07677265617465723e087175657374696f6e3f02617440025f4141025f4242025f4343025f4444025f4545025f4646025f4747025f4848025f4949025f4a4a025f4b4b025f4c4c025f4d4d025f4e4e025f4f4f025f5050025f5151025f5252025f5353025f5454025f5555025f5656025f5757025f5858025f5959025f5a5a0a7371427261636b65744c5b096261636b536c6173685c0a7371427261636b6574525d0563617265745e066c6f646173685f086261636b7469636b60016161016262016363016464016565016666016767016868016969016a6a016b6b016c6c016d6d016e6e016f6f017070017171017272017373017474017575017676017777017878017979017a7a0963427261636b65744c7b04706970657c0963427261636b6574527d0574696c64657e04426f6f6c03020566616c73650004747275650103446563030a047a65726f30036f6e65310374776f320574687265653304666f757234046669766535037369783605736576656e3705656967687438046e696e653906446563446f74030b03646f742e047a65726f30036f6e65310374776f320574687265653304666f757234046669766535037369783605736576656e3705656967687438046e696e65390a486578446563436170730310047a65726f30036f6e65310374776f320574687265653304666f757234046669766535037369783605736576656e3705656967687438046e696e65390374656e4106656c6576656e42067477656c76654308746869727465656e4408666f75727465656e45076669667465656e460b486578446563536d616c6c0310047a65726f30036f6e65310374776f320574687265653304666f757234046669766535037369783605736576656e3705656967687438046e696e65390374656e6106656c6576656e62067477656c76656308746869727465656e6408666f75727465656e65076669667465656e660255310302025f3000025f31010255320304025f3000025f3101025f3202025f33030255330308025f3000025f3101025f3202025f3303025f3404025f3505025f3606025f37070255340310025f3000025f3101025f3202025f3303025f3404025f3505025f3606025f3707025f3808025f3909035f31300a035f31310b035f31320c035f31330d035f31340e035f31350f0255350320025f3000025f3101025f3202025f3303025f3404025f3505025f3606025f3707025f3808025f3909035f31300a035f31310b035f31320c035f31330d035f31340e035f31350f035f313610035f313711035f313812035f313913035f323014035f323115035f323216035f323317035f323418035f323519035f32361a035f32371b035f32381c035f32391d035f33301e035f33311f0255360340025f3000025f3101025f3202025f3303025f3404025f3505025f3606025f3707025f3808025f3909035f31300a035f31310b035f31320c035f31330d035f31340e035f31350f035f313610035f313711035f313812035f313913035f323014035f323115035f323216035f323317035f323418035f323519035f32361a035f32371b035f32381c035f32391d035f33301e035f33311f035f333220035f333321035f333422035f333523035f333624035f333725035f333826035f333927035f343028035f343129035f34322a035f34332b035f34342c035f34352d035f34362e035f34372f035f343830035f343931035f353032035f353133035f353234035f353335035f353436035f353537035f353638035f353739035f35383a035f35393b035f36303c035f36313d035f36323e035f36333f0255370380025f3000025f3101025f3202025f3303025f3404025f3505025f3606025f3707025f3808025f3909035f31300a035f31310b035f31320c035f31330d035f31340e035f31350f035f313610035f313711035f313812035f313913035f323014035f323115035f323216035f323317035f323418035f323519035f32361a035f32371b035f32381c035f32391d035f33301e035f33311f035f333220035f333321035f333422035f333523035f333624035f333725035f333826035f333927035f343028035f343129035f34322a035f34332b035f34342c035f34352d035f34362e035f34372f035f343830035f343931035f353032035f353133035f353234035f353335035f353436035f353537035f353638035f353739035f35383a035f35393b035f36303c035f36313d035f36323e035f36333f035f363440035f363541035f363642035f363743035f363844035f363945035f373046035f373147035f373248035f373349035f37344a035f37354b035f37364c035f37374d035f37384e035f37394f035f383050035f383151035f383252035f383353035f383454035f383555035f383656035f383757035f383858035f383959035f39305a035f39315b035f39325c035f39335d035f39345e035f39355f035f393660035f393761035f393862035f393963045f31303064045f31303165045f31303266045f31303367045f31303468045f31303569045f3130366a045f3130376b045f3130386c045f3130396d045f3131306e045f3131316f045f31313270045f31313371045f31313472045f31313573045f31313674045f31313775045f31313876045f31313977045f31323078045f31323179045f3132327a045f3132337b045f3132347c045f3132357d045f3132367e045f3132377fe5b79918d1d9d9b67976ea95901e73d44426ac7a2f944971d18fe7b83c8eb70207426974636f696e000016000742797465537472050100080000400000000000000000ffffffff0000000009436861696e486173680501000700004020000c436f6d70726573736564506b0501000700004021000a4c65616653637269707406020776657273696f6e01b63309a918bfb6920d6ec858a4248723465a693f724307bfff1dd73a73814ec9067363726970740125abf5b9121417baa339d45f7b1575a7714be17a75185dd031357ad4c92de986074c6561665665720501000001084c6f636b54696d650501000004084f7574706f696e740602047478696401a38242f3cbd7d1d0a112da8de1602f56d4f86f0ec4c476c5c068594c4b04655604766f75740121e33e43c5aa5cf2292753a338c167ed3b639c4dd9cebda98f346917bac94375084f7574707574506b050101fca2a72abe91fecd82a8b198906322c24e76aaaa35f224d1730563a0182e8859045361747305010000080b5363726970744279746573050100080000400000000000000000ffffffff000000000c5363726970745075626b657905010125abf5b9121417baa339d45f7b1575a7714be17a75185dd031357ad4c92de986055365714e6f05010000040953696753637269707405010125abf5b9121417baa339d45f7b1575a7714be17a75185dd031357ad4c92de9860b5461704e6f64654861736805010007000040200002547806040776657273696f6e01a87cc6796467e557d744e5c9623ae00ccb95d91a0d2f03df74c075124fbec79e06696e707574730008010a1990d753f20a95661f133bf5234a258ffe4bc8dd0927a41be404bd8ea246aa0000000000000000ffffffff00000000076f757470757473000801903b647079848f1b26532ae4cec6a68944a05358b8f081cb26b3bbf82d9e3bf30000000000000000ffffffff00000000086c6f636b54696d650135da1d1539206ebbdddca4c33d8731eaf29ba7da74df3dc882201c4e16b5b91c045478496e06040a707265764f757470757401e86a40cd5c25f9bde284ff69a51132a7412b2155bd0e5612c1bfe3849560c5060973696753637269707401387504b14b7c0e466d479e17477d2474247ff80364ec3d4baaf73a20f741746b0873657175656e63650101196d8529c8f6da444d154e8d9c8cbd9e0f8d89025a3bb09121c63d52b01e87077769746e657373019d5593acbaf9cde09b3846f8830971d338c92f6e75bc7ce320459eab3819a61e0554784f757406020576616c75650197f5d70642ae2a3392253ba84e1dcec493e3bf3ed371b1877386354ecc88826b0c7363726970745075626b657901befc1efc66a519fd64526a3a138740e7f1102d0bbeff3ac1464ef3f74076745c0554785665720501000044045478696405010007000040200004566f75740501000004075769746e6573730501000801c4726b8f8f28d17ac197c81d8e0da19b62449ce6d0645dfec7e9783cb587f1a30000000000000000ffffffff0000000007584f6e6c79506b0501000700004020000100abf099d28bed50df5e065715327f3a9b329f777cb0b9fefff634c193a03cb6260303414c550842504449474553540352474221000b000000d0a00f01070b0001000b0800000b010200c8da0701393000d1a00f010704000001000000",
+  "sd2Sha256": "744cbe65b6a6720565b18e636c42e82ce30903118c63f93bd07036212c9affd1",
+  "typeSystemHex": "20000018cb946f1293cf180e9d78dcc65bc59b472ffffeadfbf58db198cc8328f64b010501560d96f7a47924b2c3df040e6463398fd65fd591652c294342bfa5f9391551541cabbfc3d826c0bfd1e9770a889efacc8b6716ad014a3eec10b659153022904200401cb0758e14c2008c0f008ce6d2d41e9e1937e1cd0f9914c59a7e29e1ce7ba0bb0501ccc272928f793803d91f5dad8d51cc986b4332380f9224f7c7c1514d768ebb902a5baaac5089ff098d150b482cfed8bcd01a91c0d7b45d32216ed576ab71ebdd071cabbfc3d826c0bfd1e9770a889efacc8b6716ad014a3eec10b659153022904220002fd8f27a172712903e6a3e96f0f85c0480b4211a17acd13059fc51d4a4bbde2c040200046e6f6e65d83fbee02f0de5b46cf80fe11ef7fdf061c78d975d31ade9eea2bc4099339e6c0104736f6d65b070d38ff6d20c5ae5d80715ca31541d5a52bbdecbd3529d38e6ddb6722009973cd1a29dccad9b917b26305f89a8a4fb2118302a4e73c5ac0a780de6ab005e73032d046578636c2104686173682306646f6c6c61722403616d702604706c75732b04646173682d03646f742e047a65726f30036f6e65310374776f320574687265653304666f757234046669766535037369783605736576656e3705656967687438046e696e65390563617265745e066c6f646173685f016161016262016363016464016565016666016767016868016969016a6a016b6b016c6c016d6d016e6e016f6f017070017171017272017373017474017575017676017777017878017979017a7a3f2b72b7c4af1a630cb6d3ff088baf351093ee465b9e7d472a610082e449d7e4050163aa2314e8b147c8b284dfb39a9e10d19caad5faea848e3cb9849d9167d6344a43aa7fc5f6f5644fe5a2ae5e1aa99042cdeb879442e34c723ff5827fb133de8a06020474797065b10ddefe8020add8a0ca08292150abb13c514d76de5168c1c97105a27e676660066469676573742a5baaac5089ff098d150b482cfed8bcd01a91c0d7b45d32216ed576ab71ebdd48be23172ae884459ae78334a0063f09fa0e317bea8b233ce782a38875e796b8035f05737061636520046578636c210671756f7465732204686173682306646f6c6c6172240770657263656e742509616d70657273616e64260a61706f7374726f7068652708627261636b65744c2808627261636b6574522908617374657269736b2a04706c75732b05636f6d6d612c056d696e75732d03646f742e05736c6173682f047a65726f30036f6e65310374776f320574687265653304666f757234046669766535037369783605736576656e3705656967687438046e696e653905636f6c6f6e3a0973656d69436f6c6f6e3b046c6573733c05657175616c3d07677265617465723e087175657374696f6e3f02617440025f4141025f4242025f4343025f4444025f4545025f4646025f4747025f4848025f4949025f4a4a025f4b4b025f4c4c025f4d4d025f4e4e025f4f4f025f5050025f5151025f5252025f5353025f5454025f5555025f5656025f5757025f5858025f5959025f5a5a0a7371427261636b65744c5b096261636b536c6173685c0a7371427261636b6574525d0563617265745e066c6f646173685f086261636b7469636b60016161016262016363016464016565016666016767016868016969016a6a016b6b016c6c016d6d016e6e016f6f017070017171017272017373017474017575017676017777017878017979017a7a0963427261636b65744c7b04706970657c0963427261636b6574527d0574696c64657e560d96f7a47924b2c3df040e6463398fd65fd591652c294342bfa5f93915515408fba958721a3d335406b368c36f5a82790960cce239febcafe189ba9839d5da780000000000000000ffff0000000000005b8bc7543832054a1d22be94226be7538b133a26881cba4613027878e05c6cf70602047465787418cb946f1293cf180e9d78dcc65bc59b472ffffeadfbf58db198cc8328f64b01056d65646961e087a83496338799afc48a9211683a427d2bd33e2ea7ebb8a8b880ea4ab4eb815ca149585de534ee91b3e3a030b7efd4cdb79abea9152f101f3759b4c7210e1f00085d03c4178da98e7e3f3af343e3997d74201d11f42732cfbea2b04b8e3ff15f2203130b696e646976697369626c65000464656369010563656e746902056d696c6c690309646563694d696c6c69040a63656e74694d696c6c6905056d6963726f0609646563694d6963726f070a63656e74694d6963726f08046e616e6f0908646563694e616e6f0a0963656e74694e616e6f0b047069636f0c08646563695069636f0d0963656e74695069636f0e0566656d746f0f096465636946656d746f100a63656e746946656d746f11046174746f125f5e26e5c5053c1b4544515bc6a0653da02a0791fb31116d71a4fad916e15355033e047a65726f30036f6e65310374776f320574687265653304666f757234046669766535037369783605736576656e3705656967687438046e696e6539025f4141025f4242025f4343025f4444025f4545025f4646025f4747025f4848025f4949025f4a4a025f4b4b025f4c4c025f4d4d025f4e4e025f4f4f025f5050025f5151025f5252025f5353025f5454025f5555025f5656025f5757025f5858025f5959025f5a5a016161016262016363016464016565016666016767016868016969016a6a016b6b016c6c016d6d016e6e016f6f017070017171017272017373017474017575017676017777017878017979017a7a63aa2314e8b147c8b284dfb39a9e10d19caad5faea848e3cb9849d9167d6344a08fba958721a3d335406b368c36f5a82790960cce239febcafe189ba9839d5da780100000000000000ff0000000000000076fff03d2ac1e46969c0fdeb766a29ac9aac98a44e90f88dabc0cf38eb7c2d5f05018acc3bf1b6f1176f1026f317568acba2c32f75a9c895a6dffc7f13a4572c15cb805ec5bc5312c84190445da16aa1c08a09e300e8323acfae6a23420a29ad003d0501c43a7d9eb9b3027973c98f5dd6e1ac04f5cbd34240c0bebc0a0fb808140094d4822380f475f0edb4b5dc517991de7390ada2dbb3752c4c066851aa01630296c20334025f4141025f4242025f4343025f4444025f4545025f4646025f4747025f4848025f4949025f4a4a025f4b4b025f4c4c025f4d4d025f4e4e025f4f4f025f5050025f5151025f5252025f5353025f5454025f5555025f5656025f5757025f5858025f5959025f5a5a016161016262016363016464016565016666016767016868016969016a6a016b6b016c6c016d6d016e6e016f6f017070017171017272017373017474017575017676017777017878017979017a7a888c5865633af13b95b7cd1a8d8af2dac1dc140b977251d9d4daf3c7511c8e8405015ca149585de534ee91b3e3a030b7efd4cdb79abea9152f101f3759b4c7210e1f8acc3bf1b6f1176f1026f317568acba2c32f75a9c895a6dffc7f13a4572c15cb0502822380f475f0edb4b5dc517991de7390ada2dbb3752c4c066851aa01630296c2dc7dfe2823cf743c29e06ea1a57b77e79ebb59cea5bc8f20a2fbed0bccf3710ab070d38ff6d20c5ae5d80715ca31541d5a52bbdecbd3529d38e6ddb67220099705011cb0758e14c2008c0f008ce6d2d41e9e1937e1cd0f9914c59a7e29e1ce7ba0bbb10ddefe8020add8a0ca08292150abb13c514d76de5168c1c97105a27e676660060304747970651cb0758e14c2008c0f008ce6d2d41e9e1937e1cd0f9914c59a7e29e1ce7ba0bb07737562747970652fd8f27a172712903e6a3e96f0f85c0480b4211a17acd13059fc51d4a4bbde2c07636861727365742fd8f27a172712903e6a3e96f0f85c0480b4211a17acd13059fc51d4a4bbde2cbf8fcbe9c5395731a6b4cd61fb00dfe7a5d629365339c55aeae087a3b90aaa46083cd1a29dccad9b917b26305f89a8a4fb2118302a4e73c5ac0a780de6ab005e7300000000000000003f00000000000000c43a7d9eb9b3027973c98f5dd6e1ac04f5cbd34240c0bebc0a0fb808140094d4050248be23172ae884459ae78334a0063f09fa0e317bea8b233ce782a38875e796b8f5ad172144ccd2dd62ece74ff0fb14641d936a80c1a0c93ebf97727184897cbcccc272928f793803d91f5dad8d51cc986b4332380f9224f7c7c1514d768ebb900502f9170804ddae0479f8d5af74ab3bd202e6ea4172d9a9b93707151adb7fc40ca1bf8fcbe9c5395731a6b4cd61fb00dfe7a5d629365339c55aeae087a3b90aaa46d83fbee02f0de5b46cf80fe11ef7fdf061c78d975d31ade9eea2bc4099339e6c0000dc1e2f52567f725fd730ad84867f0da4c9ba9af0813311dfe4ef3e3c4a612548050143aa7fc5f6f5644fe5a2ae5e1aa99042cdeb879442e34c723ff5827fb133de8adc7dfe2823cf743c29e06ea1a57b77e79ebb59cea5bc8f20a2fbed0bccf3710a085f5e26e5c5053c1b4544515bc6a0653da02a0791fb31116d71a4fad916e1535500000000000000001f00000000000000e087a83496338799afc48a9211683a427d2bd33e2ea7ebb8a8b880ea4ab4eb81040200046e6f6e65d83fbee02f0de5b46cf80fe11ef7fdf061c78d975d31ade9eea2bc4099339e6c0104736f6d65dc1e2f52567f725fd730ad84867f0da4c9ba9af0813311dfe4ef3e3c4a612548f5ad172144ccd2dd62ece74ff0fb14641d936a80c1a0c93ebf97727184897cbc0848be23172ae884459ae78334a0063f09fa0e317bea8b233ce782a38875e796b800000000000000002700000000000000f9170804ddae0479f8d5af74ab3bd202e6ea4172d9a9b93707151adb7fc40ca1031a016161016262016363016464016565016666016767016868016969016a6a016b6b016c6c016d6d016e6e016f6f017070017171017272017373017474017575017676017777017878017979017a7afba958721a3d335406b368c36f5a82790960cce239febcafe189ba9839d5da7801",
+  "typeSystemType": [
+    "StrictTypes",
+    "TypeSystem"
+  ],
+  "types": {
+    "18cb946f1293cf180e9d78dcc65bc59b472ffffeadfbf58db198cc8328f64b01": {
+      "Tuple": [
+        "560d96f7a47924b2c3df040e6463398fd65fd591652c294342bfa5f939155154"
+      ]
+    },
+    "1cabbfc3d826c0bfd1e9770a889efacc8b6716ad014a3eec10b6591530229042": {
+      "Primitive": 64
+    },
+    "1cb0758e14c2008c0f008ce6d2d41e9e1937e1cd0f9914c59a7e29e1ce7ba0bb": {
+      "Tuple": [
+        "ccc272928f793803d91f5dad8d51cc986b4332380f9224f7c7c1514d768ebb90"
+      ]
+    },
+    "2a5baaac5089ff098d150b482cfed8bcd01a91c0d7b45d32216ed576ab71ebdd": {
+      "Array": [
+        "1cabbfc3d826c0bfd1e9770a889efacc8b6716ad014a3eec10b6591530229042",
+        32
+      ]
+    },
+    "2fd8f27a172712903e6a3e96f0f85c0480b4211a17acd13059fc51d4a4bbde2c": {
+      "Union": {
+        "none:0": "d83fbee02f0de5b46cf80fe11ef7fdf061c78d975d31ade9eea2bc4099339e6c",
+        "some:1": "b070d38ff6d20c5ae5d80715ca31541d5a52bbdecbd3529d38e6ddb672200997"
+      }
+    },
+    "3cd1a29dccad9b917b26305f89a8a4fb2118302a4e73c5ac0a780de6ab005e73": {
+      "Enum": [
+        "excl:33",
+        "hash:35",
+        "dollar:36",
+        "amp:38",
+        "plus:43",
+        "dash:45",
+        "dot:46",
+        "zero:48",
+        "one:49",
+        "two:50",
+        "three:51",
+        "four:52",
+        "five:53",
+        "six:54",
+        "seven:55",
+        "eight:56",
+        "nine:57",
+        "caret:94",
+        "lodash:95",
+        "a:97",
+        "b:98",
+        "c:99",
+        "d:100",
+        "e:101",
+        "f:102",
+        "g:103",
+        "h:104",
+        "i:105",
+        "j:106",
+        "k:107",
+        "l:108",
+        "m:109",
+        "n:110",
+        "o:111",
+        "p:112",
+        "q:113",
+        "r:114",
+        "s:115",
+        "t:116",
+        "u:117",
+        "v:118",
+        "w:119",
+        "x:120",
+        "y:121",
+        "z:122"
+      ]
+    },
+    "3f2b72b7c4af1a630cb6d3ff088baf351093ee465b9e7d472a610082e449d7e4": {
+      "Tuple": [
+        "63aa2314e8b147c8b284dfb39a9e10d19caad5faea848e3cb9849d9167d6344a"
+      ]
+    },
+    "43aa7fc5f6f5644fe5a2ae5e1aa99042cdeb879442e34c723ff5827fb133de8a": {
+      "Struct": [
+        {
+          "name": "type",
+          "ty": "b10ddefe8020add8a0ca08292150abb13c514d76de5168c1c97105a27e676660"
+        },
+        {
+          "name": "digest",
+          "ty": "2a5baaac5089ff098d150b482cfed8bcd01a91c0d7b45d32216ed576ab71ebdd"
+        }
+      ]
+    },
+    "48be23172ae884459ae78334a0063f09fa0e317bea8b233ce782a38875e796b8": {
+      "Enum": [
+        "space:32",
+        "excl:33",
+        "quotes:34",
+        "hash:35",
+        "dollar:36",
+        "percent:37",
+        "ampersand:38",
+        "apostrophe:39",
+        "bracketL:40",
+        "bracketR:41",
+        "asterisk:42",
+        "plus:43",
+        "comma:44",
+        "minus:45",
+        "dot:46",
+        "slash:47",
+        "zero:48",
+        "one:49",
+        "two:50",
+        "three:51",
+        "four:52",
+        "five:53",
+        "six:54",
+        "seven:55",
+        "eight:56",
+        "nine:57",
+        "colon:58",
+        "semiColon:59",
+        "less:60",
+        "equal:61",
+        "greater:62",
+        "question:63",
+        "at:64",
+        "_A:65",
+        "_B:66",
+        "_C:67",
+        "_D:68",
+        "_E:69",
+        "_F:70",
+        "_G:71",
+        "_H:72",
+        "_I:73",
+        "_J:74",
+        "_K:75",
+        "_L:76",
+        "_M:77",
+        "_N:78",
+        "_O:79",
+        "_P:80",
+        "_Q:81",
+        "_R:82",
+        "_S:83",
+        "_T:84",
+        "_U:85",
+        "_V:86",
+        "_W:87",
+        "_X:88",
+        "_Y:89",
+        "_Z:90",
+        "sqBracketL:91",
+        "backSlash:92",
+        "sqBracketR:93",
+        "caret:94",
+        "lodash:95",
+        "backtick:96",
+        "a:97",
+        "b:98",
+        "c:99",
+        "d:100",
+        "e:101",
+        "f:102",
+        "g:103",
+        "h:104",
+        "i:105",
+        "j:106",
+        "k:107",
+        "l:108",
+        "m:109",
+        "n:110",
+        "o:111",
+        "p:112",
+        "q:113",
+        "r:114",
+        "s:115",
+        "t:116",
+        "u:117",
+        "v:118",
+        "w:119",
+        "x:120",
+        "y:121",
+        "z:122",
+        "cBracketL:123",
+        "pipe:124",
+        "cBracketR:125",
+        "tilde:126"
+      ]
+    },
+    "560d96f7a47924b2c3df040e6463398fd65fd591652c294342bfa5f939155154": {
+      "List": [
+        "fba958721a3d335406b368c36f5a82790960cce239febcafe189ba9839d5da78",
+        {
+          "max": 65535,
+          "min": 0
+        }
+      ]
+    },
+    "5b8bc7543832054a1d22be94226be7538b133a26881cba4613027878e05c6cf7": {
+      "Struct": [
+        {
+          "name": "text",
+          "ty": "18cb946f1293cf180e9d78dcc65bc59b472ffffeadfbf58db198cc8328f64b01"
+        },
+        {
+          "name": "media",
+          "ty": "e087a83496338799afc48a9211683a427d2bd33e2ea7ebb8a8b880ea4ab4eb81"
+        }
+      ]
+    },
+    "5ca149585de534ee91b3e3a030b7efd4cdb79abea9152f101f3759b4c7210e1f": {
+      "Primitive": 8
+    },
+    "5d03c4178da98e7e3f3af343e3997d74201d11f42732cfbea2b04b8e3ff15f22": {
+      "Enum": [
+        "indivisible:0",
+        "deci:1",
+        "centi:2",
+        "milli:3",
+        "deciMilli:4",
+        "centiMilli:5",
+        "micro:6",
+        "deciMicro:7",
+        "centiMicro:8",
+        "nano:9",
+        "deciNano:10",
+        "centiNano:11",
+        "pico:12",
+        "deciPico:13",
+        "centiPico:14",
+        "femto:15",
+        "deciFemto:16",
+        "centiFemto:17",
+        "atto:18"
+      ]
+    },
+    "5f5e26e5c5053c1b4544515bc6a0653da02a0791fb31116d71a4fad916e15355": {
+      "Enum": [
+        "zero:48",
+        "one:49",
+        "two:50",
+        "three:51",
+        "four:52",
+        "five:53",
+        "six:54",
+        "seven:55",
+        "eight:56",
+        "nine:57",
+        "_A:65",
+        "_B:66",
+        "_C:67",
+        "_D:68",
+        "_E:69",
+        "_F:70",
+        "_G:71",
+        "_H:72",
+        "_I:73",
+        "_J:74",
+        "_K:75",
+        "_L:76",
+        "_M:77",
+        "_N:78",
+        "_O:79",
+        "_P:80",
+        "_Q:81",
+        "_R:82",
+        "_S:83",
+        "_T:84",
+        "_U:85",
+        "_V:86",
+        "_W:87",
+        "_X:88",
+        "_Y:89",
+        "_Z:90",
+        "a:97",
+        "b:98",
+        "c:99",
+        "d:100",
+        "e:101",
+        "f:102",
+        "g:103",
+        "h:104",
+        "i:105",
+        "j:106",
+        "k:107",
+        "l:108",
+        "m:109",
+        "n:110",
+        "o:111",
+        "p:112",
+        "q:113",
+        "r:114",
+        "s:115",
+        "t:116",
+        "u:117",
+        "v:118",
+        "w:119",
+        "x:120",
+        "y:121",
+        "z:122"
+      ]
+    },
+    "63aa2314e8b147c8b284dfb39a9e10d19caad5faea848e3cb9849d9167d6344a": {
+      "List": [
+        "fba958721a3d335406b368c36f5a82790960cce239febcafe189ba9839d5da78",
+        {
+          "max": 255,
+          "min": 1
+        }
+      ]
+    },
+    "76fff03d2ac1e46969c0fdeb766a29ac9aac98a44e90f88dabc0cf38eb7c2d5f": {
+      "Tuple": [
+        "8acc3bf1b6f1176f1026f317568acba2c32f75a9c895a6dffc7f13a4572c15cb"
+      ]
+    },
+    "805ec5bc5312c84190445da16aa1c08a09e300e8323acfae6a23420a29ad003d": {
+      "Tuple": [
+        "c43a7d9eb9b3027973c98f5dd6e1ac04f5cbd34240c0bebc0a0fb808140094d4"
+      ]
+    },
+    "822380f475f0edb4b5dc517991de7390ada2dbb3752c4c066851aa01630296c2": {
+      "Enum": [
+        "_A:65",
+        "_B:66",
+        "_C:67",
+        "_D:68",
+        "_E:69",
+        "_F:70",
+        "_G:71",
+        "_H:72",
+        "_I:73",
+        "_J:74",
+        "_K:75",
+        "_L:76",
+        "_M:77",
+        "_N:78",
+        "_O:79",
+        "_P:80",
+        "_Q:81",
+        "_R:82",
+        "_S:83",
+        "_T:84",
+        "_U:85",
+        "_V:86",
+        "_W:87",
+        "_X:88",
+        "_Y:89",
+        "_Z:90",
+        "a:97",
+        "b:98",
+        "c:99",
+        "d:100",
+        "e:101",
+        "f:102",
+        "g:103",
+        "h:104",
+        "i:105",
+        "j:106",
+        "k:107",
+        "l:108",
+        "m:109",
+        "n:110",
+        "o:111",
+        "p:112",
+        "q:113",
+        "r:114",
+        "s:115",
+        "t:116",
+        "u:117",
+        "v:118",
+        "w:119",
+        "x:120",
+        "y:121",
+        "z:122"
+      ]
+    },
+    "888c5865633af13b95b7cd1a8d8af2dac1dc140b977251d9d4daf3c7511c8e84": {
+      "Tuple": [
+        "5ca149585de534ee91b3e3a030b7efd4cdb79abea9152f101f3759b4c7210e1f"
+      ]
+    },
+    "8acc3bf1b6f1176f1026f317568acba2c32f75a9c895a6dffc7f13a4572c15cb": {
+      "Tuple": [
+        "822380f475f0edb4b5dc517991de7390ada2dbb3752c4c066851aa01630296c2",
+        "dc7dfe2823cf743c29e06ea1a57b77e79ebb59cea5bc8f20a2fbed0bccf3710a"
+      ]
+    },
+    "b070d38ff6d20c5ae5d80715ca31541d5a52bbdecbd3529d38e6ddb672200997": {
+      "Tuple": [
+        "1cb0758e14c2008c0f008ce6d2d41e9e1937e1cd0f9914c59a7e29e1ce7ba0bb"
+      ]
+    },
+    "b10ddefe8020add8a0ca08292150abb13c514d76de5168c1c97105a27e676660": {
+      "Struct": [
+        {
+          "name": "type",
+          "ty": "1cb0758e14c2008c0f008ce6d2d41e9e1937e1cd0f9914c59a7e29e1ce7ba0bb"
+        },
+        {
+          "name": "subtype",
+          "ty": "2fd8f27a172712903e6a3e96f0f85c0480b4211a17acd13059fc51d4a4bbde2c"
+        },
+        {
+          "name": "charset",
+          "ty": "2fd8f27a172712903e6a3e96f0f85c0480b4211a17acd13059fc51d4a4bbde2c"
+        }
+      ]
+    },
+    "bf8fcbe9c5395731a6b4cd61fb00dfe7a5d629365339c55aeae087a3b90aaa46": {
+      "List": [
+        "3cd1a29dccad9b917b26305f89a8a4fb2118302a4e73c5ac0a780de6ab005e73",
+        {
+          "max": 63,
+          "min": 0
+        }
+      ]
+    },
+    "c43a7d9eb9b3027973c98f5dd6e1ac04f5cbd34240c0bebc0a0fb808140094d4": {
+      "Tuple": [
+        "48be23172ae884459ae78334a0063f09fa0e317bea8b233ce782a38875e796b8",
+        "f5ad172144ccd2dd62ece74ff0fb14641d936a80c1a0c93ebf97727184897cbc"
+      ]
+    },
+    "ccc272928f793803d91f5dad8d51cc986b4332380f9224f7c7c1514d768ebb90": {
+      "Tuple": [
+        "f9170804ddae0479f8d5af74ab3bd202e6ea4172d9a9b93707151adb7fc40ca1",
+        "bf8fcbe9c5395731a6b4cd61fb00dfe7a5d629365339c55aeae087a3b90aaa46"
+      ]
+    },
+    "d83fbee02f0de5b46cf80fe11ef7fdf061c78d975d31ade9eea2bc4099339e6c": {
+      "Primitive": 0
+    },
+    "dc1e2f52567f725fd730ad84867f0da4c9ba9af0813311dfe4ef3e3c4a612548": {
+      "Tuple": [
+        "43aa7fc5f6f5644fe5a2ae5e1aa99042cdeb879442e34c723ff5827fb133de8a"
+      ]
+    },
+    "dc7dfe2823cf743c29e06ea1a57b77e79ebb59cea5bc8f20a2fbed0bccf3710a": {
+      "List": [
+        "5f5e26e5c5053c1b4544515bc6a0653da02a0791fb31116d71a4fad916e15355",
+        {
+          "max": 31,
+          "min": 0
+        }
+      ]
+    },
+    "e087a83496338799afc48a9211683a427d2bd33e2ea7ebb8a8b880ea4ab4eb81": {
+      "Union": {
+        "none:0": "d83fbee02f0de5b46cf80fe11ef7fdf061c78d975d31ade9eea2bc4099339e6c",
+        "some:1": "dc1e2f52567f725fd730ad84867f0da4c9ba9af0813311dfe4ef3e3c4a612548"
+      }
+    },
+    "f5ad172144ccd2dd62ece74ff0fb14641d936a80c1a0c93ebf97727184897cbc": {
+      "List": [
+        "48be23172ae884459ae78334a0063f09fa0e317bea8b233ce782a38875e796b8",
+        {
+          "max": 39,
+          "min": 0
+        }
+      ]
+    },
+    "f9170804ddae0479f8d5af74ab3bd202e6ea4172d9a9b93707151adb7fc40ca1": {
+      "Enum": [
+        "a:97",
+        "b:98",
+        "c:99",
+        "d:100",
+        "e:101",
+        "f:102",
+        "g:103",
+        "h:104",
+        "i:105",
+        "j:106",
+        "k:107",
+        "l:108",
+        "m:109",
+        "n:110",
+        "o:111",
+        "p:112",
+        "q:113",
+        "r:114",
+        "s:115",
+        "t:116",
+        "u:117",
+        "v:118",
+        "w:119",
+        "x:120",
+        "y:121",
+        "z:122"
+      ]
+    },
+    "fba958721a3d335406b368c36f5a82790960cce239febcafe189ba9839d5da78": "UnicodeChar"
+  }
+}

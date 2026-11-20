@@ -1,4 +1,4 @@
-// Offline history oracle against the exact 0.11.2-rc.1 dependencies in Cargo.toml.
+// Offline history oracle against the exact 0.11.2-rc.2 dependencies in Cargo.toml.
 // The input is an SDK-generated test consignment, never a live wallet.
 use armor::AsciiArmor;
 use bitcoin::{Transaction, Txid};

@@ -1,32 +1,31 @@
 # SAT20 RGB11 Go Engine
 
-`github.com/sat20-labs/rgb11` 是供 SAT20 Wallet SDK 集成的独立 Go 实现，当前库协议目标为 RGB 0.11.2-rc.1。
+`github.com/sat20-labs/rgb11` 是供 SAT20 Wallet SDK 集成的独立 Go 实现，当前库协议目标为 RGB 0.11.2-rc.2。
 
 > 本仓库是对冻结 RGB Rust 基线的独立 Go 重实现，不是 RGB 上游官方 Go SDK，也不是 Rust FFI wrapper。
 
 ## 协议版本
 
 - SAT20 协议名：`rgb11`；
-- 协议目标：精确 RGB `0.11.2-rc.1`，不是 rc.2；
-- 共识、operations、invoicing、schema、PSBT/API 冻结基线：`0.11.2-rc.1`；
-- 当前协议 oracle：`reference/rust/Cargo.lock` 锁定的官方 rc.1 发布 crates；
-- 历史钱包互操作 oracle：`RGB-Tools/rgb-lib 0.3.0-beta.7`，不作为本轮 rc.1 链上验证；
-- Strict Encoding / Strict Types / ASCII armor：`1.0.5`；
+- 协议目标：精确 RGB `0.11.2-rc.2`；
+- 共识、operations、invoicing、schema、PSBT/API 冻结基线：`0.11.2-rc.2`；
+- 当前协议 oracle：`reference/rust/Cargo.lock` 锁定的官方 rc.2 发布 crates；
+- 历史钱包互操作 oracle：`RGB-Tools/rgb-lib 0.3.0-beta.7`，不作为本轮 rc.2 链上验证；
+- Strict Encoding / Strict Types / ASCII armor：`1.0.6`；
 - RGB `0.12` 不属于 `rgb11` 的兼容升级，未来必须使用独立 `rgb12` 协议空间。
 
-本轮没有更新 SDK/PWA 依赖或版本，也未提交、发布。全仓 Go 与官方差分已通过，但这不等于
-rc.1 钱包集成或生产安全验收。详细范围、失败修复和证据见 [`RC1_ALIGNMENT.md`](./RC1_ALIGNMENT.md)。
+本轮对齐的是独立 Go 库。全仓 Go、官方向量和离线互操作的验证范围见 [`RC2_ALIGNMENT.md`](./RC2_ALIGNMENT.md)。
 
 ## 冻结的上游 Rust 源码
 
 | 领域 | 版本 | 精确源码 |
 | --- | --- | --- |
-| Consensus、operation ID、seal、commitment | `rgb-consensus 0.11.2-rc.1` | [`rgb-protocol/rgb-consensus@56fb6bad`](https://github.com/rgb-protocol/rgb-consensus/commit/56fb6bad6e51908e296cc6c25ad2fecde3f6977f) |
-| Operations、consignment、invoicing | `rgb-ops` / `rgb-invoicing 0.11.2-rc.1` | [`rgb-protocol/rgb-ops@55918e00`](https://github.com/rgb-protocol/rgb-ops/commit/55918e00629fe103d0de1e7392bf3a20dec305d8) |
-| PSBT utilities / API | `rgb-psbt-utils 0.11.2-rc.1` | [`rgb-protocol/rgb-api@d3a9a3fe`](https://github.com/rgb-protocol/rgb-api/commit/d3a9a3fe306508bcec81e6740f9aaced9fb44ecd) |
-| NIA、IFA、CFA、UDA、BFA、PFA 标准定义 | `rgb-schemas 0.11.2-rc.1` | [`rgb-protocol/rgb-schemas@83c24f6a`](https://github.com/rgb-protocol/rgb-schemas/commit/83c24f6ac3852a8b824393256eab4daea4c8ca78) |
-| Strict Encoding | `1.0.5` | [`rgb-protocol/rgb-strict-encoding@b3b7c207`](https://github.com/rgb-protocol/rgb-strict-encoding/commit/b3b7c2074ae3ff3b7635260d7ac0008e63aaed2c) |
-| Strict Types | `1.0.5` | [`rgb-protocol/rgb-strict-types@7a666da4`](https://github.com/rgb-protocol/rgb-strict-types/commit/7a666da4ad3914bca2a3d23cc5cf6316276c8210) |
+| Consensus、operation ID、seal、commitment | `rgb-consensus 0.11.2-rc.2` | [`rgb-protocol/rgb-consensus@f5a353e8`](https://github.com/rgb-protocol/rgb-consensus/commit/f5a353e84719f0a8c076d0e7a6152222f1feb4e1) |
+| Operations、consignment、invoicing | `rgb-ops` / `rgb-invoicing 0.11.2-rc.2` | [`rgb-protocol/rgb-ops@a15396db`](https://github.com/rgb-protocol/rgb-ops/commit/a15396db9dee9ed097b770c0b42a2450cbe578c0) |
+| PSBT utilities / API | `rgb-psbt-utils 0.11.2-rc.2` | [`rgb-protocol/rgb-api@b36b4e96`](https://github.com/rgb-protocol/rgb-api/commit/b36b4e9618b5f7f9c491b763a44af2c790c47ce8) |
+| NIA、IFA、CFA、UDA、BFA、PFA 标准定义 | `rgb-schemas 0.11.2-rc.2` | [`rgb-protocol/rgb-schemas@9ae0f35a`](https://github.com/rgb-protocol/rgb-schemas/commit/9ae0f35aee3b572ae47320e7d0300c2719749c74) |
+| Strict Encoding | `1.0.6` | [`rgb-protocol/rgb-strict-encoding@b8cd17ff`](https://github.com/rgb-protocol/rgb-strict-encoding/commit/b8cd17ff56db3f3969ea1de2424b4447938924d5) |
+| Strict Types | `1.0.6` | [`rgb-protocol/rgb-strict-types@7ad2a6c3`](https://github.com/rgb-protocol/rgb-strict-types/commit/7ad2a6c3a453920af2c1283864c3159f657c4588) |
 
 历史钱包互操作参考：
 
@@ -34,12 +33,11 @@ rc.1 钱包集成或生产安全验收。详细范围、失败修复和证据见
 - [`RGB-WG/rgb v0.11.1-alpha.3@a9bba35c`](https://github.com/RGB-WG/rgb/commit/a9bba35ceed7e0c4bc4e477f663ab022d7b0a23e)，仅用于 CLI 命令面和派生路径人工核对，不能替代正式版 parser。
 
 `rgb-lib 0.3.0-beta.7` 依赖 `rc.11` crates，仅保留为历史钱包互操作证据。当前协议门禁使用
-本仓库锁定的 `0.11.2-rc.1` Rust oracle。V0 转换不等于资产或钱包快照兼容；旧 IFA 不属于
-rc.1 标准定义，保持拒绝，不添加私有兼容规则。
+本仓库锁定的 `0.11.2-rc.2` Rust oracle。支持官方 V0 到 V1 的转换，旧 IFA 仍会被当前 Schema 校验拒绝。
 
-精确版本、commit、crate SHA256、翻译映射和主动差异记录在 [`UPSTREAM_MANIFEST.json`](./UPSTREAM_MANIFEST.json)。当前门禁见 [`RC1_ALIGNMENT.md`](./RC1_ALIGNMENT.md)，历史外部钱包实测见 [`OFFICIAL_INTEROP.md`](./OFFICIAL_INTEROP.md)。
+精确版本、commit、crate SHA256、翻译映射和主动差异记录在 [`UPSTREAM_MANIFEST.json`](./UPSTREAM_MANIFEST.json)。当前门禁见 [`RC2_ALIGNMENT.md`](./RC2_ALIGNMENT.md)，历史外部钱包实测见 [`OFFICIAL_INTEROP.md`](./OFFICIAL_INTEROP.md)。
 
-## rc.1 安全边界
+## SDK 与生产验收
 
 - 官方将 IFA、PFA、BFA 标为 `Not production-ready`，BFA 源码另有明确生产不安全警告。
 - 未完成本轮真实 Signet / USDT / EVM bridge 收发；BFA 历史回归使用官方生成的模拟证据。

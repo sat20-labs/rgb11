@@ -12,8 +12,8 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-strict-types
-// Upstream-Version: 1.0.5
-// Upstream-Commit: 7a666da4ad3914bca2a3d23cc5cf6316276c8210
+// Upstream-Version: 1.0.6
+// Upstream-Commit: 7ad2a6c3a453920af2c1283864c3159f657c4588
 // Upstream-File: src/typelib/type_lib.rs
 // Upstream-File: src/typesys/translate.rs
 // Translation-Revision: 2

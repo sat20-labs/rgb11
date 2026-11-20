@@ -17,7 +17,7 @@ func TestBuildOfficialTransferConsignment(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	transferRaw, err := os.ReadFile("../testvectors/rc11/nia-transfer.rgba")
+	transferRaw, err := os.ReadFile("../testvectors/rc2/nia-transfer.rgba")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -27,29 +27,11 @@ func TestBuildOfficialTransferConsignment(t *testing.T) {
 	}
 	bundles, _ := transfer.Value.Field("bundles")
 	witnessBundle := bundles.Unwrap().Items[0]
-	terminals, _ := transfer.Value.Field("terminals")
-	secrets := make([][32]byte, 0)
-	for _, terminal := range terminals.Unwrap().Entries {
-		secretSet := terminal.Value.Unwrap()
-		for _, item := range secretSet.Items {
-			item = item.Unwrap()
-			if item.Kind != strict_types.ValueUnion || item.Name != "concealed" || item.Inner == nil {
-				t.Fatal("invalid v1 terminal builder seal")
-			}
-			raw, ok := item.Inner.Bytes()
-			if !ok || len(raw) != 32 {
-				t.Fatal("invalid official terminal secret")
-			}
-			var secret [32]byte
-			copy(secret[:], raw)
-			secrets = append(secrets, secret)
-		}
-	}
-	built, err := BuildTransfer(contract, witnessBundle, secrets)
+	built, err := BuildTransfer(contract, witnessBundle, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	registry, err := strict_types.RC1Registry()
+	registry, err := strict_types.RC2Registry()
 	if err != nil {
 		t.Fatal(err)
 	}

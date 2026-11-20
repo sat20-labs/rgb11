@@ -1,0 +1,64 @@
+{
+  "scope": "RGB 0.11.2-rc.2 official release fixture and Rust exports",
+  "coreCrates": [
+    {
+      "name": "rgb-aluvm",
+      "version": "0.11.2-rc.2",
+      "checksum": "4b78fedbfaec4a68039a203ec33e8833be53a74c29d57f859bec1733ba50469d"
+    },
+    {
+      "name": "rgb-ascii-armor",
+      "version": "1.0.6",
+      "checksum": "14d91be12a8f72d4b0b0afc4be8ed837649c58229a35ee43fb608c30ade63acd"
+    },
+    {
+      "name": "rgb-consensus",
+      "version": "0.11.2-rc.2",
+      "checksum": "450f12427716cce58e2b5ecf2b32a5551d9d90d5a670504ae79cd42ce15a26de"
+    },
+    {
+      "name": "rgb-invoicing",
+      "version": "0.11.2-rc.2",
+      "checksum": "536cdbcb88a9503b6810799714f5fa9195c56476b41e9480af8173d11c9f7b33"
+    },
+    {
+      "name": "rgb-ops",
+      "version": "0.11.2-rc.2",
+      "checksum": "33b258717fe6ae3d008f04996d162b10f12e14e287adbbe0bc44dd6d8da20d57"
+    },
+    {
+      "name": "rgb-psbt-utils",
+      "version": "0.11.2-rc.2",
+      "checksum": "9e7c47eb29264ed6a3bf47d1f535fee1510df6d74a9d2890d94793759d2ddd34"
+    },
+    {
+      "name": "rgb-schemas",
+      "version": "0.11.2-rc.2",
+      "checksum": "cb7e4f3e7b61939d22f105e4a9f34e3d68a612e995bf69dc71f4355067d2c34c"
+    },
+    {
+      "name": "rgb-strict-encoding",
+      "version": "1.0.6",
+      "checksum": "37ae05007406dbf411ad79debab06ca8e142449f65443d0c9b20f01d11cec593"
+    },
+    {
+      "name": "rgb-strict-encoding-derive",
+      "version": "1.0.6",
+      "checksum": "c03ab63c54d58c0064505372bc94722a6bfe8e1a79669d693a4c8af322ff9a81"
+    },
+    {
+      "name": "rgb-strict-types",
+      "version": "1.0.6",
+      "checksum": "8bac2b3084d65f5c6c5595b4554c2b0156f8d7b71bbabed86b1069f6d2800e49"
+    }
+  ],
+  "lockSHA256": "a7d678fc2a8a484f79b8cb5f4e017c9630a98d6b14d6443025ffb4bf39514325",
+  "extraSources": [
+    {
+      "file": "armored_transfer.txt",
+      "url": "https://raw.githubusercontent.com/rgb-protocol/rgb-ops/a15396db9dee9ed097b770c0b42a2450cbe578c0/asset/armored_transfer.default",
+      "sha256": "b32bfb6d0cbc82e2c843055c1c417ce7f1a3f5c875a7b44e18275577a0c72fc5"
+    }
+  ],
+  "supplemental": "Rust-generated support types. Published TypeLib IDs are kept. Anchor compiler diagnostic is recorded separately."
+}

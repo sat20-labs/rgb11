@@ -19,7 +19,7 @@ func TestContractTypeSystemDecodesAllNiaGlobals(t *testing.T) {
 		t.Fatal(err)
 	}
 	schema, types := container.SchemaValues()
-	registry, err := strict_types.RC1Registry()
+	registry, err := strict_types.RC2Registry()
 	if err != nil {
 		t.Fatal(err)
 	}

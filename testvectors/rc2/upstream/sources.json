@@ -1,0 +1,38 @@
+[
+  {
+    "file": "nia-example.rgb",
+    "url": "https://raw.githubusercontent.com/rgb-protocol/rgb-schemas/9ae0f35aee3b572ae47320e7d0300c2719749c74/test/nia-example.rgb",
+    "size": 225,
+    "sha256": "072173a30c1980aa88321ecc6c5ab4c238322d75748a495d75b7228535415c71"
+  },
+  {
+    "file": "ifa-example.rgb",
+    "url": "https://raw.githubusercontent.com/rgb-protocol/rgb-schemas/9ae0f35aee3b572ae47320e7d0300c2719749c74/test/ifa-example.rgb",
+    "size": 324,
+    "sha256": "84a5523aa982b46de3c5ffe8c0e28ca3016391a4de979f9fe91ac067395d1201"
+  },
+  {
+    "file": "cfa-example.rgb",
+    "url": "https://raw.githubusercontent.com/rgb-protocol/rgb-schemas/9ae0f35aee3b572ae47320e7d0300c2719749c74/test/cfa-example.rgb",
+    "size": 225,
+    "sha256": "0563fe29f4b7ec633f22185a8b4f94aec3492ae7af096ac434820f349cefe18f"
+  },
+  {
+    "file": "uda-example.rgb",
+    "url": "https://raw.githubusercontent.com/rgb-protocol/rgb-schemas/9ae0f35aee3b572ae47320e7d0300c2719749c74/test/uda-example.rgb",
+    "size": 282,
+    "sha256": "09ce29ac394382913e788e53e96c15d4d280c53288cae85b9abdb2aba982d6cb"
+  },
+  {
+    "file": "pfa-example.rgb",
+    "url": "https://raw.githubusercontent.com/rgb-protocol/rgb-schemas/9ae0f35aee3b572ae47320e7d0300c2719749c74/test/pfa-example.rgb",
+    "size": 264,
+    "sha256": "d80c414d44da9a39d7db4826f8f80ec879099df4a303223fa32429d5b52cf010"
+  },
+  {
+    "file": "bfa-example.rgb",
+    "url": "https://raw.githubusercontent.com/rgb-protocol/rgb-schemas/9ae0f35aee3b572ae47320e7d0300c2719749c74/test/bfa-example.rgb",
+    "size": 322,
+    "sha256": "6856d9d95892b66ab2ef857a327a12132308d941c32a2249fb99a08390ae6162"
+  }
+]

@@ -9,7 +9,8 @@ import (
 
 // OperationDAG returns the disclosed client-side history as child Opout to
 // parent Opout edges. Each output created by a transition inherits all of the
-// transition inputs. Genesis outputs are roots and therefore have no parents.
+// transition inputs. Genesis outputs are roots. Parent slices are shared between
+// outputs of the same operation and must be treated as read-only.
 func (c *Container) OperationDAG() (map[operations.Opout][]operations.Opout, error) {
 	if c == nil || !c.StructuralValid || !c.GenesisValid {
 		return nil, ErrContainerType
@@ -73,7 +74,7 @@ func addDAGOutputs(dag map[operations.Opout][]operations.Opout, operationID [32]
 			Type:      operations.AssignmentType(output.AssignmentType),
 			Number:    output.Index,
 		}
-		dag[opout] = append([]operations.Opout(nil), parents...)
+		dag[opout] = parents
 	}
 	return nil
 }

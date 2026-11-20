@@ -18,13 +18,13 @@ use rgbstd::containers::BuilderSeal;
 use rgbstd::contract::{AllocatedState, TransitionBuilder};
 use rgbstd::invoice::RgbInvoice;
 use rgbstd::contract::IssuerWrapper;
-use rgbstd::validation::{SchemaRules, SchemaDefinition};
+use rgbstd::validation::SchemaRules;
 use schemata::{NonInflatableAsset, InflatableFungibleAsset, CollectibleFungibleAsset, UniqueDigitalAsset, BridgedFungibleAsset, PermissionedFungibleAsset};
 use rgbstd::txout::CloseMethod;
 use rgbstd::validation::{ResolveWitness, ValidationConfig, WitnessResolverError, WitnessStatus};
 use rgbstd::vm::{WitnessOrd, WitnessPos};
 use rgbstd::{Amount, AssignmentType, ChainNet, GraphSeal, Opout};
-use strict_encoding::{StrictDeserialize, StrictDumb, StrictEncode, StrictSerialize, StrictWriter};
+use strict_encoding::{StrictDeserialize, StrictEncode, StrictSerialize, StrictWriter};
 
 fn hex(data: &[u8]) -> String {
     const CHARS: &[u8; 16] = b"0123456789abcdef";
@@ -161,17 +161,16 @@ fn run_inspector() -> bool {
 
 struct EvidenceResolver(serde_json::Value);
 
-fn trusted_definition(id: rgbstd::SchemaId) -> SchemaDefinition {
-    for def in [NonInflatableAsset::schema_definition(), InflatableFungibleAsset::schema_definition(),
-        CollectibleFungibleAsset::schema_definition(), UniqueDigitalAsset::schema_definition(),
-        BridgedFungibleAsset::schema_definition(), PermissionedFungibleAsset::schema_definition()] {
-        if def.schema_id() == id { return def; }
-    }
-    panic!("schema outside frozen rc1 oracle catalog");
-}
-
 fn trusted_rules(id: rgbstd::SchemaId) -> SchemaRules {
-    trusted_definition(id).verify().expect("official rules")
+    match id {
+        schemata::NIA_SCHEMA_ID => NonInflatableAsset::schema_rules(),
+        schemata::IFA_SCHEMA_ID => InflatableFungibleAsset::schema_rules(),
+        schemata::CFA_SCHEMA_ID => CollectibleFungibleAsset::schema_rules(),
+        schemata::UDA_SCHEMA_ID => UniqueDigitalAsset::schema_rules(),
+        schemata::BFA_SCHEMA_ID => BridgedFungibleAsset::schema_rules(),
+        schemata::PFA_SCHEMA_ID => PermissionedFungibleAsset::schema_rules(),
+        _ => panic!("schema outside frozen rc2 oracle catalog"),
+    }
 }
 
 impl ResolveWitness for EvidenceResolver {
@@ -257,7 +256,7 @@ fn main() {
 	);
 
 	let transfer = Transfer::from_ascii_armored_str(include_str!(
-		"../../../testvectors/rc1/armored_transfer.txt"
+		"../../../testvectors/rc2/armored_transfer.txt"
 	))
 	.expect("official armored transfer vector");
 	vectors.insert("armored_transfer_id", transfer.consignment_id().to_string());
@@ -266,9 +265,10 @@ fn main() {
 		serde_json::to_string(&transfer).expect("serialize armored transfer"),
 	);
 	let nia_contract = Contract::from_ascii_armored_str(include_str!(
-		"../../../testvectors/rc1/nia-example.rgba"
+		"../../../testvectors/rc2/nia-example.rgba"
 	))
 	.expect("official NIA contract vector");
+	let nia_rules = trusted_rules(nia_contract.schema_id());
 	let genesis = nia_contract.genesis();
 	vectors.insert("nia_contract_id", genesis.contract_id().to_string());
 	vectors.insert("nia_contract_consignment_id_hex", hex(nia_contract.consignment_id().as_slice()));
@@ -278,10 +278,10 @@ fn main() {
 	let genesis_seal = genesis_assigns.revealed_seal_at(0).unwrap().unwrap();
 	vectors.insert("nia_genesis_graph_seal_strict_hex", strict_hex(&genesis_seal));
 	vectors.insert("nia_genesis_graph_seal_secret", genesis_assigns.confidential_seal_at(0).unwrap().to_string());
-	vectors.insert("nia_typesystem_id", trusted_rules(nia_contract.schema_id()).types().id().to_string());
-	vectors.insert("nia_typesystem_id_hex", hex(trusted_rules(nia_contract.schema_id()).types().id().as_slice()));
-	vectors.insert("nia_script_ids", trusted_rules(nia_contract.schema_id()).scripts().values().map(|lib| lib.id().to_string()).collect::<Vec<_>>().join(","));
-	vectors.insert("nia_script_ids_hex", trusted_rules(nia_contract.schema_id()).scripts().values().map(|lib| hex(lib.id().as_slice())).collect::<Vec<_>>().join(","));
+	vectors.insert("nia_typesystem_id", nia_rules.types().id().to_string());
+	vectors.insert("nia_typesystem_id_hex", hex(nia_rules.types().id().as_slice()));
+	vectors.insert("nia_script_ids", nia_rules.scripts().values().map(|lib| lib.id().to_string()).collect::<Vec<_>>().join(","));
+	vectors.insert("nia_script_ids_hex", nia_rules.scripts().values().map(|lib| hex(lib.id().as_slice())).collect::<Vec<_>>().join(","));
 	vectors.insert("nia_schema_id", nia_contract.schema_id().to_string());
 	vectors.insert("nia_issuer_hash", hex(genesis.issuer.commit_id().as_slice()));
 	vectors.insert("nia_metadata_hash", hex(genesis.metadata.commit_id().as_slice()));
@@ -298,6 +298,7 @@ fn main() {
 		($prefix:literal, $fixture:literal) => {{
 			let contract = Contract::from_ascii_armored_str(include_str!($fixture))
 				.expect(concat!("official ", $prefix, " contract vector"));
+			let rules = trusted_rules(contract.schema_id());
 			let genesis = contract.genesis();
 			vectors.insert(concat!($prefix, "_contract_id"), genesis.contract_id().to_string());
 			vectors.insert(
@@ -324,35 +325,35 @@ fn main() {
 				concat!($prefix, "_genesis_graph_seal_secret"),
 				assignments.confidential_seal_at(0).unwrap().to_string(),
 			);
-			vectors.insert(concat!($prefix, "_typesystem_id"), trusted_rules(contract.schema_id()).types().id().to_string());
+			vectors.insert(concat!($prefix, "_typesystem_id"), rules.types().id().to_string());
 			vectors.insert(
 				concat!($prefix, "_typesystem_id_hex"),
-				hex(trusted_rules(contract.schema_id()).types().id().as_slice()),
+				hex(rules.types().id().as_slice()),
 			);
 			vectors.insert(
 				concat!($prefix, "_script_ids"),
-				trusted_rules(contract.schema_id()).scripts().values().map(|lib| lib.id().to_string()).collect::<Vec<_>>().join(","),
+				rules.scripts().values().map(|lib| lib.id().to_string()).collect::<Vec<_>>().join(","),
 			);
 			vectors.insert(
 				concat!($prefix, "_script_ids_hex"),
-				trusted_rules(contract.schema_id()).scripts().values().map(|lib| hex(lib.id().as_slice())).collect::<Vec<_>>().join(","),
+				rules.scripts().values().map(|lib| hex(lib.id().as_slice())).collect::<Vec<_>>().join(","),
 			);
 			vectors.insert(concat!($prefix, "_schema_id"), contract.schema_id().to_string());
-			contract
+			(contract, rules)
 		}};
 	}
 
-	let ifa_contract = contract_vectors!("ifa", "../../../testvectors/rc1/ifa-example.rgba");
-	let cfa_contract = contract_vectors!("cfa", "../../../testvectors/rc1/cfa-example.rgba");
-	let uda_contract = contract_vectors!("uda", "../../../testvectors/rc1/uda-example.rgba");
+	let (ifa_contract, ifa_rules) = contract_vectors!("ifa", "../../../testvectors/rc2/ifa-example.rgba");
+	let (cfa_contract, cfa_rules) = contract_vectors!("cfa", "../../../testvectors/rc2/cfa-example.rgba");
+	let (uda_contract, uda_rules) = contract_vectors!("uda", "../../../testvectors/rc2/uda-example.rgba");
 
 	let input = Opout::new(genesis.id(), AssignmentType::with(4000), 0);
 	let output_seal = GraphSeal::with_blinded_vout(Vout::from_u32(1), 0x0102030405060708);
 	let transition = TransitionBuilder::named_transition(
 		nia_contract.contract_id(),
-		trusted_rules(nia_contract.schema_id()).schema().clone(),
+		nia_rules.schema().clone(),
 		"transfer",
-		trusted_rules(nia_contract.schema_id()).types().clone(),
+		nia_rules.types().clone(),
 	)
 	.expect("NIA transfer builder")
 	.add_input(input, AllocatedState::Amount(Amount::from(100_000u64).into()))
@@ -373,9 +374,9 @@ fn main() {
 	);
 	let confidential_transition = TransitionBuilder::named_transition(
 		nia_contract.contract_id(),
-		trusted_rules(nia_contract.schema_id()).schema().clone(),
+		nia_rules.schema().clone(),
 		"transfer",
-		trusted_rules(nia_contract.schema_id()).types().clone(),
+		nia_rules.types().clone(),
 	)
 	.expect("NIA confidential transfer builder")
 	.add_input(input, AllocatedState::Amount(Amount::from(100_000u64).into()))
@@ -393,8 +394,9 @@ fn main() {
 	vectors.insert("nia_confidential_transition_strict_hex", strict_hex(&confidential_transition));
 
 	macro_rules! fungible_transfer_vectors {
-		($prefix:literal, $contract:expr) => {{
+		($prefix:literal, $contract:expr, $rules:expr) => {{
 			let contract = &$contract;
+			let rules = &$rules;
 			let genesis = contract.genesis();
 			let assignments = genesis
 				.assignments_by_type(AssignmentType::with(4000))
@@ -404,9 +406,9 @@ fn main() {
 				.expect(concat!($prefix, " fungible state"));
 			let transition = TransitionBuilder::named_transition(
 				contract.contract_id(),
-				trusted_rules(contract.schema_id()).schema().clone(),
+				rules.schema().clone(),
 				"transfer",
-				trusted_rules(contract.schema_id()).types().clone(),
+				rules.types().clone(),
 			)
 			.expect(concat!($prefix, " transfer builder"))
 			.add_input(
@@ -434,8 +436,8 @@ fn main() {
 		}};
 	}
 
-	fungible_transfer_vectors!("ifa", ifa_contract);
-	fungible_transfer_vectors!("cfa", cfa_contract);
+	fungible_transfer_vectors!("ifa", ifa_contract, ifa_rules);
+	fungible_transfer_vectors!("cfa", cfa_contract, cfa_rules);
 
 	let uda_genesis = uda_contract.genesis();
 	let uda_assignments = uda_genesis
@@ -447,9 +449,9 @@ fn main() {
 		.clone();
 	let uda_transition = TransitionBuilder::named_transition(
 		uda_contract.contract_id(),
-		trusted_rules(uda_contract.schema_id()).schema().clone(),
+		uda_rules.schema().clone(),
 		"transfer",
-		trusted_rules(uda_contract.schema_id()).types().clone(),
+		uda_rules.types().clone(),
 	)
 	.expect("UDA transfer builder")
 	.add_input(
@@ -490,13 +492,27 @@ fn main() {
 	}
 	let _valid_contract = nia_contract
 		.clone()
-		.validate(&trusted_rules(nia_contract.schema_id()), &ReferenceResolver, &validation_config)
+		.validate(&nia_rules, &ReferenceResolver, &validation_config)
 		.expect("validate official NIA contract");
 
 	let prev_txid = Txid::from_str(
 		"14295d5bb1a191cdb6286dc0944df938421e3dfcbf0811353ccac4100c2068c5",
 	)
 	.unwrap();
+	let duplicate = GraphSeal::with_blinded_vout(Vout::from_u32(256), 7);
+	let multi = TransitionBuilder::named_transition(
+		nia_contract.contract_id(), nia_rules.schema().clone(),
+		"transfer", nia_rules.types().clone(),
+	).unwrap()
+		.add_input(input, AllocatedState::Amount(Amount::from(100_000u64).into())).unwrap()
+		.add_fungible_state("assetOwner", BuilderSeal::Concealed([1u8; 32].into()), 10u64).unwrap()
+		.add_fungible_state("assetOwner", BuilderSeal::Revealed(duplicate), 20u64).unwrap()
+		.add_fungible_state("assetOwner", BuilderSeal::Revealed(output_seal), 30u64).unwrap()
+		.add_fungible_state("assetOwner", BuilderSeal::Revealed(duplicate), 99_940u64).unwrap()
+		.set_nonce(43).complete_transition().unwrap();
+	vectors.insert("nia_multi_transition_hex", strict_hex(&multi));
+	vectors.insert("nia_multi_transition_id", hex(multi.id().as_slice()));
+
 	let unsigned_tx = Transaction {
 		version: transaction::Version::TWO,
 		lock_time: absolute::LockTime::ZERO,
@@ -527,17 +543,12 @@ fn main() {
         witness.mpc_merkle_block.into_merkle_proof(nia_contract.contract_id().into()).unwrap(),
         witness.dbc_proof,
     );
-    let mut terminal = rgbstd::containers::TerminalSeals::strict_dumb();
-    terminal[0] = BuilderSeal::Revealed(output_seal);
-    let bundle_id = bundle.bundle_id();
     let mut real_transfer = Transfer {
         version: nia_contract.version,
         transfer: true,
         genesis: nia_contract.genesis.clone(),
-        terminals: Default::default(),
         bundles: Default::default(),
     };
-    real_transfer.terminals.insert(bundle_id,terminal).unwrap();
     real_transfer.bundles.push(rgbstd::containers::WitnessBundle::with(witness.tx, anchor, bundle)).unwrap();
 
 	let witness_bundle = real_transfer.bundles.first().unwrap();

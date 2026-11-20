@@ -12,10 +12,10 @@ type graphDisclosure struct {
 	seal   strict_types.Value
 }
 
-// RevealGraphSeals applies wallet-owned terminal seal disclosures to decoded
-// transition assignments. Sender consignments keep terminal seals concealed;
+// RevealGraphSeals applies wallet-owned seal disclosures to decoded
+// transition assignments. Sender consignments can keep beneficiary seals concealed;
 // the receiving wallet enriches its local copy before consensus validation,
-// matching Consignment::reveal_terminal_seals in the frozen Rust stack.
+// matching Consignment::reveal_seals in the frozen Rust stack.
 func (c *Container) RevealGraphSeals(reveals []seals.GraphBlindSeal) (int, error) {
 	if c == nil || len(reveals) == 0 {
 		return 0, nil
@@ -75,25 +75,7 @@ func (c *Container) RevealGraphSeals(reveals []seals.GraphBlindSeal) (int, error
 			count += revealed
 		}
 	}
-	terminalChanges := 0
-	terminals := fieldPointer(&value, "terminals")
-	if terminals == nil {
-		return 0, ErrContainerType
-	}
-	terminals = unwrapPointer(terminals)
-	for i := range terminals.Entries {
-		list := unwrapPointer(&terminals.Entries[i].Value)
-		for j := range list.Items {
-			changed, err := revealBuilderSeal(&list.Items[j], items)
-			if err != nil {
-				return 0, err
-			}
-			if changed {
-				terminalChanges++
-			}
-		}
-	}
-	if count == 0 && terminalChanges == 0 {
+	if count == 0 {
 		return 0, nil
 	}
 	typeName := "Consignmentfalse"

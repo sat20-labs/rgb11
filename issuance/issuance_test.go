@@ -74,7 +74,7 @@ func TestIssueFirstReleaseSchemas(t *testing.T) {
 			}
 			version, _ := issued.Container.Value.Field("version")
 			if version.Unwrap().Tag != 1 || issued.Container.Definition == nil {
-				t.Fatal("issuance did not use rc1 external schema rules")
+				t.Fatal("issuance did not use rc2 external schema rules")
 			}
 			file, err := consignment.EncodeFile(issued.Container)
 			if err != nil {

@@ -1,0 +1,29 @@
+{
+  "id": "4eaac4940474e2c3ee7155e639fc9cf12199b6df2862ff7a966f11afaa4235e2",
+  "library": {
+    "dependencies": [],
+    "extern_types": {},
+    "name": "RGBBurn",
+    "types": {
+      "BurnReason": {
+        "Tuple": [
+          {
+            "inline": {
+              "Array": [
+                {
+                  "inline": {
+                    "Primitive": 64
+                  }
+                },
+                32
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "namedSemIds": {
+    "BurnReason": "8b4cc3bcbbd4c3696318aaf69ef8af8a0b1d759cbadd950eaf2dc3774b10000f"
+  }
+}

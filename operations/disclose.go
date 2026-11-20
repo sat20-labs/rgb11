@@ -103,7 +103,7 @@ func EncodeDisclose(operation strict_types.Value) ([]byte, error) {
 // untagged Txid seal.
 func disclosureSecret(value strict_types.Value, isGenesis bool) ([32]byte, error) {
 	if !isGenesis {
-		return assignmentSecret("revealed", value)
+		return AssignmentSecret("revealed", value)
 	}
 	value = unwrap(value)
 	txidValue, err := requiredField(value, "txid")

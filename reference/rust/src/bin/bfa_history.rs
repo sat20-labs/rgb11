@@ -1,19 +1,19 @@
-// Official rc1 mint -> transfer history, with explicitly simulated chain evidence.
+// Official rc2 mint -> transfer history, with explicitly simulated chain evidence.
 // No RPC, wallet, real mint authority, or live USDT is used.
 use std::{collections::{BTreeMap}, env, fs, path::PathBuf, num::NonZeroU32};
 use armor::AsciiArmor;
 use bitcoin::{absolute, transaction, Amount as BtcAmount, OutPoint, Psbt, ScriptBuf, Sequence, Transaction, TxIn, TxOut, Txid, Witness};
 use psrgbt::{RgbOutExt, RgbPsbtExt};
 use rgbcore::{Operation, Vout, Transition};
-use rgbstd::containers::{ConsignmentExt, BuilderSeal, Contract, Transfer, WitnessBundle, FileContent, ResolveAnchor, AnchorResolverError};
+use rgbstd::containers::{ConsignmentExt, BuilderSeal, Contract, Transfer, WitnessBundle, FileContent, ResolveClaim, ClaimResolverError, LockId};
 use rgbstd::contract::{IssuerWrapper, AllocatedState, TransitionBuilder};
 use rgbstd::stl::{BlockNumber, BridgeLocation};
-use rgbstd::validation::{ResolveWitness, ValidationConfig, WitnessResolverError, WitnessStatus, ExternalAnchor};
+use rgbstd::validation::{ResolveWitness, ValidationConfig, WitnessResolverError, WitnessStatus, Claim};
 use rgbstd::vm::{WitnessOrd, WitnessPos};
 use rgbstd::txout::{CloseMethod, TxoSeal};
 use rgbstd::{Amount, AssignmentType, ChainNet, GraphSeal, Opout, OpId};
 use schemata::BridgedFungibleAsset;
-use strict_encoding::{StrictEncode, StrictWriter, StrictDumb};
+use strict_encoding::{StrictEncode, StrictWriter};
 
 fn hex(b: &[u8]) -> String { b.iter().map(|v| format!("{v:02x}")).collect() }
 fn bytes<T: StrictEncode>(v: &T) -> Vec<u8> {
@@ -30,12 +30,13 @@ impl ResolveWitness for Evidence {
         if n == ChainNet::BitcoinTestnet4 { Ok(()) } else { Err(WitnessResolverError::WrongChainNet) }
     }
 }
-struct AnchorAnswer { opid: OpId, amount: u64, after: u64, chain: u64, location: BridgeLocation }
-impl ResolveAnchor for AnchorAnswer {
-    fn evm_chain_id(&self) -> Result<u64,AnchorResolverError> { Ok(self.chain) }
-    fn is_confirmed(&self, location: &BridgeLocation, a: &ExternalAnchor) -> Result<bool,AnchorResolverError> {
-        let ExternalAnchor::MintEvent { opid, amount, after_block } = a;
-        Ok(*location == self.location && *opid == self.opid && *amount == self.amount && *after_block == self.after)
+struct ClaimAnswer { lock_id: LockId, amount: u64, block: u64, chain: u64, location: BridgeLocation }
+impl ResolveClaim for ClaimAnswer {
+    fn evm_chain_id(&self) -> Result<u64,ClaimResolverError> { Ok(self.chain) }
+    fn is_confirmed(&self, location: &BridgeLocation, a: &Claim) -> Result<bool,ClaimResolverError> {
+        let Claim::Lock { amount, before_block, .. } = a;
+        Ok(*location == self.location && LockId::from(a) == self.lock_id
+            && *amount == self.amount && self.block < *before_block)
     }
 }
 fn carrier(c: &Contract, t: Transition, input: OutPoint) -> WitnessBundle {
@@ -60,7 +61,7 @@ fn make_history(c: &Contract, issued: u64, right: u16) -> (Transfer, OpId, Evide
     let mint_seal = GraphSeal::with_blinded_vout(Vout::from_u32(1), 101);
     let mint = TransitionBuilder::named_transition(c.contract_id(),rules.schema().clone(),"mint",rules.types().clone()).unwrap()
         .add_input(Opout::new(c.genesis.id(),AssignmentType::with(4013),right),AllocatedState::Void).unwrap()
-        .add_metadata("afterBlock",BlockNumber::from(10u64)).unwrap()
+        .add_metadata("beforeBlock",BlockNumber::from(10u64)).unwrap()
         .add_global_state("issuedSupply",Amount::from(issued)).unwrap()
         .add_fungible_state("assetOwner",BuilderSeal::Revealed(mint_seal),100u64).unwrap()
         .set_nonce(41).complete_transition().unwrap();
@@ -73,26 +74,23 @@ fn make_history(c: &Contract, issued: u64, right: u16) -> (Transfer, OpId, Evide
         .add_fungible_state("assetOwner",BuilderSeal::Revealed(spend_seal),100u64).unwrap()
         .set_nonce(42).complete_transition().unwrap();
     let sb = carrier(c,spend,OutPoint::new(mb.witness_id(),1));
-    let mut seals=rgbstd::containers::TerminalSeals::strict_dumb();
-    seals[0]=BuilderSeal::Revealed(spend_seal);
     let txs = BTreeMap::from([(mb.witness_id(),mb.tx.clone()),(sb.witness_id(),sb.tx.clone())]);
-    let mut t=Transfer{version:c.version,transfer:true,genesis:c.genesis.clone(),terminals:Default::default(),bundles:Default::default()};
-    t.terminals.insert(sb.bundle.bundle_id(),seals).unwrap();
+    let mut t=Transfer{version:c.version,transfer:true,genesis:c.genesis.clone(),bundles:Default::default()};
     t.bundles.push(mb).unwrap();
     t.bundles.push(sb).unwrap();
     (t,mint_id,Evidence{txs})
 }
-fn validate(t: Transfer, e:&Evidence, a:&AnchorAnswer) -> Result<usize,String> {
+fn validate(t: Transfer, e:&Evidence, a:&ClaimAnswer) -> Result<usize,String> {
     let rules = BridgedFungibleAsset::schema_rules();
     let location = BridgedFungibleAsset::bridge_location(&t.genesis).unwrap();
     let cfg = ValidationConfig{chain_net:ChainNet::BitcoinTestnet4,..Default::default()};
     let mut p = t.validate_deterministic(&rules,&cfg).map_err(|e|format!("deterministic: {e:?}"))?;
-    let anchors = p.pending().unresolved_anchors().count();
+    let claims = p.pending().unresolved_claims().count();
     p.pending().resolve_all(e).map_err(|e|format!("bitcoin: {e:?}"))?;
-    p.resolve_all_anchors(location,a).map_err(|e|format!("external_anchor: {e:?}"))?;
+    p.resolve_all_claims(location,a).map_err(|e|format!("claim: {e:?}"))?;
     assert!(p.pending().is_resolved());
     let _ = p.finalize();
-    Ok(anchors)
+    Ok(claims)
 }
 fn write_evidence(root:&PathBuf,name:&str,e:&Evidence) {
     let mut witnesses=Vec::new();
@@ -109,14 +107,23 @@ fn main() {
     let (valid,id,e)=make_history(&c,100,0);
     let location=BridgedFungibleAsset::bridge_location(&c.genesis).unwrap();
     let mut rows=Vec::new();
-    for (name,amount,after,chain,pass) in [("valid",100,10,1,true),("wrong_anchor_amount",99,10,1,false),("wrong_anchor_after",100,11,1,false),("wrong_chain",100,10,2,false)] {
-        let result=validate(valid.clone(),&e,&AnchorAnswer{opid:id,amount,after,chain,location:location.clone()});
+    let witness_id = valid.bundles[0].witness_id();
+    let lock_id = LockId::with(id, witness_id);
+    let other_lock = LockId::with(id, valid.bundles[1].witness_id());
+    for (name,lock,amount,block,chain,pass) in [
+        ("valid",lock_id,100,9,1,true),
+        ("wrong_claim_amount",lock_id,99,9,1,false),
+        ("lock_at_bound",lock_id,100,10,1,false),
+        ("wrong_witness",other_lock,100,9,1,false),
+        ("wrong_chain",lock_id,100,9,2,false),
+    ] {
+        let result=validate(valid.clone(),&e,&ClaimAnswer{lock_id:lock,amount,block,chain,location:location.clone()});
         assert_eq!(result.is_ok(),pass,"{name}: {result:?}");
-        rows.push(serde_json::json!({"name":name,"valid":result.is_ok(),"anchors":result.as_ref().ok(),"error":result.err()}));
+        rows.push(serde_json::json!({"name":name,"valid":result.is_ok(),"claims":result.as_ref().ok(),"error":result.err()}));
     }
     for (name,issued,right) in [("mint_supply_mismatch",99,0),("missing_mint_right",100,99)] {
         let (t,id,e)=make_history(&c,issued,right);
-        let result=validate(t.clone(),&e,&AnchorAnswer{opid:id,amount:issued,after:10,chain:1,location:location.clone()});
+        let result=validate(t.clone(),&e,&ClaimAnswer{lock_id:LockId::with(id,t.bundles[0].witness_id()),amount:issued,block:9,chain:1,location:location.clone()});
         assert!(result.is_err(),"{name} unexpectedly passed");
         t.save_file(root.join(format!("{name}.rgb"))).unwrap();
         write_evidence(&root,name,&e);
@@ -126,8 +133,9 @@ fn main() {
     fs::write(root.join("bfa-history.rgba"),valid.to_ascii_armored_string()).unwrap();
     write_evidence(&root,"bfa-history",&e);
     fs::write(root.join("bfa-history.json"),serde_json::to_vec_pretty(&serde_json::json!({
-        "scope":"Official rc1-built mint and transfer; simulated Bitcoin and external-anchor evidence; no live USDT or EVM",
-        "mintOpIdHex":hex(id.as_slice()),"anchorAmount":100,"afterBlock":10,
+        "scope":"Official rc2-built mint and transfer; simulated Bitcoin and bridge lock evidence; no live USDT or EVM",
+        "mintOpIdHex":hex(id.as_slice()),"claimAmount":100,"beforeBlock":10,
+        "mintWitnessId":witness_id.to_string(),"transferWitnessId":valid.bundles[1].witness_id().to_string(),"lockIdHex":lock_id.to_string(),
         "bridgeLocationHex":hex(&bytes(&location)),
         "schemaId":valid.schema_id().to_string(),"contractId":valid.contract_id().to_string(),
         "consignmentId":valid.consignment_id().to_string(),"payloadHex":hex(&bytes(&valid)),"cases":rows

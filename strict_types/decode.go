@@ -14,10 +14,10 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-strict-types
-// Upstream-Version: 1.0.5
-// Upstream-Commit: 7a666da4ad3914bca2a3d23cc5cf6316276c8210
+// Upstream-Version: 1.0.6
+// Upstream-Commit: 7ad2a6c3a453920af2c1283864c3159f657c4588
 // Upstream-File: src/value/decode.rs
-// Upstream-File-SHA256: 8f31c442cbb76b7552333661b48b4c4fb5075bd60c0676a3b82535f55bc0cf4f
+// Upstream-File-SHA256: 6a02afbbfe15f9280dd8e8e3198ef957c65b9c7fd408b0b86ffb34812655c9d8
 // Translation-Revision: 2
 
 var (

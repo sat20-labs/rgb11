@@ -2,6 +2,7 @@ package seals
 
 import (
 	"bytes"
+	"cmp"
 	"crypto/rand"
 	"encoding/binary"
 	"errors"
@@ -13,8 +14,8 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-consensus
-// Upstream-Version: 0.11.2-rc.1
-// Upstream-Commit: 56fb6bad6e51908e296cc6c25ad2fecde3f6977f
+// Upstream-Version: 0.11.2-rc.2
+// Upstream-Commit: f5a353e84719f0a8c076d0e7a6152222f1feb4e1
 // Upstream-File: src/seals/txout/blind.rs
 // Translation-Revision: 2
 
@@ -47,6 +48,24 @@ func NewGraphBlindSeal(txid []byte, vout uint32, blinding uint64) (GraphBlindSea
 	var id [32]byte
 	copy(id[:], txid)
 	return GraphBlindSeal{TxID: &id, Vout: vout, Blinding: blinding}, nil
+}
+
+// Compare orders disclosed seals by transaction pointer, vout and blinding.
+func (s GraphBlindSeal) Compare(other GraphBlindSeal) int {
+	switch {
+	case s.TxID == nil && other.TxID != nil:
+		return -1
+	case s.TxID != nil && other.TxID == nil:
+		return 1
+	case s.TxID != nil:
+		if order := bytes.Compare(s.TxID[:], other.TxID[:]); order != 0 {
+			return order
+		}
+	}
+	if order := cmp.Compare(s.Vout, other.Vout); order != 0 {
+		return order
+	}
+	return cmp.Compare(s.Blinding, other.Blinding)
 }
 
 func (s GraphBlindSeal) StrictEncode(w io.Writer) error {

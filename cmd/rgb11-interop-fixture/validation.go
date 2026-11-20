@@ -9,7 +9,10 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
+	"github.com/btcsuite/btcd/btcec/v2"
+	"github.com/btcsuite/btcd/btcec/v2/ecdsa"
 	"github.com/btcsuite/btcd/chaincfg/chainhash"
 	"github.com/btcsuite/btcd/wire"
 	"github.com/sat20-labs/rgb11/anchors"
@@ -81,7 +84,7 @@ func writeValidationCases(dir string) error {
 		c, err := consignment.DecodeArmor(armor)
 		if err == nil {
 			// The importer upgrades legacy V0 before validation. Export that exact
-			// V1 value so the independent rc1 oracle checks the same bytes.
+			// V1 value so the independent rc2 oracle checks the same bytes.
 			canonical, encodeErr := consignment.EncodeArmor(c.Value)
 			if encodeErr != nil {
 				return encodeErr
@@ -164,6 +167,26 @@ func writeValidationCases(dir string) error {
 			return err
 		}
 	}
+	for _, test := range []struct {
+		kind, mutation, expected string
+	}{
+		{"ifa", "burn-full", "valid"},
+		{"ifa", "burn-change", "invalid"},
+		{"ifa", "burn-mismatch", "invalid"},
+		{"ifa", "transfer-right", "valid"},
+		{"ifa", "transfer-right-excess", "invalid"},
+		{"pfa", "signed", "valid"},
+		{"pfa", "missing-signature", "invalid"},
+		{"pfa", "high-s", "invalid"},
+	} {
+		armor, evidence, err := buildValidationTransfer(test.kind, test.mutation)
+		if err != nil {
+			return err
+		}
+		if err := add(test.kind+"-"+test.mutation, armor, evidence, test.expected); err != nil {
+			return err
+		}
+	}
 	armor, evidence, err := buildValidationTransfer("nia", "valid")
 	if err != nil {
 		return err
@@ -243,13 +266,22 @@ func writeValidationCases(dir string) error {
 }
 
 func buildValidationTransfer(kind, mutation string) (string, validationEvidence, error) {
-	data, err := os.ReadFile("testvectors/rc1/" + kind + "-example.rgba")
+	data, err := os.ReadFile("testvectors/rc2/" + kind + "-example.rgba")
 	if err != nil {
 		return "", validationEvidence{}, err
 	}
 	base, err := consignment.DecodeArmor(string(data))
 	if err != nil {
 		return "", validationEvidence{}, err
+	}
+	var signer *btcec.PrivateKey
+	if kind == "pfa" {
+		// A fixed test-only authority signs the generated PFA transition.
+		signer, _ = btcec.PrivKeyFromBytes([]byte{17})
+		base, err = pfaTestContract(base, signer.PubKey())
+		if err != nil {
+			return "", validationEvidence{}, err
+		}
 	}
 	genesis, _ := base.Value.Field("genesis")
 	gc, err := operations.CommitGenesis(genesis)
@@ -262,8 +294,9 @@ func buildValidationTransfer(kind, mutation string) (string, validationEvidence,
 	}
 	var owner schemas.RevealedOutput
 	ty := uint64(4000)
-	inflate := mutation == "inflate-valid" || mutation == "inflate-excess" || mutation == "inflate-no-right"
-	if inflate && mutation != "inflate-no-right" {
+	inflate := strings.HasPrefix(mutation, "inflate-")
+	moveRight := strings.HasPrefix(mutation, "transfer-right")
+	if (inflate && mutation != "inflate-no-right") || moveRight {
 		ty = 4010
 	}
 	found := false
@@ -298,21 +331,58 @@ func buildValidationTransfer(kind, mutation string) (string, validationEvidence,
 			spec.Outputs[0].Amount++
 		}
 	}
+	amountBytes := func(amount uint64) []byte {
+		raw := make([]byte, 8)
+		binary.LittleEndian.PutUint64(raw, amount)
+		return raw
+	}
 	if inflate {
 		remaining := owner.State.Amount - 1
 		if mutation == "inflate-excess" {
 			remaining++
 		}
-		amt := func(n uint64) []byte { b := make([]byte, 8); binary.LittleEndian.PutUint64(b, n); return b }
 		spec.TransitionType = 8000
-		spec.Metadata = map[uint16][]byte{1000: amt(remaining)}
-		spec.Globals = map[uint16][][]byte{2010: {amt(1)}}
+		spec.Metadata = map[uint16][]byte{1000: amountBytes(remaining)}
+		spec.Globals = map[uint16][][]byte{2010: {amountBytes(1)}}
 		second := seals.NewWitnessBlindSeal(1, 0x0102030405060709)
 		spec.Outputs = []operations.TransitionOutput{{AssignmentType: 4000, Class: "fungible", Amount: 1, RevealedSeal: &destination}, {AssignmentType: 4010, Class: "fungible", Amount: remaining, RevealedSeal: &second}}
 	}
-	transition, _, err := operations.BuildTransition(spec)
+	if moveRight {
+		spec.TransitionType = 8015
+		spec.Outputs[0].AssignmentType = uint16(ty)
+		if mutation == "transfer-right-excess" {
+			spec.Outputs[0].Amount++
+		}
+	}
+	if strings.HasPrefix(mutation, "burn-") {
+		burned := owner.State.Amount
+		if mutation != "burn-full" {
+			burned--
+		}
+		spec.TransitionType = 8010
+		spec.Globals = map[uint16][][]byte{2015: {amountBytes(burned)}}
+		if mutation == "burn-change" {
+			spec.Outputs[0].Amount = 1
+		} else {
+			spec.Outputs = nil
+		}
+	}
+	transition, operation, err := operations.BuildTransition(spec)
 	if err != nil {
 		return "", validationEvidence{}, err
+	}
+	if signer != nil && mutation != "missing-signature" {
+		spec.Signature = ecdsa.SignCompact(signer, operation.OperationID[:], true)[1:]
+		if mutation == "high-s" {
+			var s btcec.ModNScalar
+			s.SetByteSlice(spec.Signature[32:])
+			highS := s.Negate().Bytes()
+			copy(spec.Signature[32:], highS[:])
+		}
+		transition, _, err = operations.BuildTransition(spec)
+		if err != nil {
+			return "", validationEvidence{}, err
+		}
 	}
 	bundle, bc, err := operations.BuildBundle(spec.Inputs, transition)
 	if err != nil {
@@ -342,11 +412,15 @@ func buildValidationTransfer(kind, mutation string) (string, validationEvidence,
 	if err != nil {
 		return "", validationEvidence{}, err
 	}
-	secret, err := destination.Conceal()
-	if err != nil {
-		return "", validationEvidence{}, err
+	var beneficiaries [][32]byte
+	if len(spec.Outputs) > 0 {
+		secret, err := destination.Conceal()
+		if err != nil {
+			return "", validationEvidence{}, err
+		}
+		beneficiaries = append(beneficiaries, [32]byte(secret))
 	}
-	built, err := consignment.BuildTransfer(base, wb, [][32]byte{[32]byte(secret)})
+	built, err := consignment.BuildTransfer(base, wb, beneficiaries)
 	if err != nil {
 		return "", validationEvidence{}, err
 	}
@@ -357,6 +431,27 @@ func buildValidationTransfer(kind, mutation string) (string, validationEvidence,
 	chain := []string{"bc", "tb", "tb4", "sb", "bcrt"}[network.Unwrap().Tag]
 	e := validationEvidence{Chain: chain, prev: prev, Witnesses: []witnessFact{{TxID: tx.TxHash().String(), Raw: hex.EncodeToString(raw.Bytes()), State: "tentative", Height: 800000, Timestamp: 1700000100}}}
 	return armor, e, err
+}
+
+func pfaTestContract(base *consignment.Container, pubkey *btcec.PublicKey) (*consignment.Container, error) {
+	value := base.Value.Clone()
+	genesis, _ := value.Field("genesis")
+	globals, _ := genesis.Field("globals")
+	for _, entry := range globals.Unwrap().Entries {
+		field, ok := entry.Key.Unwrap().Uint64()
+		if !ok || field != 3006 {
+			continue
+		}
+		entry.Value.Unwrap().Items[0] = strict_types.Value{
+			Kind: strict_types.ValueBytes, Raw: pubkey.SerializeCompressed(),
+		}
+		armor, err := consignment.EncodeArmor(value)
+		if err != nil {
+			return nil, err
+		}
+		return consignment.DecodeArmor(armor)
+	}
+	return nil, fmt.Errorf("official PFA fixture has no pubkey")
 }
 
 func (e validationEvidence) CheckRGB11ChainNet(v strict_types.Value) error {

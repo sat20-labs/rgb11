@@ -48,8 +48,8 @@ func TestOfficialNIABundleCommitment(t *testing.T) {
 	}
 }
 
-func TestRC1OfficialBundle(t *testing.T) {
-	raw, err := os.ReadFile("../testvectors/rc1/nia-transfer.rgba")
+func TestRC2OfficialBundle(t *testing.T) {
+	raw, err := os.ReadFile("../testvectors/rc2/nia-transfer.rgba")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -69,8 +69,8 @@ func TestRC1OfficialBundle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if hex.EncodeToString(report.BundleID[:]) != rc1Vector(t, "nia_bundle_id") {
-		t.Fatalf("wrong rc1 bundle ID: %x", report.BundleID)
+	if hex.EncodeToString(report.BundleID[:]) != rc2Vector(t, "nia_bundle_id") {
+		t.Fatalf("wrong rc2 bundle ID: %x", report.BundleID)
 	}
 	if len(report.Transitions) != 1 {
 		t.Fatal("unexpected official transition count")

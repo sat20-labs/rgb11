@@ -1,0 +1,46 @@
+{
+  "id": "68e4f96c757e1fb335a12a9dc069aab34fcbaa677107fd9325b4a8fae4140fb9",
+  "library": {
+    "dependencies": [],
+    "extern_types": {},
+    "name": "Bitcoin",
+    "types": {
+      "BlockHash": {
+        "Tuple": [
+          {
+            "inline": {
+              "Array": [
+                {
+                  "inline": {
+                    "Primitive": 64
+                  }
+                },
+                32
+              ]
+            }
+          }
+        ]
+      },
+      "TxMerkleNode": {
+        "Tuple": [
+          {
+            "inline": {
+              "Array": [
+                {
+                  "inline": {
+                    "Primitive": 64
+                  }
+                },
+                32
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "namedSemIds": {
+    "BlockHash": "d77e9728df10c7e1c94f7fa0bcbc0745125264cb3e4ac5f89342c4ffc8cab4b7",
+    "TxMerkleNode": "56e24cf4658b8b2f3a655b174767ba57943929986f6e13617b33e9fe51696399"
+  }
+}

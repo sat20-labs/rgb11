@@ -24,10 +24,10 @@ func TestFrozenFullValidationCases(t *testing.T) {
 	if err := json.Unmarshal(raw, &cases); err != nil {
 		t.Fatal(err)
 	}
-	if len(cases) != 44 {
-		t.Fatalf("full differential cases=%d want=44", len(cases))
+	if len(cases) != 52 {
+		t.Fatalf("full differential cases=%d want=52", len(cases))
 	}
-	goldenRaw, err := os.ReadFile("testvectors/rc1/validation-cases.json")
+	goldenRaw, err := os.ReadFile("testvectors/rc2/validation-cases.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -61,7 +61,9 @@ func TestFrozenFullValidationCases(t *testing.T) {
 		}
 		// Semantic mutations must reach schema rules, never fail only at an ID
 		// or a stale Bitcoin commitment. IDs and commitments are rebuilt above.
-		if strings.HasSuffix(item.Name, "-invalid-state") || item.Name == "ifa-inflate-excess" {
+		if strings.HasSuffix(item.Name, "-invalid-state") || item.Name == "ifa-inflate-excess" ||
+			item.Name == "ifa-burn-mismatch" || item.Name == "ifa-transfer-right-excess" ||
+			item.Name == "pfa-missing-signature" || item.Name == "pfa-high-s" {
 			if item.GoStage != "schema_script" {
 				t.Fatalf("%s failed before script validation: %s", item.Name, item.GoError)
 			}

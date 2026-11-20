@@ -13,9 +13,7 @@ var ErrMergeHistory = errors.New("RGB11 consignment histories cannot be merged")
 
 // MergeHistories combines compatible client-side histories for the same
 // contract. Shared bundles are deduplicated by BundleId and complementary
-// revealed seal disclosures are retained. The resulting terminal set is
-// intentionally empty: BuildTransfer replaces it with the new recipient or
-// wallet-change terminals.
+// revealed seal disclosures are retained.
 func MergeHistories(containers ...*Container) (*Container, error) {
 	if len(containers) == 0 || containers[0] == nil || !containers[0].StructuralValid {
 		return nil, ErrMergeHistory
@@ -23,18 +21,15 @@ func MergeHistories(containers ...*Container) (*Container, error) {
 	base := containers[0]
 	value := base.Value.Clone()
 	bundles := fieldPointer(&value, "bundles")
-	terminals := fieldPointer(&value, "terminals")
 	transfer := fieldPointer(&value, "transfer")
-	if bundles == nil || terminals == nil || transfer == nil {
+	if bundles == nil || transfer == nil {
 		return nil, ErrMergeHistory
 	}
 	bundles = unwrapPointer(bundles)
-	terminals = unwrapPointer(terminals)
-	if bundles.Kind != strict_types.ValueList || terminals.Kind != strict_types.ValueMap {
+	if bundles.Kind != strict_types.ValueList {
 		return nil, ErrMergeHistory
 	}
 	*transfer = strict_types.Value{Kind: strict_types.ValueEnum, Name: "true", Text: "true", Tag: 1}
-	terminals.Entries = nil
 
 	index := make(map[[32]byte]int)
 	for position := range bundles.Items {
@@ -134,6 +129,11 @@ func mergeWitnessBundleDisclosures(destination *strict_types.Value, source stric
 	if dstBundle == nil || !ok {
 		return ErrMergeHistory
 	}
+	dstInputs, dstOK := unwrapPointer(dstBundle).Field("inputMap")
+	srcInputs, srcOK := srcBundle.Unwrap().Field("inputMap")
+	if !dstOK || !srcOK || !bytes.Equal(dstInputs.Encoded, srcInputs.Encoded) {
+		return ErrMergeHistory
+	}
 	dstTransitions := fieldPointer(unwrapPointer(dstBundle), "knownTransitions")
 	srcTransitions, ok := srcBundle.Unwrap().Field("knownTransitions")
 	if dstTransitions == nil || !ok {
@@ -141,11 +141,11 @@ func mergeWitnessBundleDisclosures(destination *strict_types.Value, source stric
 	}
 	dstTransitions = unwrapPointer(dstTransitions)
 	srcTransitions = srcTransitions.Unwrap()
-	if dstTransitions.Kind != strict_types.ValueList || srcTransitions.Kind != strict_types.ValueList ||
-		len(dstTransitions.Items) != len(srcTransitions.Items) {
+	if dstTransitions.Kind != strict_types.ValueList || srcTransitions.Kind != strict_types.ValueList {
 		return ErrMergeHistory
 	}
 	byID := make(map[[32]byte]int, len(dstTransitions.Items))
+	added := false
 	for index, item := range dstTransitions.Items {
 		transition, ok := item.Unwrap().Field("transition")
 		if !ok {
@@ -168,13 +168,54 @@ func mergeWitnessBundleDisclosures(destination *strict_types.Value, source stric
 		}
 		position, ok := byID[commitment.OperationID]
 		if !ok {
-			return ErrMergeHistory
+			byID[commitment.OperationID] = len(dstTransitions.Items)
+			dstTransitions.Items = append(dstTransitions.Items, item.Clone())
+			added = true
+			continue
 		}
 		destinationTransition := fieldPointer(unwrapPointer(&dstTransitions.Items[position]), "transition")
 		if destinationTransition == nil || mergeOperationDisclosures(destinationTransition, transition) != nil {
 			return ErrMergeHistory
 		}
 	}
+	if added {
+		return sortKnownTransitions(dstTransitions, byID)
+	}
+	return nil
+}
+
+// A newly revealed parent must precede every dependent transition.
+func sortKnownTransitions(list *strict_types.Value, byID map[[32]byte]int) error {
+	sorted := make([]strict_types.Value, 0, len(list.Items))
+	visited := make([]bool, len(list.Items))
+	var add func(int) error
+	add = func(index int) error {
+		if visited[index] {
+			return nil
+		}
+		visited[index] = true
+		item := list.Items[index]
+		transition, _ := item.Unwrap().Field("transition")
+		inputs, err := transitionInputs(transition)
+		if err != nil {
+			return err
+		}
+		for _, input := range inputs {
+			if parent, ok := byID[input.OperationID]; ok {
+				if err := add(parent); err != nil {
+					return err
+				}
+			}
+		}
+		sorted = append(sorted, item)
+		return nil
+	}
+	for index := range list.Items {
+		if err := add(index); err != nil {
+			return err
+		}
+	}
+	list.Items = sorted
 	return nil
 }
 

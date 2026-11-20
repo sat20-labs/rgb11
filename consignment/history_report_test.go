@@ -2,6 +2,7 @@ package consignment
 
 import (
 	"errors"
+	"github.com/sat20-labs/rgb11/operations"
 	"github.com/sat20-labs/rgb11/schemas"
 	"github.com/sat20-labs/rgb11/strict_types"
 	"testing"
@@ -63,14 +64,15 @@ func TestValidateHistoryReportReturnsConsumersOnlyAfterCompleteValidation(t *tes
 	}
 }
 
-// rc1 contracts contain genesis only. Bundle history must use transfer=true.
-func TestHistoryRejectsBundles(t *testing.T) {
+func TestContractHistoryReport(t *testing.T) {
 	container, resolver := loadValidationVector(t)
 	transfer := unwrapPointer(fieldPointer(&container.Value, "transfer"))
-	transfer.Name, transfer.Tag = "false", 0
+	transfer.Name = "false"
+	transfer.Tag = 0
 	report, err := container.ValidateHistoryReport(resolver)
-	if !errors.Is(err, ErrContainerType) || len(report.ValidatedConsumers) != 0 || len(report.HistoricalStates) != 0 || report.ConsensusValid {
-		t.Fatalf("contract bundles accepted or leaked facts: %+v %v", report, err)
+	if err != nil || len(report.ValidatedConsumers) != 1 || len(report.HistoricalStates) != 2 ||
+		len(report.CurrentStates) != 0 || container.ConsensusValid {
+		t.Fatalf("contract history report: %+v %v", report, err)
 	}
 }
 
@@ -113,13 +115,13 @@ func TestHistoryReportFailureReturnsNoMaterial(t *testing.T) {
 	container, resolver := loadValidationVector(t)
 	resolver.unknownWitness = true
 	for i := range container.Value.Fields {
-		if container.Value.Fields[i].Name == "terminals" {
+		if container.Value.Fields[i].Name == "bundles" {
 			container.Value.Fields[i].Value = strict_types.Value{Kind: strict_types.ValueUnit}
 			break
 		}
 	}
 	report, err := container.ValidatePreparedHistoryReport(resolver)
-	if !errors.Is(err, ErrContainerType) || len(report.HistoricalStates) != 0 || len(report.ValidatedConsumers) != 0 || len(report.PreparedStates) != 0 || len(report.CurrentStates) != 0 {
+	if !errors.Is(err, operations.ErrInvalidBundle) || len(report.HistoricalStates) != 0 || len(report.ValidatedConsumers) != 0 || len(report.PreparedStates) != 0 || len(report.CurrentStates) != 0 {
 		t.Fatalf("failed report leaked material: %+v %v", report, err)
 	}
 }

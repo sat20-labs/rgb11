@@ -1,8 +1,8 @@
 {
   "format_version": 1,
-  "generated_at": "2026-11-17T12:51:25+00:00",
-  "target_protocol": "RGB 0.11.2-rc.1",
-  "engine_build_id": "rgb11-go-0.11.2-rc.1+sat20.1",
+  "generated_at": "2026-11-20T15:54:19+00:00",
+  "target_protocol": "RGB 0.11.2-rc.2",
+  "engine_build_id": "rgb11-go-0.11.2-rc.2+sat20.1",
   "legacy_compatible_engine_build_ids": [],
   "wallet_import_validation_scope": [
     "NIA",
@@ -18,11 +18,11 @@
   "wallet_batch_scope": "single-contract-multi-witness-recipient",
   "rbf_replacement_scope": "deferred-no-frozen-upstream-implementation",
   "differential_gate": {
-    "rust_oracle_vectors": 75,
-    "go_direct_vectors": 45,
-    "canonical_sha256": "80aad8e79cc1d6fb887f3761456710af93b2889447205316c519f3e90fb4247e",
-    "full_validation_cases": 44,
-    "frozen_validation_corpus": "testvectors/rc1/validation-cases.json"
+    "rust_oracle_vectors": 77,
+    "go_direct_vectors": 47,
+    "canonical_sha256": "d80bbaac8ba8dfe67f913f8e4bcec103153650bd9c598ecbebacfd6fced48437",
+    "full_validation_cases": 52,
+    "frozen_validation_corpus": "testvectors/rc2/validation-cases.json"
   },
   "rc11_to_stable_review": {
     "strict_encoding_wire_delta": "none-in-compared-rust-sources-and-differential-vectors",
@@ -61,78 +61,88 @@
         "accept",
         "finalize"
       ],
-      "role": "historical-alpha3-command-surface-only-not-rc1-validation"
+      "role": "historical-alpha3-command-surface"
     },
     "crates": [
       {
         "name": "rgb-consensus",
-        "version": "0.11.2-rc.1",
+        "version": "0.11.2-rc.2",
         "repository": "https://github.com/rgb-protocol/rgb-consensus",
-        "commit": "56fb6bad6e51908e296cc6c25ad2fecde3f6977f",
-        "crate_sha256": "cd5d6c21f60f24976d8b983b6b5925cd87a4865af8ad6d965d45360518bbfd24"
+        "commit": "f5a353e84719f0a8c076d0e7a6152222f1feb4e1",
+        "crate_sha256": "450f12427716cce58e2b5ecf2b32a5551d9d90d5a670504ae79cd42ce15a26de",
+        "tag": "0.11.2-rc.2"
       },
       {
         "name": "rgb-invoicing",
-        "version": "0.11.2-rc.1",
+        "version": "0.11.2-rc.2",
         "repository": "https://github.com/rgb-protocol/rgb-ops",
-        "commit": "55918e00629fe103d0de1e7392bf3a20dec305d8",
-        "crate_sha256": "76692ae2017e3b4789d2539dcf483b5e5e9f4468030d9ffb619aabeab7cd43b4"
+        "commit": "a15396db9dee9ed097b770c0b42a2450cbe578c0",
+        "crate_sha256": "536cdbcb88a9503b6810799714f5fa9195c56476b41e9480af8173d11c9f7b33",
+        "tag": "0.11.2-rc.2"
       },
       {
         "name": "rgb-ops",
-        "version": "0.11.2-rc.1",
+        "version": "0.11.2-rc.2",
         "repository": "https://github.com/rgb-protocol/rgb-ops",
-        "commit": "55918e00629fe103d0de1e7392bf3a20dec305d8",
-        "crate_sha256": "a0b0b332a32be0e41ce328d534d559e67a0add6381d250bdc188e44eb8777ca7"
+        "commit": "a15396db9dee9ed097b770c0b42a2450cbe578c0",
+        "crate_sha256": "33b258717fe6ae3d008f04996d162b10f12e14e287adbbe0bc44dd6d8da20d57",
+        "tag": "0.11.2-rc.2"
       },
       {
         "name": "rgb-psbt-utils",
-        "version": "0.11.2-rc.1",
+        "version": "0.11.2-rc.2",
         "repository": "https://github.com/rgb-protocol/rgb-api",
-        "commit": "d3a9a3fe306508bcec81e6740f9aaced9fb44ecd",
-        "crate_sha256": "16167fb6520c432702b42dbc6344c94573ff8873082386c129718a66bcb535ce"
+        "commit": "b36b4e9618b5f7f9c491b763a44af2c790c47ce8",
+        "crate_sha256": "9e7c47eb29264ed6a3bf47d1f535fee1510df6d74a9d2890d94793759d2ddd34",
+        "tag": "0.11.2-rc.2"
       },
       {
         "name": "rgb-schemas",
-        "version": "0.11.2-rc.1",
+        "version": "0.11.2-rc.2",
         "repository": "https://github.com/rgb-protocol/rgb-schemas",
-        "commit": "83c24f6ac3852a8b824393256eab4daea4c8ca78",
-        "crate_sha256": "480f3d71e0f1b23b3c75b59255d62de178259e074f4a74410c330c734f52246f"
+        "commit": "9ae0f35aee3b572ae47320e7d0300c2719749c74",
+        "crate_sha256": "cb7e4f3e7b61939d22f105e4a9f34e3d68a612e995bf69dc71f4355067d2c34c",
+        "tag": "0.11.2-rc.2"
       },
       {
         "name": "rgb-strict-encoding",
-        "version": "1.0.5",
+        "version": "1.0.6",
         "repository": "https://github.com/rgb-protocol/rgb-strict-encoding",
-        "commit": "b3b7c2074ae3ff3b7635260d7ac0008e63aaed2c",
-        "crate_sha256": "43cf06a3afea7b29f92f279a5fabb39215d1287f796a8d1a75ce77dd4f807fd4"
+        "commit": "b8cd17ff56db3f3969ea1de2424b4447938924d5",
+        "crate_sha256": "37ae05007406dbf411ad79debab06ca8e142449f65443d0c9b20f01d11cec593",
+        "tag": "1.0.6"
       },
       {
         "name": "rgb-strict-types",
-        "version": "1.0.5",
+        "version": "1.0.6",
         "repository": "https://github.com/rgb-protocol/rgb-strict-types",
-        "commit": "7a666da4ad3914bca2a3d23cc5cf6316276c8210",
-        "crate_sha256": "5efea5be04a66a22f96580fb8c7fd9558f7c5d74039c096bb024e4f325f4529a"
+        "commit": "7ad2a6c3a453920af2c1283864c3159f657c4588",
+        "crate_sha256": "8bac2b3084d65f5c6c5595b4554c2b0156f8d7b71bbabed86b1069f6d2800e49",
+        "tag": "1.0.6"
       },
       {
         "name": "rgb-aluvm",
-        "version": "0.11.2-rc.1",
+        "version": "0.11.2-rc.2",
         "repository": "https://github.com/rgb-protocol/rgb-aluvm",
-        "commit": "5a3de258fe5ba3c7edec50ae27c57f15c8686237",
-        "crate_sha256": "21de8dc75b4ce90dffe66cff585053e9f5d2abe6436589c95e6308f0605195f4"
+        "commit": "e34e59a9c4d22af1dec5fdbe6a826891e399091e",
+        "crate_sha256": "4b78fedbfaec4a68039a203ec33e8833be53a74c29d57f859bec1733ba50469d",
+        "tag": "0.11.2-rc.2"
       },
       {
         "name": "rgb-ascii-armor",
-        "version": "1.0.5",
+        "version": "1.0.6",
         "repository": "https://github.com/rgb-protocol/rgb-ascii-armor",
-        "commit": "40cdea632fd6d0527494893e83b99cea60ace310",
-        "crate_sha256": "0b3a739537822793adce1f9539bb3fae3d54a16f409e8353ac85281bdfcec078"
+        "commit": "bedeb4f1379ce9e71d8505cea348e1e14dffe931",
+        "crate_sha256": "14d91be12a8f72d4b0b0afc4be8ed837649c58229a35ee43fb608c30ade63acd",
+        "tag": "1.0.6"
       },
       {
         "name": "rgb-strict-encoding-derive",
-        "version": "1.0.5",
+        "version": "1.0.6",
         "repository": "https://github.com/rgb-protocol/rgb-strict-encoding",
-        "commit": "b3b7c2074ae3ff3b7635260d7ac0008e63aaed2c",
-        "crate_sha256": "473d4bc563f8db593abf7213f82fafc5bc667125f2c39222cd66ead369e60421"
+        "commit": "b8cd17ff56db3f3969ea1de2424b4447938924d5",
+        "crate_sha256": "c03ab63c54d58c0064505372bc94722a6bfe8e1a79669d693a4c8af322ff9a81",
+        "tag": "1.0.6"
       }
     ]
   },
@@ -192,8 +202,9 @@
       "reason": "SAT20 does not permanently back up transfer consignments to DKVS blob; sender delivery copies are compacted after all recipients settle while spendable local history is retained"
     }
   ],
-  "engine_build_id_scope": "library alignment metadata; deployed SDK/PWA build IDs and dependencies were not changed",
+  "engine_build_id_scope": "standalone Go library alignment",
   "historical_engine_build_ids": [
+    "rgb11-go-0.11.2-rc.1+sat20.1",
     "rgb11-go-0.11.1+sat20.1",
     "rgb11-go-0.11.1-rc.11+sat20.1"
   ],
@@ -205,7 +216,7 @@
     "BFA",
     "PFA"
   ],
-  "legacy_conversion_scope": "official V0 into_v1 only; legacy IFA remains unsupported; wallet snapshot compatibility is not established",
+  "legacy_conversion_scope": "official V0 into_v1 only, dropping legacy terminals; legacy IFA schemas are unsupported",
   "rc1_validation": {
     "date": "2026-11-17",
     "tested_source_candidate_sha256": "fa39140bdf5b4636c2eefb7997bbb2ed917df685414c3ff7df7800c82e584ac2",
@@ -226,32 +237,73 @@
       "PFA",
       "BFA"
     ],
-    "live_rc1_signet_usdt_bridge_validated": false,
-    "bfa_evidence": "official Rust-generated simulated mint-to-transfer history plus independent resolver unit tests, not live bridge confirmation",
+    "bfa_evidence": "official Rust-generated simulated mint-to-transfer history with independent resolver evidence",
     "new_bfa_wallet_mint_burn_entrypoints": false,
     "spv": "decoded; independent full Bitcoin resolver verification remains required",
     "evm_reject_list": "location decoded; consumer policy explicitly unsupported, not silently ignored",
-    "sdk_pwa_upgrade_performed": false
+    "sdk_pwa_upgrade_performed": false,
+    "live_rc2_signet_usdt_bridge_validated": false
   },
-  "rc1_alignment_sources": [
+  "rc2_alignment_sources": [
+    {
+      "upstream_file": "rgb-ops/src/containers/consignment.rs",
+      "go_files": [
+        "consignment/container.go",
+        "consignment/id.go",
+        "consignment/assignments.go"
+      ]
+    },
+    {
+      "upstream_file": "rgb-ops/src/containers/legacy.rs",
+      "go_files": [
+        "consignment/legacy.go"
+      ]
+    },
+    {
+      "upstream_file": "rgb-ops/src/contract/builder.rs",
+      "go_files": [
+        "operations/builder.go",
+        "issuance/issuance.go"
+      ]
+    },
     {
       "upstream_file": "rgb-consensus/src/operation/bundle.rs",
       "go_files": [
-        "consignment/terminals.go"
+        "consignment/merge.go"
       ]
     },
     {
-      "upstream_file": "rgb-ops/src/persistence/stock.rs",
+      "upstream_file": "rgb-consensus/src/validation/ops_dag.rs",
       "go_files": [
-        "consignment/builder.go"
+        "consignment/dag.go",
+        "consignment/validator.go"
       ]
     },
     {
-      "upstream_file": "rgb-schemas/src/bfa.rs",
+      "upstream_file": "rgb-ops/src/containers/claim.rs",
       "go_files": [
-        "schemas/bridge.go",
+        "consignment/pending.go",
+        "schemas/transition.go"
+      ]
+    },
+    {
+      "upstream_file": "rgb-schemas/src/ifa.rs, src/bfa.rs and src/pfa.rs",
+      "go_files": [
+        "schemas/catalog.go",
+        "schemas/definition.go",
+        "schemas/metadata.go",
         "schemas/transition.go"
       ]
     }
-  ]
+  ],
+  "rc2_validation": {
+    "official_schema_definitions_equal": 6,
+    "official_interop_cases": 52,
+    "evidence_document": "RC2_ALIGNMENT.md",
+    "go_packages_passed": 19,
+    "go_packages_without_tests": 3,
+    "go_test_exit_code": 0,
+    "official_interop_exit_code": 0,
+    "vectors_exit_code": 0
+  }
 }

@@ -24,12 +24,11 @@ var ErrConsignmentID = errors.New("RGB11 consignment id mismatch")
 func ID(value strict_types.Value) ([32]byte, error) {
 	version, versionOK := value.Field("version")
 	transfer, transferOK := value.Field("transfer")
-	terminals, terminalsOK := value.Field("terminals")
 	genesis, genesisOK := value.Field("genesis")
 	bundles, bundlesOK := value.Field("bundles")
 	types, typesOK := value.Field("types")
 	scripts, scriptsOK := value.Field("scripts")
-	if !versionOK || !transferOK || !terminalsOK || !genesisOK || !bundlesOK {
+	if !versionOK || !transferOK || !genesisOK || !bundlesOK {
 		return [32]byte{}, ErrConsignmentID
 	}
 	genesisCommitment, err := operations.CommitGenesis(genesis)
@@ -65,8 +64,12 @@ func ID(value strict_types.Value) ([32]byte, error) {
 	for _, id := range bundleDisclosures {
 		encoded = append(encoded, id[:]...)
 	}
-	encoded = append(encoded, terminals.Encoded...)
 	if v.Tag == 0 {
+		terminals, ok := value.Field("terminals")
+		if !ok {
+			return [32]byte{}, ErrConsignmentID
+		}
+		encoded = append(encoded, terminals.Encoded...)
 		typeID, err := typeSystemID(types)
 		if err != nil {
 			return [32]byte{}, err

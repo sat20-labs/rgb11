@@ -24,11 +24,11 @@ func TestBuildConfidentialTransitionMatchesRust(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	expected := rc1Vector(t, "nia_confidential_transition_strict_hex")
+	expected := rc2Vector(t, "nia_confidential_transition_strict_hex")
 	if got := hex.EncodeToString(value.Encoded); got != expected {
 		t.Fatalf("transition strict encoding = %s, want %s", got, expected)
 	}
-	if got, want := hex.EncodeToString(commitment.OperationID[:]), rc1Vector(t, "nia_transition_id"); got != want {
+	if got, want := hex.EncodeToString(commitment.OperationID[:]), rc2Vector(t, "nia_transition_id"); got != want {
 		t.Fatalf("transition id = %s, want %s", got, want)
 	}
 }
@@ -44,11 +44,11 @@ func TestBuildRevealedTransitionMatchesRust(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	expected := rc1Vector(t, "nia_transition_strict_hex")
+	expected := rc2Vector(t, "nia_transition_strict_hex")
 	if got := hex.EncodeToString(value.Encoded); got != expected {
 		t.Fatalf("transition strict encoding = %s, want %s", got, expected)
 	}
-	if got, want := hex.EncodeToString(commitment.OperationID[:]), rc1Vector(t, "nia_transition_id"); got != want {
+	if got, want := hex.EncodeToString(commitment.OperationID[:]), rc2Vector(t, "nia_transition_id"); got != want {
 		t.Fatalf("transition id = %s, want %s", got, want)
 	}
 }
@@ -64,9 +64,9 @@ func decodeBuilder32(t *testing.T, value string) [32]byte {
 	return out
 }
 
-func rc1Vector(t *testing.T, key string) string {
+func rc2Vector(t *testing.T, key string) string {
 	t.Helper()
-	raw, err := os.ReadFile("../testvectors/rc1/core.json")
+	raw, err := os.ReadFile("../testvectors/rc2/core.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,7 +78,7 @@ func rc1Vector(t *testing.T, key string) string {
 	}
 	value, ok := corpus.Vectors[key]
 	if !ok || value == "" {
-		t.Fatalf("official rc1 oracle lacks %s", key)
+		t.Fatalf("official rc2 oracle lacks %s", key)
 	}
 	return value
 }

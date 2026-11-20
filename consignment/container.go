@@ -12,8 +12,8 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-ops
-// Upstream-Version: 0.11.2-rc.1
-// Upstream-Commit: 55918e00629fe103d0de1e7392bf3a20dec305d8
+// Upstream-Version: 0.11.2-rc.2
+// Upstream-Commit: a15396db9dee9ed097b770c0b42a2450cbe578c0
 // Upstream-File: src/containers/consignment.rs
 // Translation-Revision: 2
 
@@ -231,7 +231,7 @@ func wireRegistry(raw []byte) (*strict_types.Registry, error) {
 	case 0:
 		return strict_types.RC11Registry()
 	case 1:
-		return strict_types.RC1Registry()
+		return strict_types.RC2Registry()
 	default:
 		return nil, ErrContainerVersion
 	}

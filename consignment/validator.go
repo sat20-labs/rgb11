@@ -57,7 +57,7 @@ type Validation struct {
 	CurrentStates        []ValidatedState
 	ConsensusValid       bool
 	PreparedValid        bool
-	ExternalAnchors      []schemas.ExternalAnchor
+	Claims               []schemas.LockClaim
 	WitnessTxIDs         [][32]byte
 }
 
@@ -84,8 +84,7 @@ func (c *Container) Validate(resolver BitcoinResolver) (Validation, error) {
 }
 
 // ValidateHistory checks operations, their ancestor graph, seal closures and
-// freshly resolved Bitcoin witnesses, as in official RGB 0.11.2-rc.1. A historical
-// terminal need not remain unspent. This method produces no spendable projection
+// freshly resolved Bitcoin witnesses, as in official RGB 0.11.2-rc.2. This method produces no spendable projection
 // and does not mark the container ConsensusValid for wallet import.
 func (c *Container) ValidateHistory(resolver BitcoinResolver) error {
 	_, err := c.validate(resolver, false, true)
@@ -141,6 +140,7 @@ func (c *Container) validateMode(resolver BitcoinResolver, allowPrepared, histor
 	graph := map[[32]byte]validatedOp{genesisCommitment.OperationID: {}}
 	bundleOps := make(map[[32]byte][][32]byte)
 	completeGraph := true
+	spent := make(map[schemas.InputRef]struct{})
 
 	bundlesValue, ok := c.Value.Field("bundles")
 	bundlesValue = bundlesValue.Unwrap()
@@ -200,7 +200,14 @@ func (c *Container) validateMode(resolver BitcoinResolver, allowPrepared, histor
 			report.PendingWitnesses++
 		}
 
-		inputMap, _ := bundleValue.Field("inputMap")
+		context.WitnessTxID = witnessTxID
+		inputMap, err := bundleInputs(bundleValue)
+		if err != nil {
+			return report, err
+		}
+		for input := range inputMap {
+			spent[input] = struct{}{}
+		}
 		verifiedOps := make(map[[32]byte]struct{})
 		for _, transition := range bundle.Transitions {
 			commitment, err := operations.CommitTransition(transition)
@@ -212,7 +219,7 @@ func (c *Container) validateMode(resolver BitcoinResolver, allowPrepared, histor
 				return report, err
 			}
 			for _, input := range inputs {
-				if !inputMapCommits(inputMap, input, commitment.OperationID) {
+				if consumer, ok := inputMap[input]; !ok || consumer != commitment.OperationID {
 					return report, ErrInputMapMismatch
 				}
 				if _, ok := consumed[input]; ok {
@@ -242,7 +249,7 @@ func (c *Container) validateMode(resolver BitcoinResolver, allowPrepared, histor
 			if err != nil {
 				return report, err
 			}
-			report.ExternalAnchors = append(report.ExternalAnchors, validation.ExternalAnchors...)
+			report.Claims = append(report.Claims, validation.Claims...)
 			if collector != nil {
 				collector.recordConsumption(c.ContractID, inputs, states, validation.OperationID,
 					bundle.BundleID, witnessTxID, evidence.State)
@@ -273,16 +280,13 @@ func (c *Container) validateMode(resolver BitcoinResolver, allowPrepared, histor
 		}
 	}
 
-	if err := validateTerminals(c.Value, consumed); err != nil {
-		return report, err
-	}
 	if deterministic {
 		return report, nil
 	}
-	if err := confirmAnchors(c.Value, report.ExternalAnchors, resolver); err != nil {
+	if err := confirmClaims(c.Value, report.Claims, resolver); err != nil {
 		return report, err
 	}
-	historical, err := historicalSideOpsWithReport(c.Value, graph, bundleOps, completeGraph, collector)
+	historical, err := historicalSideOps(c.Value, graph, bundleOps, spent, completeGraph, collector)
 	if err != nil {
 		return report, err
 	}
@@ -295,12 +299,9 @@ func (c *Container) validateMode(resolver BitcoinResolver, allowPrepared, histor
 		return report, nil
 	}
 	transfer, _ := c.Value.Field("transfer")
-	terminals, hasTerminals := c.Value.Field("terminals")
-	terminals = terminals.Unwrap()
 	// A static contract preserves its genesis after issuance outputs are spent.
 	// Import its validated metadata without reviving those spent allocations.
-	genesisOnly := transfer.Unwrap().Name == "false" && len(bundlesValue.Items) == 0 &&
-		hasTerminals && terminals.Kind == strict_types.ValueMap && len(terminals.Entries) == 0
+	genesisOnly := transfer.Unwrap().Name == "false" && len(bundlesValue.Items) == 0
 	for reference, output := range states {
 		var outputValue int64
 		var outputScript []byte
@@ -340,16 +341,11 @@ func (c *Container) validateMode(resolver BitcoinResolver, allowPrepared, histor
 	return report, nil
 }
 
-// historicalSideOps runs only after all disclosed operations and anchors have
-// validated. It never changes input validation: only residual state projection
-// may omit a known-spent output from a strict ancestor of the receiving bundle.
+// historicalSideOps uses the complete graph only when it has one terminal
+// operation. Several unrelated tips cannot identify a recipient's branch.
 func historicalSideOps(value strict_types.Value, graph map[[32]byte]validatedOp,
-	bundleOps map[[32]byte][][32]byte, complete bool) (map[[32]byte]bool, error) {
-	return historicalSideOpsWithReport(value, graph, bundleOps, complete, nil)
-}
-
-func historicalSideOpsWithReport(value strict_types.Value, graph map[[32]byte]validatedOp,
-	bundleOps map[[32]byte][][32]byte, complete bool, collector *historyReportCollector) (map[[32]byte]bool, error) {
+	bundleOps map[[32]byte][][32]byte, spent map[schemas.InputRef]struct{}, complete bool,
+	collector *historyReportCollector) (map[[32]byte]bool, error) {
 	transfer, _ := value.Field("transfer")
 	if transfer.Unwrap().Name != "true" {
 		if collector != nil {
@@ -359,55 +355,23 @@ func historicalSideOpsWithReport(value strict_types.Value, graph map[[32]byte]va
 		}
 		return nil, nil
 	}
-	terminals, ok := value.Field("terminals")
-	terminals = terminals.Unwrap()
-	if !ok || terminals.Kind != strict_types.ValueMap {
-		return nil, ErrContainerType
+	if !complete {
+		return nil, nil
 	}
-	protected := make(map[[32]byte]bool)
-	for _, terminal := range terminals.Entries {
-		raw, ok := terminal.Key.Bytes()
-		if !ok || len(raw) != 32 {
-			return nil, operations.ErrInvalidBundle
-		}
-		var id [32]byte
-		copy(id[:], raw)
-		if len(bundleOps[id]) == 0 {
-			return nil, operations.ErrInvalidBundle
-		}
-		protected[id] = true
+	terminals := terminalOps(graph, spent)
+	if len(terminals) != 1 {
+		return nil, nil
 	}
-	if len(protected) == 0 {
-		if !complete {
-			return nil, nil
-		}
-		parents := make(map[[32]byte]bool)
-		for _, node := range graph {
-			for _, parent := range node.parents {
-				parents[parent] = true
-			}
-		}
-		var tip [32]byte
-		count := 0
-		for id, node := range graph {
-			if !parents[id] {
-				tip = node.bundle
-				count++
-			}
-		}
-		if count != 1 || len(bundleOps[tip]) == 0 {
-			return nil, nil
-		}
-		protected[tip] = true
+	tip := graph[terminals[0]].bundle
+	if len(bundleOps[tip]) == 0 {
+		return nil, nil
 	}
 	var pending [][32]byte
-	for bundle := range protected {
-		for _, id := range bundleOps[bundle] {
-			if collector != nil {
-				collector.selected[id] = true
-			}
-			pending = append(pending, graph[id].parents...)
+	for _, id := range bundleOps[tip] {
+		if collector != nil {
+			collector.selected[id] = true
 		}
+		pending = append(pending, graph[id].parents...)
 	}
 	historical := make(map[[32]byte]bool)
 	seen := make(map[[32]byte]bool)
@@ -426,7 +390,7 @@ func historicalSideOpsWithReport(value strict_types.Value, graph map[[32]byte]va
 		if collector != nil {
 			collector.selected[id] = true
 		}
-		if !protected[node.bundle] {
+		if node.bundle != tip {
 			historical[id] = true
 		}
 		pending = append(pending, node.parents...)
@@ -529,41 +493,27 @@ func transitionInputs(transition strict_types.Value) ([]schemas.InputRef, error)
 	}
 	inputs := make([]schemas.InputRef, 0, len(value.Items))
 	for _, item := range value.Items {
-		item = item.Unwrap()
-		opValue, opOK := item.Field("op")
-		typeValue, typeOK := item.Field("ty")
-		indexValue, indexOK := item.Field("no")
-		op, bytesOK := opValue.Bytes()
-		assignmentType, typeNumberOK := unsignedNumber(typeValue)
-		index, indexNumberOK := unsignedNumber(indexValue)
-		if !opOK || !typeOK || !indexOK || !bytesOK || len(op) != 32 || !typeNumberOK || !indexNumberOK || index > math.MaxUint16 {
-			return nil, operations.ErrInvalidTransition
+		input, err := decodeInputRef(item)
+		if err != nil {
+			return nil, err
 		}
-		var operationID [32]byte
-		copy(operationID[:], op)
-		inputs = append(inputs, schemas.InputRef{OperationID: operationID, AssignmentType: assignmentType, Index: uint16(index)})
+		inputs = append(inputs, input)
 	}
 	return inputs, nil
 }
 
-func inputMapCommits(value strict_types.Value, input schemas.InputRef, operationID [32]byte) bool {
+func decodeInputRef(value strict_types.Value) (schemas.InputRef, error) {
 	value = value.Unwrap()
-	for _, entry := range value.Entries {
-		key := entry.Key.Unwrap()
-		opValue, opOK := key.Field("op")
-		typeValue, typeOK := key.Field("ty")
-		indexValue, indexOK := key.Field("no")
-		op, bytesOK := opValue.Bytes()
-		assignmentType, typeNumberOK := unsignedNumber(typeValue)
-		index, indexNumberOK := unsignedNumber(indexValue)
-		mapped, mappedOK := entry.Value.Bytes()
-		if opOK && typeOK && indexOK && bytesOK && typeNumberOK && indexNumberOK && mappedOK &&
-			len(op) == 32 && len(mapped) == 32 && bytes.Equal(op, input.OperationID[:]) &&
-			assignmentType == input.AssignmentType && index == uint64(input.Index) && bytes.Equal(mapped, operationID[:]) {
-			return true
-		}
+	opValue, opOK := value.Field("op")
+	typeValue, typeOK := value.Field("ty")
+	indexValue, indexOK := value.Field("no")
+	op, bytesOK := opValue.Bytes()
+	assignmentType, typeNumberOK := unsignedNumber(typeValue)
+	index, indexNumberOK := unsignedNumber(indexValue)
+	if !opOK || !typeOK || !indexOK || !bytesOK || len(op) != 32 || !typeNumberOK || !indexNumberOK || index > math.MaxUint16 {
+		return schemas.InputRef{}, operations.ErrInvalidTransition
 	}
-	return false
+	return schemas.InputRef{OperationID: [32]byte(op), AssignmentType: assignmentType, Index: uint16(index)}, nil
 }
 
 func contractGlobals(genesis strict_types.Value) (map[uint64][][]byte, error) {

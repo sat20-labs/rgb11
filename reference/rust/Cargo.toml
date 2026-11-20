@@ -6,14 +6,14 @@ publish = false
 
 [dependencies]
 bitcoin = "=0.32.102"
-rgb-consensus = "=0.11.2-rc.1"
-rgb-ops = { version = "=0.11.2-rc.1", features = ["serde", "fs", "legacy"] }
-rgb-psbt-utils = "=0.11.2-rc.1"
-rgb-schemas = { version = "=0.11.2-rc.1", default-features = false }
-rgb-ascii-armor = "=1.0.5"
-rgb-strict-encoding = { version = "=1.0.5", features = ["bitcoin"] }
-rgb-strict-types = { version = "=1.0.5", features = ["serde"] }
+rgb-consensus = "=0.11.2-rc.2"
+rgb-ops = { version = "=0.11.2-rc.2", features = ["serde", "fs", "legacy"] }
+rgb-psbt-utils = "=0.11.2-rc.2"
+rgb-schemas = { version = "=0.11.2-rc.2", default-features = false }
+rgb-ascii-armor = "=1.0.6"
+rgb-strict-encoding = { version = "=1.0.6", features = ["bitcoin"] }
+rgb-strict-types = { version = "=1.0.6", features = ["serde"] }
 serde_json = "=1.0.149"
 
-# Pin the proc-macro release used by the official rc1 lockfile.
-rgb-strict-encoding-derive = "=1.0.5"
+# Pin the proc-macro release used by the official rc2 lockfile.
+rgb-strict-encoding-derive = "=1.0.6"

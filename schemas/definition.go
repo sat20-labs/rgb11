@@ -27,7 +27,7 @@ type Definition struct {
 // Only these frozen oracle exports are trusted. This is deliberately not a
 // general-purpose loader for third-party TypeLibs or executable schema rules.
 //
-//go:embed data/rc1/*.json
+//go:embed data/rc2/*.json
 var definitionData embed.FS
 
 type definitionExport struct {
@@ -45,7 +45,7 @@ type definitionExport struct {
 
 func readDefinition(kind Kind) (definitionExport, error) {
 	var data definitionExport
-	raw, err := definitionData.ReadFile("data/rc1/" + strings.ToLower(string(kind)) + ".json")
+	raw, err := definitionData.ReadFile("data/rc2/" + strings.ToLower(string(kind)) + ".json")
 	if err != nil {
 		return data, err
 	}
@@ -63,7 +63,7 @@ func readDefinition(kind Kind) (definitionExport, error) {
 	return data, nil
 }
 
-// StandardDefinition returns independent decoded values for one frozen rc1
+// StandardDefinition returns independent decoded values for one frozen rc2
 // standard schema. The caller must still bind it to the genesis schema ID.
 func StandardDefinition(schemaID string) (*Definition, error) {
 	descriptor, err := ByID(schemaID)
@@ -74,7 +74,7 @@ func StandardDefinition(schemaID string) (*Definition, error) {
 	if err != nil {
 		return nil, err
 	}
-	registry, err := strict_types.RC1Registry()
+	registry, err := strict_types.RC2Registry()
 	if err != nil {
 		return nil, err
 	}

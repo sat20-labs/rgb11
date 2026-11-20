@@ -58,14 +58,10 @@ func TestIFAInflationAndBurnRules(t *testing.T) {
 
 	burn, _, err := operations.BuildTransition(operations.TransitionSpec{
 		ContractID: genesisCommitment.OperationID, Nonce: 2, TransitionType: 8010,
-		Globals: map[uint16][][]byte{2015: {amountBytes(10)}, 2016: {amountBytes(50)}},
+		Globals: map[uint16][][]byte{2015: {amountBytes(100)}, 2016: {amountBytes(900)}},
 		Inputs: []operations.TransitionInput{
 			{OperationID: genesisCommitment.OperationID, AssignmentType: 4000, Index: 0},
 			{OperationID: genesisCommitment.OperationID, AssignmentType: 4010, Index: 0},
-		},
-		Outputs: []operations.TransitionOutput{
-			{AssignmentType: 4000, Class: "fungible", Amount: 90, SecretSeal: assetSecret},
-			{AssignmentType: 4010, Class: "fungible", Amount: 850, SecretSeal: inflationSecret},
 		},
 	})
 	if err != nil {
@@ -78,7 +74,7 @@ func TestIFAInflationAndBurnRules(t *testing.T) {
 			}
 			return schemas.ResolvedInput{Class: "fungible", Amount: 900}, nil
 		}))
-	if err != nil || !report.ScriptValid || report.OutputAmounts[4000] != 90 || report.OutputAmounts[4010] != 850 {
+	if err != nil || !report.ScriptValid || report.Assignments != 0 || len(report.OutputAmounts) != 0 {
 		t.Fatalf("burn report=%+v err=%v", report, err)
 	}
 }

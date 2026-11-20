@@ -6,7 +6,7 @@ import (
 	"github.com/sat20-labs/rgb11/strict_types"
 )
 
-// BridgeLocation is the rc1 BFA genesis commitment to an EVM contract.
+// BridgeLocation is the rc2 BFA genesis commitment to an EVM contract.
 // An external-anchor resolver must check the chain ID reported by the node,
 // not merely its own configured network, before resolving obligations.
 type BridgeLocation struct {
@@ -30,7 +30,7 @@ func BfaBridgeLocation(genesis strict_types.Value) (BridgeLocation, error) {
 	if !ok {
 		return location, fmt.Errorf("%w: BFA bridge bytes", ErrStateType)
 	}
-	registry, err := strict_types.RC1Registry()
+	registry, err := strict_types.RC2Registry()
 	if err != nil {
 		return location, err
 	}
@@ -59,7 +59,7 @@ func decodeEvmLocation(value strict_types.Value) (BridgeLocation, error) {
 	return location, nil
 }
 
-// RejectListLocation preserves both rc1 location variants. Consumers must not
+// RejectListLocation preserves both rc2 location variants. Consumers must not
 // treat an EVM location as an absent list merely because URL is empty.
 type RejectListLocation struct {
 	URL string
@@ -85,7 +85,7 @@ func BfaRejectList(genesis strict_types.Value) (*RejectListLocation, error) {
 	if !ok {
 		return nil, ErrStateType
 	}
-	registry, err := strict_types.RC1Registry()
+	registry, err := strict_types.RC2Registry()
 	if err != nil {
 		return nil, err
 	}

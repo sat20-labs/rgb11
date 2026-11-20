@@ -1,4 +1,4 @@
-// Differential conversion of frozen V0 inputs using the official rc1 legacy API.
+// Differential conversion of frozen V0 inputs using the official rc2 legacy API.
 use std::{env,fs,path::PathBuf};
 use armor::{AsciiArmor,ArmorHeader,ArmorParseError};
 use rgbstd::containers::{FileContent,ConsignmentExt};
@@ -42,12 +42,13 @@ fn main(){
         let result=new.clone().validate(&rules,&NoWitness,&cfg);
         assert_eq!(result.is_ok(),expected,"legacy {name}: {result:?}");
         new.save_file(output.join(format!("{name}-converted.rgb"))).unwrap();
-        rows.push(serde_json::json!({"name":name,"contractId":id.to_string(),"schemaId":schema.to_string(),"payloadHex":hex(&bytes(&new)),"validUnderRC1":result.is_ok(),"error":result.err().map(|e|format!("{e:?}"))}));
+        rows.push(serde_json::json!({"name":name,"contractId":id.to_string(),"schemaId":schema.to_string(),"payloadHex":hex(&bytes(&new)),"validUnderRC2":result.is_ok(),"error":result.err().map(|e|format!("{e:?}"))}));
     }
     let raw=Raw::from_ascii_armored_str(&fs::read_to_string(input.join("nia-transfer.rgba")).unwrap()).unwrap().0;
     let old=TransferV0::strict_read(StreamReader::new::<16777216>(raw.as_slice())).unwrap();assert_eq!(bytes(&old),raw);
     let id=old.contract_id();let new=old.into_v1(None).unwrap();assert_eq!(new.contract_id(),id);
     new.save_file(output.join("nia-transfer-converted.rgb")).unwrap();
+    fs::write(output.parent().unwrap().join("nia-transfer.rgba"), new.to_ascii_armored_string()).unwrap();
     rows.push(serde_json::json!({"name":"nia-transfer","contractId":id.to_string(),"payloadHex":hex(&bytes(&new)),"scope":"format conversion only; independent witness validation performed separately"}));
     fs::write(output.join("conversion.json"),serde_json::to_vec_pretty(&rows).unwrap()).unwrap();
 }
