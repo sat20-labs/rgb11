@@ -1,16 +1,46 @@
-# RGB11 官方互操作与外部验收（历史记录）
+# RGB11 官方互操作与外部验收
 
 当前 Go 库基线为 **0.11.2-rc.2**，本轮命令、离线验证结果和 SDK/PWA 验收边界见
 [`RC2_ALIGNMENT.md`](./RC2_ALIGNMENT.md)。上一版 Go 库结果见 [`RC1_ALIGNMENT.md`](./RC1_ALIGNMENT.md)。
-以下记录覆盖此前的 0.11.1、rc.11 和 alpha.3 版本。
 
-历史目标一使用三层门禁，避免把“本项目内部互通”误认为 RGB 官方互操作。
+## 当前钱包互操作基线
 
-## 0.11.1 正式版升级（2026-09-24）
+外部收发对端统一使用 RGB Protocol 的 **`rgb-cmd 0.11.2-rc.2`**，二进制名为 `rgb`。
+当前冻结源码为 `rgb-protocol/rgb-api` 的 `b36b4e9618b5f7f9c491b763a44af2c790c47ce8`。
+先在 **Bitcoin Regtest** 完成 NIA 双向收发，再按需用同一版本在 **Testnet4** 抽样。
+升级 SDK 的 RGB 协议版本时，同步核对 CLI 及其锁定依赖。 [官方发布页](https://github.com/rgb-protocol/rgb-api/releases/tag/0.11.2-rc.2)
+
+将工具安装到本轮私有目录，核对实际运行的版本。`cargo install` 默认使用 release 构建。
+
+```sh
+RGB_CLI_DIR=$(mktemp -d)
+cargo install rgb-cmd --version '=0.11.2-rc.2' --locked --root "$RGB_CLI_DIR"
+"$RGB_CLI_DIR/bin/rgb" --version
+```
+
+每轮分别记录 CLI 版本和二进制 SHA-256、PWA 实际加载的 SDK/WASM、Schema ID、Bitcoin 网络和索引端点。CLI 使用独立钱包与 `--data-dir`，Regtest 接同一条本地链的 Esplora 或 Electrum，Testnet4 显式指定 `--network testnet4` 和该网索引端点。CLI 编排 RGB 转移并输出 PSBT，由测试钱包的外部签名器签名。
+
+在 `rgb11` 仓库根目录导入并核对 NIA Schema。
+
+```sh
+"$RGB_CLI_DIR/bin/rgb" --network regtest --data-dir "$RGB_CLI_DIR/stock" \
+  import testvectors/rc2/schemas/nia.rgb
+"$RGB_CLI_DIR/bin/rgb" --network regtest --data-dir "$RGB_CLI_DIR/stock" schemata
+```
+
+先导入官方 RC2 NIA Schema，确认两端可用的纯 BTC 手续费和承载资产的 UTXO。用标准发票和二进制 consignment 双向交换。每一腿都核对合约、收款方验证、广播、Bitcoin 确认、双方可用余额及找零。PWA 广播前的回执、页面入口和两种发行来源的验收步骤见 [PWA 第三方互操作指引](https://github.com/sat20-labs/sat20wallet/blob/main/pwa/docs/rgb11-third-party-interoperability.md)。Rust/Go 差分和 CLI/Go 文件读取分别记录。完整双向链上结果仍待执行。
+
+当前已实测 CLI 可在 Regtest 导入 NIA Schema 并读取 Go 生成的 V1 合约，也能在 Testnet4 创建钱包和生成 Go 可解析的 witness 发票。`invoice` 请用 `--address-based`、`--assignment-name` 等长参数。普通调试构建会因重复 `-a` 触发参数断言。独立检查 Schema 导入时用 `import` 加 `schemata`，`inspect` 对 Schema 文件的 YAML 输出可能失败。
+
+## 历史记录
+
+以下记录覆盖此前的 0.11.1、rc.11 和 alpha.3。历史工具与步骤用于复核当时的证据。
+
+### 0.11.1 正式版升级（2026-09-24）
 
 当时协议基线固定为 `rgb-consensus`、`rgb-ops`、`rgb-invoicing`、`rgb-psbt-utils`、
 `rgb-schemas` 的 `0.11.1` 正式版，以及 Strict Encoding / Strict Types `1.0.4`。
-旧版本的精确来源见本文件记录及 Git 历史；当前 manifest 已切换为 rc.1。下面 2026-07-19 的
+旧版本的精确来源见本文件记录及 Git 历史。下面 2026-07-19 的
 `rgb-lib 0.3.0-beta.7` 双向钱包转账记录仍是 rc.11 历史互操作证据，
 不代表已经用正式版 `rgb-lib` 钱包重新广播交易。
 
@@ -26,16 +56,16 @@ Go 生成的 regtest Contract、Transfer 与 Invoice 由正式版 Rust parser
 `rgb11-go-0.11.1+sat20.1`；恢复旧 `rgb11-go-0.11.1-rc.11+sat20.1` 快照后，
 新写入统一使用正式版 build ID。
 
-## 推荐的外部钱包与工具
+### 当时使用的外部钱包与工具
 
 1. **官方 `RGB-Tools/rgb-lib`**：实际 RGB 钱包互操作端固定为 commit `538f2abaa67d7ce96be32d94092e8f1b9e3ea38e`（`0.3.0-beta.7`，RGB `0.11.1-rc.11`）。`reference/rgb-lib-wallet` 只提供薄 CLI，钱包状态、签名、Esplora 同步、Consignment 验证和余额均由上游库完成。
 2. **RGB 官方 `rgb` 命令行钱包**：用于核对官方命令面和钱包派生。manifest 冻结的 `v0.11.1-alpha.3` 使用 RGB alpha.3 crates，不能代替 rc.11 parser 或 rc.11 钱包接收端。
 3. **Bitlight Wallet CLI regtest 环境**：作为真实 Bitcoin carrier 端到端环境。RGB 官方集成页明确给出了 Bitlight 本地 regtest、Alice/Bob BDK wallet CLI service，以及 Esplora API `http://localhost:3002`；它提供 Bitcoin 链、签名广播和浏览器二级查证，RGB 钱包语义由上面的官方 `rgb-lib` 承担。
 4. MyCitadel、BitMask、Iris 可保留人工兼容观察，但当前不作为目标一发布门禁：官方钱包页提示现有 GUI 钱包未全部更新到现代 RGB v0.11。
 
-## 自动门禁
+### 当时的自动门禁
 
-### 1. 冻结版本的 Rust/Go 差分
+#### 1. 冻结版本的 Rust/Go 差分
 
 ```bash
 cd /Users/yingfeng/github/rgb11
@@ -96,7 +126,7 @@ node reference/check_official_cli.mjs \
 官方 fixture 和 Go 构造的 rc.11 fixture 都返回 `invalid file data`。正式版发布门禁
 由上一节的 `0.11.1` 官方 Rust parser 完成。
 
-### 本地一次性 regtest 实测（2026-10-09）
+#### 本地一次性 regtest 实测（2026-10-09）
 
 本次使用本地 Bitcoin Core `28.1` 和原生 Blockstream/electrs
 `dd09701e84dc88a2c58a1365f798222b66e13772`，服务仅绑定 loopback；
@@ -127,7 +157,7 @@ transaction info，并增加已复现问题的失败/通过回归。所有 Bitco
 临时链服务已停止，链数据、钱包与日志保留。此处钱包证据仍是冻结的
 `rgb-lib 0.3.0-beta.7 / rc.11`，正式版 `0.11.1` 的协议验证由前述 Rust 门禁承担。
 
-### 103 实测记录（2026-07-19）
+#### 103 实测记录（2026-07-19）
 
 - `bitlightlabs/bitlight-local-env` 固定在 `349260b9ec4ab9ecd5f3fb630b09349428e15a4d`，
   Alice/Bob、bitcoind、Esplora 正常运行；host 只在 loopback 暴露 `3002/5002`。
@@ -156,7 +186,7 @@ transaction info，并增加已复现问题的失败/通过回归。所有 Bitco
   `/data1/rgb11-regtest/runs/20260719-rc11-bidirectional-final/evidence/`：
   `bidirectional-summary.json`、两份 `browser-*.json`、测试日志和 `SHA256SUMS`。
 
-### 2. 浏览器二级验证
+#### 2. 浏览器二级验证
 
 先启动 RGB 官方集成页认可的 Bitlight regtest 环境，然后执行：
 
@@ -174,7 +204,7 @@ go run ./cmd/rgb11-browser-check \
 RGB 资产余额或共识权威。远程 endpoint 必须使用 HTTPS；manifest 中仅允许 loopback
 HTTP 的本地 Bitlight regtest。
 
-## rc.11 钱包文件交换门禁
+### rc.11 钱包文件交换门禁
 
 使用与 rc.11 wire format 匹配的官方 `rgb-lib`，按官方 Transfer 工作流完成两条方向相反的
 真实文件交换；alpha.3 CLI 不得用于宣称 rc.11 文件验收通过。103 已完成前四项和双方
@@ -194,7 +224,7 @@ SAT20 的 `/tmp` Relay/ACK 是传输适配层，不写入 RGB Consignment 共识
 交换 Consignment；接收方确认接受后，由用户执行 `broadcastRGB11OutOfBand` 对应的手动确认，
 不得伪造 SAT20 wallet-signed ACK。
 
-## 首版明确边界
+### 首版明确边界
 
 - RBF replacement API 延后：冻结的 `rgb-lib 0.3.0-beta.7` 未发现可直接移植的 fee-bump/replacement 实现；当前仅保留交易序列兼容性，不对外声明 RBF 功能完成。
 - 批量发送已实现为官方模型可表达的“同一资产、多 witness Invoice、一个 Bitcoin transaction、一个 Consignment、逐接收者 ACK”；多资产批量和 blind batch 延后。

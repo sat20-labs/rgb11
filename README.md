@@ -10,6 +10,7 @@
 - 协议目标：精确 RGB `0.11.2-rc.2`；
 - 共识、operations、invoicing、schema、PSBT/API 冻结基线：`0.11.2-rc.2`；
 - 当前协议 oracle：`reference/rust/Cargo.lock` 锁定的官方 rc.2 发布 crates；
+- 当前外部钱包对端为官方 `rgb-cmd 0.11.2-rc.2`，先在 Regtest 验收，按需抽样 Testnet4。 [互操作测试指引](./OFFICIAL_INTEROP.md#当前钱包互操作基线)
 - 历史钱包互操作 oracle：`RGB-Tools/rgb-lib 0.3.0-beta.7`，不作为本轮 rc.2 链上验证；
 - Strict Encoding / Strict Types / ASCII armor：`1.0.6`；
 - RGB `0.12` 不属于 `rgb11` 的兼容升级，未来必须使用独立 `rgb12` 协议空间。

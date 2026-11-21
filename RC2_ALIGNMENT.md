@@ -24,6 +24,6 @@
 
 ## 下游验收
 
-SDK/PWA 切换到本版本时，需要更新直接读取 `terminals` 的路径并以新的 V1 数据验证收发。真实钱包双向转账和 BFA 的 Signet/EVM bridge 仍待独立验收。BFA 样例使用模拟的 Bitcoin 和外链证据。官方在本发布版本仍将 IFA、PFA、BFA 标为试验用途。 [官方 Schema 目录](https://github.com/rgb-protocol/rgb-schemas/blob/9ae0f35aee3b572ae47320e7d0300c2719749c74/README.md)
+SDK/PWA 切换到本版本时，需要更新直接读取 `terminals` 的路径并以新的 V1 数据验证收发。钱包双向收发统一以官方 `rgb-cmd 0.11.2-rc.2` 为对端，先做 Regtest 验收。完整双向收发和 BFA 的 Signet/EVM bridge 均待独立验收。BFA 样例使用模拟的 Bitcoin 和外链证据。官方在本发布版本仍将 IFA、PFA、BFA 标为试验用途。 [钱包互操作指引](./OFFICIAL_INTEROP.md#当前钱包互操作基线) · [官方 Schema 目录](https://github.com/rgb-protocol/rgb-schemas/blob/9ae0f35aee3b572ae47320e7d0300c2719749c74/README.md)
 
 下次升级先固定上游 tag、commit 和发布包 SHA256，再按源码差异修改 Go，并用同版本 Rust 重新导出 Schema、TypeLib 和向量。全仓 Go 回归、官方向量、完整验证差分分别执行。差分通过后再更新冻结的预期结果。 [参考工具及命令](./reference/README.md)
