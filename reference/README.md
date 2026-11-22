@@ -14,15 +14,14 @@ cargo run -j1 \
   --bin rgb11-reference
 ```
 
-运行冻结 oracle 门禁（校验全部 77 个 Rust 输出的 canonical digest，并逐项
-比较 Go 测试直接使用的 47 个差分向量）：
+冻结 oracle 门禁核对完整的 83 个 Rust 输出、Go 测试直接使用的 53 个向量，以及上游清单和验证摘要中的数量与 SHA256。
 
 ```bash
 node reference/check_vectors.mjs
 ```
 
 当前 canonical SHA256 为
-`d80bbaac8ba8dfe67f913f8e4bcec103153650bd9c598ecbebacfd6fced48437`。
+`eba48266800885a6b21db142eed5a8a3be0de9e8739b380899ed205dfae74320`。
 
 完整 Transfer / Contract / Invoice 与 52 案官方验证另行运行：
 
@@ -31,6 +30,5 @@ node reference/check_interop.mjs
 go test -p=1 ./... -count=1
 ```
 
-终端日志在 stderr，最终结构化结果是 stdout 的完整 JSON；汇总器必须分别读取，
-不能把缺少 stdout 文本前缀误报成官方测试失败。只有官方门禁通过后才可更新独立 rc.2 golden。
+终端日志在 stderr，最终结构化结果是 stdout 的完整 JSON，汇总器分别读取。更新向量时先核对锁定 crate 的输出差异，再从同一份输出同步 `oracle.json`、`core.json`、上游清单和验证摘要，并重跑门禁。
 本目录中的 `rgb-lib-wallet` 仍是 rc.11 历史钱包工具，不是当前 rc.2 真实链上验证结果。

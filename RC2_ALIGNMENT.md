@@ -6,6 +6,8 @@
 
 - V1 Consignment 的严格编码和 ID 移除 `terminals`。领取方按 secret seal 或已揭示的 outpoint 查找分配，并可用 bundle input map 确认哪些 Opout 已被消耗。V0 转换遵循官方 `into_v1`，丢弃旧 terminals。两版 V1 的线格式不同。
 - 交易构造按官方 `BuilderSeal` 顺序排列分配。同一 seal 可有多条分配，顺序按原输入保留。合并同一 bundle 的补充披露时，父操作排在子操作之前。Go 历史图在同一操作的输出之间共享输入边。
+- 多合约 MPC 按官方 `0.11.2-rc.2` 生成一个 Bitcoin 承诺，并按合约生成 MerkleProof。`NewMPCTreeWithEntropy` 可用 PSBT 中的 entropy 复算承诺。构树前按调用方给出的上限检查完整 MerkleBlock 的编码大小。SDK 使用其 PSBT 读取上限 4,000,000 字节。
+- MPC 构树和证明校验使用同一套官方槽位计算。`cofactor` 达到树宽时，取模除数为 1。Rust 锁定向量覆盖双合约槽位碰撞、承诺、完整 MerkleBlock 和两份合约证明，并核对 `cofactor` 等于及超过树宽时的证明。
 - IFA、BFA、PFA 使用新 Schema ID，NIA、CFA、UDA 的 Schema ID 不变。IFA 通胀权和链接权有独立转移类型，IFA 和 BFA 的销毁按完整分配核对。PFA 使用发布版的脚本和签名规则。
 - BFA 的 `LockClaim` 将 mint 操作与 Bitcoin 见证交易绑定。外链 resolver 按 genesis 中的 bridge、`LockID`、金额及排他的 `BeforeBlock` 确认锁定。BFA 的 ticker、名称和精度从独立的 genesis 全局字段读取。
 - 参考版本包含 Strict Encoding、Strict Types、ASCII Armor `1.0.6`。运行时的 TypeLib、Schema 和发行模板由官方 crate 及同版本样例生成。
@@ -15,12 +17,12 @@
 | 门禁 | 结果 |
 | --- | --- |
 | `go test -p=1 ./... -count=1` | 19 个包通过，3 个包无测试文件 |
-| `node reference/check_vectors.mjs` | 77 个 Rust 输出和 47 个 Go 直接差分向量通过 |
+| `node reference/check_vectors.mjs` | 83 个 Rust 输出和 53 个 Go 直接差分向量通过 |
 | `node reference/check_interop.mjs` | 52 案通过，含 13 个有效、31 个无效、8 个见证证据错误 |
 | 官方发布包的六套 SchemaDefinition | 导出结果与官方二进制逐字节一致 |
 | BFA 官方 Rust 构造的 mint → transfer 样例 | Go 与 Rust 验证了有效历史及错误金额、错误见证、链和区块边界等反例 |
 
-可解析的 Consignment 严格字节与 Rust 输出一致。两边还核对了 Transfer ID、Contract ID、Schema ID 和 Invoice 往返编码。冻结向量与校验和见 [测试数据](./testvectors/rc2/provenance.json)、[验证用例](./testvectors/rc2/validation-cases.json) 和 [差分结果摘要](./testvectors/rc2/validation-provenance.json)。
+可解析的 Consignment 严格字节与 Rust 输出一致。两边还核对了 Transfer ID、Contract ID、Schema ID 和 Invoice 往返编码。测试数据和校验和见 [完整 Rust 向量](./testvectors/rc2/oracle.json)、[数据来源](./testvectors/rc2/provenance.json)、[验证用例](./testvectors/rc2/validation-cases.json) 和 [差分结果摘要](./testvectors/rc2/validation-provenance.json)。
 
 ## 下游验收
 

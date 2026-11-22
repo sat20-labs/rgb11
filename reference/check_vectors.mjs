@@ -1,3 +1,4 @@
+import { deepStrictEqual } from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -24,8 +25,9 @@ if (run.status !== 0) {
   process.exit(run.status ?? 1)
 }
 
+const readJSON = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
 const oracle = JSON.parse(run.stdout)
-const fixture = JSON.parse(readFileSync(new URL('../testvectors/rc2/core.json', import.meta.url), 'utf8'))
+const fixture = readJSON('../testvectors/rc2/core.json')
 const canonical = JSON.stringify(oracle)
 const digest = createHash('sha256').update(canonical).digest('hex')
 
@@ -35,15 +37,27 @@ if (Object.keys(oracle).length !== fixture.oracle_vector_count) {
 if (digest !== fixture.oracle_canonical_sha256) {
   throw new Error(`Rust oracle digest ${digest}, expected ${fixture.oracle_canonical_sha256}`)
 }
+if (canonical !== JSON.stringify(readJSON('../testvectors/rc2/oracle.json'))) {
+  throw new Error('frozen oracle.json differs from the Rust oracle')
+}
 for (const [key, expected] of Object.entries(fixture.vectors)) {
   if (oracle[key] !== expected) {
     throw new Error(`Rust oracle mismatch for ${key}`)
   }
 }
 
-console.log(JSON.stringify({
+const result = {
   status: 'ok',
   oracleVectors: Object.keys(oracle).length,
   goDifferentialVectors: Object.keys(fixture.vectors).length,
   oracleCanonicalSHA256: digest,
-}, null, 2))
+}
+const gate = readJSON('../UPSTREAM_MANIFEST.json').differential_gate
+deepStrictEqual(
+  [gate.rust_oracle_vectors, gate.go_direct_vectors, gate.canonical_sha256],
+  [result.oracleVectors, result.goDifferentialVectors, result.oracleCanonicalSHA256],
+  'UPSTREAM_MANIFEST.json differential_gate is out of date',
+)
+const provenance = readJSON('../testvectors/rc2/validation-provenance.json')
+deepStrictEqual(provenance.vector_result, result, 'validation-provenance.json vector_result is out of date')
+console.log(JSON.stringify(result, null, 2))

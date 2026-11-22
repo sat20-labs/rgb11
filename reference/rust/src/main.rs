@@ -223,6 +223,34 @@ fn main() {
 	}
     let mut vectors = BTreeMap::<&str, String>::new();
 
+    let first = mpc::ProtocolId::from([1u8; 32]);
+    let second = mpc::ProtocolId::from([9u8; 32]);
+    let message_a = mpc::Message::from([0xAA; 32]);
+    let mut output = bitcoin::psbt::Output::default();
+    output.set_mpc_entropy(0x1122334455667788).unwrap();
+    output.set_mpc_message(first, message_a).unwrap();
+    output.set_mpc_message(second, mpc::Message::from([0xBB; 32])).unwrap();
+    let (commitment, block) = output.mpc_commit().expect("commit both messages");
+    let first_proof = block.to_merkle_proof(first).unwrap();
+    vectors.insert("mpc_multi_commitment", hex(commitment.as_slice()));
+    vectors.insert("mpc_multi_block", strict_hex(&block));
+    vectors.insert("mpc_multi_first_proof", strict_hex(&first_proof));
+    vectors.insert("mpc_multi_second_proof", strict_hex(&block.to_merkle_proof(second).unwrap()));
+
+    for (key, cofactor) in [
+        ("mpc_cofactor_equals_width", 8),
+        ("mpc_cofactor_exceeds_width", 9),
+    ] {
+        let proof: mpc::MerkleProof = serde_json::from_value(serde_json::json!({
+            "pos": 0, "cofactor": cofactor, "path": first_proof.as_path(),
+        }))
+        .expect("decode MPC proof");
+        let commitment = proof
+            .convolve(first, message_a)
+            .expect("convolve cofactor edge case");
+        vectors.insert(key, hex(commitment.as_slice()));
+    }
+
     let contract = ContractId::from_str(
         "rgb:Ar4ouaLv-b7f7Dc_-z5EMvtu-FA5KNh1-nlae~jk-8xMBo7E",
     )

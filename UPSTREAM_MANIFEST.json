@@ -18,9 +18,9 @@
   "wallet_batch_scope": "single-contract-multi-witness-recipient",
   "rbf_replacement_scope": "deferred-no-frozen-upstream-implementation",
   "differential_gate": {
-    "rust_oracle_vectors": 77,
-    "go_direct_vectors": 47,
-    "canonical_sha256": "d80bbaac8ba8dfe67f913f8e4bcec103153650bd9c598ecbebacfd6fced48437",
+    "rust_oracle_vectors": 83,
+    "go_direct_vectors": 53,
+    "canonical_sha256": "eba48266800885a6b21db142eed5a8a3be0de9e8739b380899ed205dfae74320",
     "full_validation_cases": 52,
     "frozen_validation_corpus": "testvectors/rc2/validation-cases.json"
   },
@@ -245,6 +245,37 @@
     "live_rc2_signet_usdt_bridge_validated": false
   },
   "rc2_alignment_sources": [
+    {
+      "upstream_file": "rgb-consensus/src/commit_verify/mpc/tree.rs",
+      "sha256": "6b780ec1dd0532795a4c36a584f3012e031215ad59f7fa2bec18ac2e292acb81",
+      "go_files": [
+        "anchors/mpc.go",
+        "anchors/mpc_tree.go"
+      ]
+    },
+    {
+      "upstream_file": "rgb-consensus/src/commit_verify/mpc/block.rs",
+      "sha256": "4fe30fb028518c80c69ba14cd2eccc360fe2c6528b9f29800ae7f9acf087778d",
+      "go_files": [
+        "anchors/mpc.go",
+        "anchors/mpc_tree.go"
+      ]
+    },
+    {
+      "upstream_file": "rgb-consensus/src/commit_verify/mpc/atoms.rs",
+      "sha256": "64f38ef9c269f841ffb07c143ce284a6ada2e04a8b25faa06878afd1fb501eed",
+      "go_files": [
+        "anchors/mpc.go",
+        "anchors/mpc_tree.go"
+      ]
+    },
+    {
+      "upstream_file": "rgb-api/psbt/src/lib.rs",
+      "sha256": "6360cf5f7ea13e071eceb87c5c6658bcd355c7ffaff1cfd66df1c788650998b1",
+      "go_files": [
+        "anchors/mpc_tree.go"
+      ]
+    },
     {
       "upstream_file": "rgb-ops/src/containers/consignment.rs",
       "go_files": [
