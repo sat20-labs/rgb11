@@ -1,8 +1,8 @@
 # Official rgb-lib regtest wallet harness
 
 This small CLI pins the official [`RGB-Tools/rgb-lib`](https://github.com/RGB-Tools/rgb-lib)
-source at commit `538f2abaa67d7ce96be32d94092e8f1b9e3ea38e`
-(`0.3.0-beta.7`, RGB `0.11.1-rc.11`). It is only an interoperability
+source at commit `4d87b372df4bb7544e62a8caea837ef833a3c6d5`
+(`0.3.0-beta.7` development branch, RGB `0.11.2-rc.2`). It is an interoperability
 harness: asset issuance, wallet state, transaction construction, signing,
 Esplora synchronization and strict-consignment validation are all performed by
 the upstream library.
@@ -19,9 +19,14 @@ Each wallet data directory contains `interop-keys.json` with test-only private
 key material. The file is created with mode `0600`; never reuse these wallets
 outside an isolated regtest.
 
-Run `cargo run --release -- <command> ...`. The available commands are visible
+Run `cargo run --locked --release -- <command> ...`. The available commands are visible
 in `src/main.rs`; the automated 103 runner invokes them with the local Esplora
 URL.
+
+When SAT20 adopts a new RGB protocol version, update the upstream revision and
+protocol dependencies here, regenerate `Cargo.lock`, and rerun the SDK NIA
+bidirectional Regtest. Record the upstream revision, both confirmations, and
+the three wallet balances before advancing the interoperability baseline.
 
 The Wallet SDK live gate is build-tagged so ordinary unit tests stay offline:
 

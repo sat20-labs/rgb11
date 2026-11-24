@@ -32,6 +32,10 @@ cargo install rgb-cmd --version '=0.11.2-rc.2' --locked --root "$RGB_CLI_DIR"
 
 当前已实测 CLI 可在 Regtest 导入 NIA Schema 并读取 Go 生成的 V1 合约，也能在 Testnet4 创建钱包和生成 Go 可解析的 witness 发票。`invoice` 请用 `--address-based`、`--assignment-name` 等长参数。普通调试构建会因重复 `-a` 触发参数断言。独立检查 Schema 导入时用 `import` 加 `schemata`，`inspect` 对 Schema 文件的 YAML 输出可能失败。
 
+SDK 的独立双向门禁使用 `rgb-lib-wallet-interop`，由上游 `rgb-lib` 完成发行、签名及收发。当前工具固定为上游提交 `4d87b372df4bb7544e62a8caea837ef833a3c6d5`，依赖 RGB `0.11.2-rc.2`。确定新 RGB 版本时，同步更新工具的上游提交、依赖和锁文件，并在 Regtest 重跑 NIA 双向收发。 [SDK 测试入口和环境](./reference/rgb-lib-wallet/README.md#official-rgb-lib-regtest-wallet-harness)
+
+2026-11-24，`TestRGB11RegtestOfficialBidirectional` 使用该工具在 Bitcoin Core 31.3 Regtest 上完成 NIA 双向收发。Alice 向 SDK 发 50 枚，SDK 向 Bob 发 20 枚，Bitcoin Core 确认高度分别为 209 和 210。重启后 Alice、SDK、Bob 的余额分别为 950、30、20 枚。
+
 ## 历史记录
 
 以下记录覆盖此前的 0.11.1、rc.11 和 alpha.3。历史工具与步骤用于复核当时的证据。

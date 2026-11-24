@@ -7,15 +7,15 @@ use std::{
 
 use armor::AsciiArmor;
 use rgb_lib::{
-    AssetSchema, Assignment, BitcoinNetwork, ConsignmentExt, FileContent, RgbTransfer,
+    AssetSchema, Assignment, BitcoinNetwork, ConsignmentExt, Encryption, FileContent, RgbTransfer,
     keys::{Keys, WitnessVersion, generate_keys},
     wallet::{
-        DatabaseType, Online, OnlineOptions, Recipient, RecipientInfo, RecipientType,
-        RgbWalletOpsOffline, RgbWalletOpsOnline, SinglesigKeys, SyncKeychain, SyncOptions,
-        SyncStrategy, Wallet, WalletData, WitnessData,
+        AssetFilter, DatabaseType, IndexerConfig, Online, OnlineOptions, Recipient, RecipientInfo,
+        RecipientType, RgbWalletOpsOffline, RgbWalletOpsOnline, SinglesigKeys, SyncKeychain,
+        SyncOptions, SyncStrategy, TransferScope, Wallet, WalletData, WitnessData,
     },
 };
-use rgbstd::containers::Contract;
+use rgbstd::containers::ValidContract;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
@@ -59,9 +59,14 @@ fn load_wallet(data_dir: &Path) -> Result<(Wallet, WalletState), DynError> {
 
 fn go_online(wallet: &mut Wallet, esplora_url: &str) -> Result<Online, DynError> {
     Ok(wallet.go_online(OnlineOptions {
-        indexer_url: esplora_url.to_owned(),
+        indexer_config: IndexerConfig::Esplora {
+            url: esplora_url.to_owned(),
+        },
         skip_consistency_check: false,
         vanilla_sync_lookback: 20,
+        failed_witness_receive_grace_secs: 0,
+        proxy_auth_keys: HashMap::new(),
+        evm_chains: HashMap::new(),
     })?)
 }
 
@@ -171,7 +176,7 @@ fn main() -> Result<(), DynError> {
             let output = PathBuf::from(arg(&args, 4, "armor-output")?);
             let (wallet, _) = load_wallet(&data_dir)?;
             let contract_path = wallet.get_wallet_dir().join("assets").join(&asset_id);
-            let contract = Contract::load_file(&contract_path)?;
+            let contract = ValidContract::load_file(&contract_path)?.into_consignment();
             fs::write(&output, contract.to_ascii_armored_string())?;
             println!(
                 "{}",
@@ -202,6 +207,7 @@ fn main() -> Result<(), DynError> {
                     database_type: DatabaseType::Sqlite,
                     max_allocations_per_utxo: 5,
                     supported_schemas: vec![AssetSchema::Nia, AssetSchema::Ifa, AssetSchema::Uda],
+                    allow_reckless_schemas: false,
                 },
                 SinglesigKeys::from_keys(&keys, None),
             )?;
@@ -283,6 +289,9 @@ fn main() -> Result<(), DynError> {
                 vec![amount_arg(&args, 5)?],
                 vec![amount_arg(&args, 6)?],
                 None,
+                false,
+                None,
+                false,
             )?;
             println!("{}", serde_json::to_string(&asset)?);
         }
@@ -303,11 +312,13 @@ fn main() -> Result<(), DynError> {
             let assignment = assignment_arg(&args, 4, 5)?;
             let (mut wallet, _) = load_wallet(&data_dir)?;
             let receive = wallet.witness_receive(
+                None,
                 (asset_id != "-").then_some(asset_id),
                 assignment,
                 expiry(),
                 vec![],
                 1,
+                None,
             )?;
             println!("{}", serde_json::to_string(&receive)?);
         }
@@ -330,12 +341,15 @@ fn main() -> Result<(), DynError> {
                     witness_data,
                     assignment,
                     transport_endpoints: vec![],
+                    public_key: None,
+                    encryption: Encryption::Unsupported,
+                    expiration_timestamp: None,
                 }],
             )]);
             let (mut wallet, _) = load_wallet(&data_dir)?;
             let online = go_online(&mut wallet, &esplora)?;
             full_sync(&mut wallet, online)?;
-            let operation = wallet.send(online, recipient_map, donation, 2, 1, expiry())?;
+            let operation = wallet.send(online, recipient_map, donation, 2, 1, expiry(), None)?;
             let consignment = wallet
                 .get_send_consignment_path(&asset_id, &operation.txid)
                 .to_string_lossy()
@@ -390,11 +404,14 @@ fn main() -> Result<(), DynError> {
         "transfers" => {
             let asset_id = arg(&args, 3, "asset-id or -")?;
             let (wallet, _) = load_wallet(&data_dir)?;
+            let asset_filter = if asset_id == "-" {
+                AssetFilter::AnyOrNone
+            } else {
+                AssetFilter::Id(asset_id)
+            };
             println!(
                 "{}",
-                serde_json::to_string(
-                    &wallet.list_transfers((asset_id != "-").then_some(asset_id))?
-                )?
+                serde_json::to_string(&wallet.list_transfers(asset_filter, TransferScope::All)?)?
             );
         }
         _ => return Err(format!("unsupported command: {command}").into()),
