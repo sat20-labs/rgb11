@@ -1,0 +1,17 @@
+{
+  "chain": "regtest",
+  "blocks": 109,
+  "headers": 109,
+  "bestblockhash": "2fc029c60e50636f27ece11b25d0121890f1fc8ce5b0995a688074fa17cde71f",
+  "bits": "207fffff",
+  "target": "7fffff0000000000000000000000000000000000000000000000000000000000",
+  "difficulty": 4.656542373906925e-10,
+  "time": 1797094016,
+  "mediantime": 1797093923,
+  "verificationprogress": 1,
+  "initialblockdownload": false,
+  "chainwork": "00000000000000000000000000000000000000000000000000000000000000dc",
+  "size_on_disk": 34271,
+  "pruned": false,
+  "warnings": []
+}

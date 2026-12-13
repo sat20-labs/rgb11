@@ -11,6 +11,10 @@ import (
 // V1 drops the legacy terminals, schema, types and scripts.
 // V0 txid-only witnesses require independent Bitcoin resolution.
 func UpgradeV0(value strict_types.Value, resolver BitcoinResolver) (strict_types.Value, error) {
+	return upgradeV0(value, resolver, false)
+}
+
+func upgradeV0(value strict_types.Value, resolver BitcoinResolver, versionsChecked bool) (strict_types.Value, error) {
 	value = value.Clone()
 	version, ok := value.Field("version")
 	if !ok || version.Unwrap().Kind != strict_types.ValueEnum || version.Unwrap().Tag != 0 {
@@ -26,6 +30,11 @@ func UpgradeV0(value strict_types.Value, resolver BitcoinResolver) (strict_types
 	bundles = bundles.Unwrap()
 	if !genOK || !txOK || !bundleOK || bundles.Kind != strict_types.ValueList {
 		return strict_types.Value{}, ErrContainerType
+	}
+	if !versionsChecked {
+		if err := validateOperationVersions(value); err != nil {
+			return strict_types.Value{}, err
+		}
 	}
 	// The assignment representation changed, but its strict wire layout did not.
 	genesis, err = registry.Decode("RGBCommit", "Genesis", genesis.Encoded)

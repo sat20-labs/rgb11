@@ -2,10 +2,11 @@ package strict_types
 
 import (
 	"bytes"
-	"crypto/sha256"
 	"fmt"
 	"math/big"
 	"strings"
+
+	"github.com/sat20-labs/rgb11/aluvm/library"
 )
 
 type ValueKind uint8
@@ -245,59 +246,51 @@ func compareValue(left, right Value) (int, bool) {
 }
 
 func aluvmLibID(value Value) ([32]byte, bool) {
-	var zero [32]byte
+	lib, ok := value.AluVMLib()
+	if !ok {
+		return [32]byte{}, false
+	}
+	return lib.ID(), true
+}
+
+// AluVMLib adapts a decoded strict AluVM.Lib to the upstream-shaped library
+// type. The segment ordering has already been checked during strict decoding.
+func (value Value) AluVMLib() (library.Lib, bool) {
+	value = value.Unwrap()
 	if len(value.Fields) != 4 || value.Fields[0].Name != "isae" || value.Fields[1].Name != "code" ||
 		value.Fields[2].Name != "data" || value.Fields[3].Name != "libs" {
-		return zero, false
+		return library.Lib{}, false
 	}
-	isaeValue := value.Fields[0].Value.Unwrap()
-	if isaeValue.Kind != ValueSet || len(isaeValue.Items) > 255 {
-		return zero, false
-	}
-	isaeNames := make([]string, 0, len(isaeValue.Items))
-	for _, item := range isaeValue.Items {
-		name, ok := item.TextValue()
-		if !ok {
-			return zero, false
-		}
-		isaeNames = append(isaeNames, name)
-	}
-	isae := []byte(strings.Join(isaeNames, " "))
+	isae := value.Fields[0].Value.Unwrap()
+	libs := value.Fields[3].Value.Unwrap()
 	code, codeOK := value.Fields[1].Value.Bytes()
 	data, dataOK := value.Fields[2].Value.Bytes()
-	libsValue := value.Fields[3].Value.Unwrap()
-	if !codeOK || !dataOK || len(isae) > 255 || len(code) > 65535 || len(data) > 65535 ||
-		libsValue.Kind != ValueSet || len(libsValue.Items) > 255 {
-		return zero, false
+	if !codeOK || !dataOK || len(code) > library.CODE_SEGMENT_MAX_LEN || len(data) > library.DATA_SEGMENT_MAX_LEN ||
+		isae.Kind != ValueSet || len(isae.Items) > library.ISAE_SEGMENT_MAX_COUNT ||
+		libs.Kind != ValueSet || len(libs.Items) > library.LIBS_SEGMENT_MAX_COUNT {
+		return library.Lib{}, false
 	}
-	libs := make([][32]byte, 0, len(libsValue.Items))
-	for _, item := range libsValue.Items {
-		raw, ok := item.Bytes()
-		if !ok || len(raw) != 32 {
-			return zero, false
+	lib := library.Lib{Code: code, Data: data, Isae: make(library.IsaSeg, 0, len(isae.Items)),
+		Libs: make(library.LibSeg, 0, len(libs.Items))}
+	for _, item := range isae.Items {
+		raw, ok := item.TextValue()
+		if !ok {
+			return library.Lib{}, false
 		}
-		var lib [32]byte
-		copy(lib[:], raw)
-		libs = append(libs, lib)
+		name, err := library.ParseIsaName(raw)
+		if err != nil {
+			return library.Lib{}, false
+		}
+		lib.Isae = append(lib.Isae, name)
 	}
-
-	const tag = "urn:ubideco:aluvm:lib:v01#230304"
-	tagHash := sha256.Sum256([]byte(tag))
-	hasher := sha256.New()
-	hasher.Write(tagHash[:])
-	hasher.Write(tagHash[:])
-	hasher.Write([]byte{byte(len(isae))})
-	hasher.Write(isae)
-	hasher.Write([]byte{byte(len(code)), byte(len(code) >> 8)})
-	hasher.Write(code)
-	hasher.Write([]byte{byte(len(data)), byte(len(data) >> 8)})
-	hasher.Write(data)
-	hasher.Write([]byte{byte(len(libs))})
-	for _, lib := range libs {
-		hasher.Write(lib[:])
+	for _, item := range libs.Items {
+		raw, ok := item.Bytes()
+		if !ok || len(raw) != len(library.LibId{}) {
+			return library.Lib{}, false
+		}
+		lib.Libs = append(lib.Libs, library.LibId(raw))
 	}
-	copy(zero[:], hasher.Sum(nil))
-	return zero, true
+	return lib, true
 }
 
 func compareValues(left, right []Value) (int, bool) {

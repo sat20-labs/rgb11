@@ -1,8 +1,8 @@
 {
   "format_version": 1,
-  "generated_at": "2026-11-20T15:54:19+00:00",
-  "target_protocol": "RGB 0.11.2-rc.2",
-  "engine_build_id": "rgb11-go-0.11.2-rc.2+sat20.1",
+  "generated_at": "2026-12-13T02:40:17+00:00",
+  "target_protocol": "RGB 0.11.2-rc.3",
+  "engine_build_id": "rgb11-go-0.11.2-rc.3+sat20.1",
   "legacy_compatible_engine_build_ids": [],
   "wallet_import_validation_scope": [
     "NIA",
@@ -66,94 +66,119 @@
     "crates": [
       {
         "name": "rgb-consensus",
-        "version": "0.11.2-rc.2",
+        "version": "0.11.2-rc.3",
         "repository": "https://github.com/rgb-protocol/rgb-consensus",
-        "commit": "f5a353e84719f0a8c076d0e7a6152222f1feb4e1",
-        "crate_sha256": "450f12427716cce58e2b5ecf2b32a5551d9d90d5a670504ae79cd42ce15a26de",
-        "tag": "0.11.2-rc.2"
-      },
-      {
-        "name": "rgb-invoicing",
-        "version": "0.11.2-rc.2",
-        "repository": "https://github.com/rgb-protocol/rgb-ops",
-        "commit": "a15396db9dee9ed097b770c0b42a2450cbe578c0",
-        "crate_sha256": "536cdbcb88a9503b6810799714f5fa9195c56476b41e9480af8173d11c9f7b33",
-        "tag": "0.11.2-rc.2"
+        "commit": "af951d80890258cbecaafa15bcd81c7c323fe70d",
+        "crate_sha256": "8506cb74da59812395dd70e21eb47800aad0951929ddf3515bb933f009693654",
+        "tag": "0.11.2-rc.3"
       },
       {
         "name": "rgb-ops",
-        "version": "0.11.2-rc.2",
+        "version": "0.11.2-rc.3",
         "repository": "https://github.com/rgb-protocol/rgb-ops",
-        "commit": "a15396db9dee9ed097b770c0b42a2450cbe578c0",
-        "crate_sha256": "33b258717fe6ae3d008f04996d162b10f12e14e287adbbe0bc44dd6d8da20d57",
-        "tag": "0.11.2-rc.2"
+        "commit": "47019e182d2203a9adde37a3632a744de8075d84",
+        "crate_sha256": "d189cd8b1e316256a9d8763bfb1a648cfb058ffbc23d91993b436c6596125a5d",
+        "tag": "0.11.2-rc.3"
+      },
+      {
+        "name": "rgb-invoicing",
+        "version": "0.11.2-rc.3",
+        "repository": "https://github.com/rgb-protocol/rgb-ops",
+        "commit": "47019e182d2203a9adde37a3632a744de8075d84",
+        "crate_sha256": "b9caf7238b7f5437d19bcfaaea387ba15832e9dd1b23a198498dedffff983116",
+        "tag": "0.11.2-rc.3"
+      },
+      {
+        "name": "rgb-api",
+        "version": "0.11.2-rc.3",
+        "repository": "https://github.com/rgb-protocol/rgb-api",
+        "commit": "228058e8ecb60b708626837518211bb166715701",
+        "crate_sha256": "fabb3b91c7384d5a39eb61ed1cbc6a31b7bd10c599308e3fc0ed26eafe4e7a3b",
+        "tag": "0.11.2-rc.3"
+      },
+      {
+        "name": "rgb-cmd",
+        "version": "0.11.2-rc.3",
+        "repository": "https://github.com/rgb-protocol/rgb-api",
+        "commit": "228058e8ecb60b708626837518211bb166715701",
+        "crate_sha256": "684eb18d0e418de3b9ca1f7fec7809f389a90c8398b1b085d0e20f8cc76ee55c",
+        "tag": "0.11.2-rc.3"
       },
       {
         "name": "rgb-psbt-utils",
-        "version": "0.11.2-rc.2",
+        "version": "0.11.2-rc.3",
         "repository": "https://github.com/rgb-protocol/rgb-api",
-        "commit": "b36b4e9618b5f7f9c491b763a44af2c790c47ce8",
-        "crate_sha256": "9e7c47eb29264ed6a3bf47d1f535fee1510df6d74a9d2890d94793759d2ddd34",
-        "tag": "0.11.2-rc.2"
+        "commit": "228058e8ecb60b708626837518211bb166715701",
+        "crate_sha256": "d54b7451ad3b79cfe94cf832ecdd76fa0b1c8637ed892383224b8b4085945cca",
+        "tag": "0.11.2-rc.3"
       },
       {
         "name": "rgb-schemas",
-        "version": "0.11.2-rc.2",
+        "version": "0.11.2-rc.3",
         "repository": "https://github.com/rgb-protocol/rgb-schemas",
-        "commit": "9ae0f35aee3b572ae47320e7d0300c2719749c74",
-        "crate_sha256": "cb7e4f3e7b61939d22f105e4a9f34e3d68a612e995bf69dc71f4355067d2c34c",
-        "tag": "0.11.2-rc.2"
-      },
-      {
-        "name": "rgb-strict-encoding",
-        "version": "1.0.6",
-        "repository": "https://github.com/rgb-protocol/rgb-strict-encoding",
-        "commit": "b8cd17ff56db3f3969ea1de2424b4447938924d5",
-        "crate_sha256": "37ae05007406dbf411ad79debab06ca8e142449f65443d0c9b20f01d11cec593",
-        "tag": "1.0.6"
-      },
-      {
-        "name": "rgb-strict-types",
-        "version": "1.0.6",
-        "repository": "https://github.com/rgb-protocol/rgb-strict-types",
-        "commit": "7ad2a6c3a453920af2c1283864c3159f657c4588",
-        "crate_sha256": "8bac2b3084d65f5c6c5595b4554c2b0156f8d7b71bbabed86b1069f6d2800e49",
-        "tag": "1.0.6"
+        "commit": "e51bc3fffae40410e23111ebc129029b76cb5fd3",
+        "crate_sha256": "6b26d63309a67b593b2b52fc0c2b50ea72a7dd382bdb12eea4bf111cd1f84079",
+        "tag": "0.11.2-rc.3"
       },
       {
         "name": "rgb-aluvm",
-        "version": "0.11.2-rc.2",
+        "version": "0.11.2-rc.3",
         "repository": "https://github.com/rgb-protocol/rgb-aluvm",
-        "commit": "e34e59a9c4d22af1dec5fdbe6a826891e399091e",
-        "crate_sha256": "4b78fedbfaec4a68039a203ec33e8833be53a74c29d57f859bec1733ba50469d",
-        "tag": "0.11.2-rc.2"
+        "commit": "6625d7e33737378f401902dea79145df216971ec",
+        "crate_sha256": "8ab69dea608b9d81f095d213e9d1f1b9c7b170e2c0b78623679b89484c355a50",
+        "tag": "0.11.2-rc.3"
       },
       {
-        "name": "rgb-ascii-armor",
-        "version": "1.0.6",
-        "repository": "https://github.com/rgb-protocol/rgb-ascii-armor",
-        "commit": "bedeb4f1379ce9e71d8505cea348e1e14dffe931",
-        "crate_sha256": "14d91be12a8f72d4b0b0afc4be8ed837649c58229a35ee43fb608c30ade63acd",
-        "tag": "1.0.6"
+        "name": "rgb-strict-encoding",
+        "version": "1.0.7",
+        "repository": "https://github.com/rgb-protocol/rgb-strict-encoding",
+        "commit": "2aec07194b83250f9aab86d7fa35c241cb3d2da4",
+        "crate_sha256": "ed3c8d98c07e3eb070644128d650d3e7600a0f7b4ec126bd32875b58c3a75adf",
+        "tag": "1.0.7"
       },
       {
         "name": "rgb-strict-encoding-derive",
-        "version": "1.0.6",
+        "version": "1.0.7",
         "repository": "https://github.com/rgb-protocol/rgb-strict-encoding",
-        "commit": "b8cd17ff56db3f3969ea1de2424b4447938924d5",
-        "crate_sha256": "c03ab63c54d58c0064505372bc94722a6bfe8e1a79669d693a4c8af322ff9a81",
-        "tag": "1.0.6"
+        "commit": "2aec07194b83250f9aab86d7fa35c241cb3d2da4",
+        "crate_sha256": "207ee7e9050c7253c736b8c181630db80c8b2f065c49f314330451b995b88a44",
+        "tag": "1.0.7"
+      },
+      {
+        "name": "rgb-strict-types",
+        "version": "1.0.7",
+        "repository": "https://github.com/rgb-protocol/rgb-strict-types",
+        "commit": "5ff5caf07948a12282ba3abc27c5201afd95fb25",
+        "crate_sha256": "5edf0b98cbf8da6401715998b3a7ed942b8341aee0dbef89c41d68ace9a51378",
+        "tag": "1.0.7"
+      },
+      {
+        "name": "rgb-ascii-armor",
+        "version": "1.0.7",
+        "repository": "https://github.com/rgb-protocol/rgb-ascii-armor",
+        "commit": "cd88c9a828e4a7d828fdd8245d07af554b2cd79a",
+        "crate_sha256": "8a280fd376f6e9842249313b981c8ade776959a9116a36150f23f100160c0ba3",
+        "tag": "1.0.7"
       }
-    ]
+    ],
+    "official_cli_oracle": {
+      "repository": "https://github.com/rgb-protocol/rgb-api",
+      "tag": "0.11.2-rc.3",
+      "commit": "228058e8ecb60b708626837518211bb166715701",
+      "version": "rgb-cmd 0.11.2-rc.3",
+      "crate_sha256": "684eb18d0e418de3b9ca1f7fec7809f389a90c8398b1b085d0e20f8cc76ee55c",
+      "role": "current independent-library live Regtest NIA validation; historical manual oracle retained separately"
+    }
   },
   "translation": [
     {
-      "upstream_file": "rgb-strict-encoding/rust/src/traits.rs",
+      "upstream_file": "rgb-strict-encoding/rust/src/reader.rs and rust/src/writer.rs",
       "go_files": [
-        "strict_encoding/encoder.go",
-        "strict_encoding/decoder.go"
+        "strict_encoding/reader.go",
+        "strict_encoding/writer.go",
+        "strict_encoding/sat20_adapter.go"
       ],
-      "status": "translated"
+      "status": "translated stream helpers; full Rust trait model not claimed"
     },
     {
       "upstream_file": "rgb-consensus/src/commit_verify/digest.rs",
@@ -179,9 +204,19 @@
     {
       "upstream_file": "rgb-ops/src/containers/consignment.rs",
       "go_files": [
+        "consignment/container.go",
+        "consignment/pending.go",
+        "consignment/validator.go"
+      ],
+      "status": "ordinary V1 local-then-external path; Prepared/History retain SAT20 policy"
+    },
+    {
+      "upstream_file": "rgb-ops/src/containers/file.rs and rgb-ascii-armor/src/lib.rs",
+      "go_files": [
+        "consignment/container.go",
         "consignment/armor.go"
       ],
-      "status": "translated"
+      "status": "standard CON/TFR routing and optional checksum; complete general armor library not claimed"
     }
   ],
   "intentional_divergences": [
@@ -202,8 +237,9 @@
       "reason": "SAT20 does not permanently back up transfer consignments to DKVS blob; sender delivery copies are compacted after all recipients settle while spendable local history is retained"
     }
   ],
-  "engine_build_id_scope": "standalone Go library alignment",
+  "engine_build_id_scope": "standalone Go library alignment; not the SDK/PWA engine version",
   "historical_engine_build_ids": [
+    "rgb11-go-0.11.2-rc.2+sat20.1",
     "rgb11-go-0.11.2-rc.1+sat20.1",
     "rgb11-go-0.11.1+sat20.1",
     "rgb11-go-0.11.1-rc.11+sat20.1"
@@ -237,12 +273,13 @@
       "PFA",
       "BFA"
     ],
-    "bfa_evidence": "official Rust-generated simulated mint-to-transfer history with independent resolver evidence",
+    "bfa_evidence": "official Rust-generated simulated mint/transfer/burn history with simulated independent claim evidence; no real bridge",
     "new_bfa_wallet_mint_burn_entrypoints": false,
-    "spv": "decoded; independent full Bitcoin resolver verification remains required",
+    "spv": "independent resolver remains required; verify inline SPV against a trusted best-chain header when available; full-witness fallback on unsupported headers or invalid/stale proof",
     "evm_reject_list": "location decoded; consumer policy explicitly unsupported, not silently ignored",
     "sdk_pwa_upgrade_performed": false,
-    "live_rc2_signet_usdt_bridge_validated": false
+    "live_rc2_signet_usdt_bridge_validated": false,
+    "live_rc3_signet_usdt_bridge_validated": false
   },
   "rc2_alignment_sources": [
     {
@@ -336,5 +373,21 @@
     "go_test_exit_code": 0,
     "official_interop_exit_code": 0,
     "vectors_exit_code": 0
+  },
+  "rc3_alignment": {
+    "scope": "six fixed canonical schema definitions and scripts; ordinary V1 consignment import and validation",
+    "not_claimed": "arbitrary schema/AluVM/general Rust runtime parity, production readiness, or downstream upgrade",
+    "source_map": "RC3_SOURCE_MAP.md",
+    "evidence_document": "RC3_UPGRADE_PLAN.md",
+    "cargo_lock_path": "reference/rust-rc3/Cargo.lock",
+    "cargo_lock_sha256": "2b3afdee0a7af6105433c9198d42bc11a57e11584556f2e618a5087b569eade6",
+    "tested_pre_metadata_source_candidate_sha256": "3a2361b6bb3121a81d38ff8724a8367862ecee7b369979cd9ac3e1275f1de4ae",
+    "oracle_selector": "RGB11_ORACLE_RELEASE=rc.3",
+    "official_rust_chain_suite_commit": "d0b181c8605cf81b7325f29c808ed08e96caa2c3",
+    "official_rust_chain_suite_cases_passed": 7,
+    "independent_alu_vm_vectors_baseline": 343,
+    "live_interop_scope": "NIA Regtest only",
+    "live_interop_procedure": "reference/live-regtest/README.md",
+    "same_source_live_evidence_sha256": "bd844b1830e482a5a2eedb4dce39721437bfc9246e81958ccb0d7e2dad561d1c"
   }
 }

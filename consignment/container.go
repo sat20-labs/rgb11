@@ -100,9 +100,6 @@ func Decode(raw []byte) (*Container, error) { return DecodeWithResolver(raw, nil
 
 // DecodeWithResolver upgrades official v0 txid-only witnesses using chain evidence.
 func DecodeWithResolver(raw []byte, resolver BitcoinResolver) (*Container, error) {
-	if bytes.Contains(raw, []byte(armorBegin)) {
-		return decodeArmorWithResolver(string(raw), resolver)
-	}
 	payload := raw
 	typeNames := []string{"Consignmenttrue", "Consignmentfalse"}
 	if len(raw) >= 7 && bytes.Equal(raw[:4], []byte{'R', 'G', 'B', 0}) {
@@ -115,6 +112,8 @@ func DecodeWithResolver(raw []byte, resolver BitcoinResolver) (*Container, error
 			return nil, ErrFileMagic
 		}
 		payload = raw[7:]
+	} else if bytes.Contains(raw, []byte(armorBegin)) {
+		return decodeArmorWithResolver(string(raw), resolver)
 	}
 	if len(payload) == 0 || len(payload) > maxArmoredDataSize {
 		return nil, ErrArmorTooLarge
@@ -128,11 +127,15 @@ func DecodeWithResolver(raw []byte, resolver BitcoinResolver) (*Container, error
 	for _, typeName := range typeNames {
 		value, decodeErr = registry.Decode("RGBStd", typeName, payload)
 		if decodeErr == nil {
+			if err := validateOperationVersions(value); err != nil {
+				return nil, err
+			}
 			armored, err := EncodeArmor(value)
 			if err != nil {
 				return nil, err
 			}
-			return decodeArmorWithResolver(armored, resolver)
+			// This armor was just encoded from the already-checked typed value.
+			return decodeArmor(armored, resolver, true)
 		}
 	}
 	return nil, fmt.Errorf("strict decode RGB11 consignment: %w", decodeErr)
@@ -143,6 +146,10 @@ func DecodeArmor(text string) (*Container, error) {
 }
 
 func decodeArmorWithResolver(text string, resolver BitcoinResolver) (*Container, error) {
+	return decodeArmor(text, resolver, false)
+}
+
+func decodeArmor(text string, resolver BitcoinResolver, operationVersionsChecked bool) (*Container, error) {
 	armor, err := ParseArmor(text)
 	if err != nil {
 		return nil, err
@@ -159,6 +166,11 @@ func decodeArmorWithResolver(text string, resolver BitcoinResolver) (*Container,
 	value, err := registry.Decode("RGBStd", typeName, armor.Data)
 	if err != nil {
 		return nil, fmt.Errorf("strict decode RGB11 consignment: %w", err)
+	}
+	if !operationVersionsChecked {
+		if err := validateOperationVersions(value); err != nil {
+			return nil, err
+		}
 	}
 	if err := verifyID(armor.ID, value); err != nil {
 		return nil, err
@@ -201,7 +213,7 @@ func decodeArmorWithResolver(text string, resolver BitcoinResolver) (*Container,
 		return nil, ErrContractMismatch
 	}
 	if version.Unwrap().Tag == 0 {
-		upgraded, err := UpgradeV0(value, resolver)
+		upgraded, err := upgradeV0(value, resolver, true)
 		if err != nil {
 			return nil, err
 		}
@@ -209,7 +221,8 @@ func decodeArmorWithResolver(text string, resolver BitcoinResolver) (*Container,
 		if err != nil {
 			return nil, err
 		}
-		return decodeArmorWithResolver(text, resolver)
+		// V0 conversion preserves these already-checked operation versions.
+		return decodeArmor(text, resolver, true)
 	}
 	definition, err := schemas.StandardDefinition(schemaID)
 	if err != nil {
@@ -221,6 +234,57 @@ func decodeArmorWithResolver(text string, resolver BitcoinResolver) (*Container,
 	}
 	return &Container{Armor: armor, Value: value, ContractID: contractID, SchemaID: schemaID,
 		Definition: definition, StructuralValid: true, GenesisValid: true, GenesisReport: report}, nil
+}
+
+// validateOperationVersions implements the custom Ffv strict decoder in
+// rgb-consensus/src/lib.rs. The generic TypeLib exposes only its u16 tuple;
+// this check belongs to the RGB typed reader, not the shared registry.
+func validateOperationVersions(value strict_types.Value) error {
+	genesis, ok := value.Field("genesis")
+	if !ok {
+		return ErrContainerType
+	}
+	if err := checkOperationVersion(genesis, "genesis"); err != nil {
+		return err
+	}
+	bundles, ok := value.Field("bundles")
+	bundles = bundles.Unwrap()
+	if !ok || bundles.Kind != strict_types.ValueList {
+		return ErrContainerType
+	}
+	for _, witness := range bundles.Items {
+		bundle, ok := witness.Unwrap().Field("bundle")
+		if !ok {
+			return ErrContainerType
+		}
+		known, ok := bundle.Unwrap().Field("knownTransitions")
+		known = known.Unwrap()
+		if !ok || known.Kind != strict_types.ValueList {
+			return ErrContainerType
+		}
+		for _, item := range known.Items {
+			transition, ok := item.Unwrap().Field("transition")
+			if !ok {
+				return ErrContainerType
+			}
+			if err := checkOperationVersion(transition, "transition"); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func checkOperationVersion(value strict_types.Value, kind string) error {
+	field, ok := value.Unwrap().Field("ffv")
+	ffv, isNumber := field.Unwrap().Uint64()
+	if !ok || !isNumber {
+		return fmt.Errorf("%w: invalid %s fast-forward version", ErrContainerVersion, kind)
+	}
+	if ffv != 0 {
+		return fmt.Errorf("%w: %s fast-forward version %d", ErrContainerVersion, kind, ffv)
+	}
+	return nil
 }
 
 func wireRegistry(raw []byte) (*strict_types.Registry, error) {

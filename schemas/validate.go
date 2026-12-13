@@ -1,7 +1,6 @@
 package schemas
 
 import (
-	"encoding/binary"
 	"encoding/hex"
 	"errors"
 	"fmt"
@@ -31,7 +30,6 @@ const (
 	globalIssuedSupply  uint64 = 2010
 	globalMaxSupply     uint64 = 2011
 	globalRejectListURL uint64 = 2012
-	globalTokens        uint64 = 2102
 	ownedAsset          uint64 = 4000
 	ownedInflation      uint64 = 4010
 )
@@ -51,7 +49,7 @@ type GenesisValidation struct {
 
 // ValidateGenesis verifies occurrence constraints, rejects undeclared state,
 // decodes metadata/global/structured owned state using the supplied trusted
-// TypeSystem, and executes the frozen standard-schema genesis rules.
+// TypeSystem, and executes the applicable standard-schema genesis validator.
 // Bitcoin seal and witness validation remains a separate mandatory layer.
 func ValidateGenesis(schema, typeSystem, genesis strict_types.Value) (GenesisValidation, error) {
 	schemaID, err := ID(schema)
@@ -76,7 +74,7 @@ func ValidateGenesis(schema, typeSystem, genesis strict_types.Value) (GenesisVal
 	if !ok {
 		return report, fmt.Errorf("%w: genesis schema missing", ErrSchemaConformance)
 	}
-	if err := validateMetadata(registry, schema, genesisSchema, genesis); err != nil {
+	if _, err := validateMetadata(registry, schema, genesisSchema, genesis); err != nil {
 		return report, err
 	}
 	decodedGlobals, count, err := validateGlobals(registry, schema, genesisSchema, genesis)
@@ -84,7 +82,7 @@ func ValidateGenesis(schema, typeSystem, genesis strict_types.Value) (GenesisVal
 		return report, err
 	}
 	report.GlobalStates = count
-	owned, count, err := validateAssignments(registry, schema, genesisSchema, genesis)
+	owned, count, err := validateAssignments(registry, schema, genesisSchema, genesis, usesFungibleScript(descriptor.Kind))
 	if err != nil {
 		return report, err
 	}
@@ -97,7 +95,11 @@ func ValidateGenesis(schema, typeSystem, genesis strict_types.Value) (GenesisVal
 	report.ConformanceValid = true
 	report.StateTypesValid = true
 
-	if err := validateGenesisScript(descriptor.Kind, decodedGlobals, owned); err != nil {
+	load := officialScriptLoader(descriptor.Kind)
+	if load == nil {
+		return report, ErrUnknownSchema
+	}
+	if _, err := validateOfficialScript(load, schemaID, nil, operationScriptState{globals: decodedGlobals, outputs: owned}); err != nil {
 		return report, err
 	}
 	report.ScriptValid = true
@@ -114,64 +116,79 @@ type decodedOwned struct {
 	fungible bool
 	count    uint64
 	sum      uint64
+	amounts  []uint64
 	raw      [][]byte
 }
 
-func validateMetadata(registry *strict_types.Registry, schema, genesisSchema, genesis strict_types.Value) error {
-	allowedValue, ok := genesisSchema.Field("metadata")
+func validateMetadata(registry *strict_types.Registry, schema, opSchema, operation strict_types.Value) (map[uint64][]byte, error) {
+	allowedValue, ok := opSchema.Field("metadata")
 	if !ok {
-		return fmt.Errorf("%w: metadata occurrence schema missing", ErrSchemaConformance)
+		return nil, fmt.Errorf("%w: metadata occurrence schema missing", ErrSchemaConformance)
 	}
 	allowedItems, ok := sequence(allowedValue)
 	if !ok {
-		return fmt.Errorf("%w: metadata occurrence schema", ErrSchemaConformance)
+		return nil, fmt.Errorf("%w: metadata occurrence schema", ErrSchemaConformance)
 	}
+	typeIDs := make([]uint64, 0, len(allowedItems))
 	allowed := make(map[uint64]struct{}, len(allowedItems))
 	for _, item := range allowedItems {
 		id, ok := number(item)
 		if !ok {
-			return fmt.Errorf("%w: metadata type", ErrSchemaConformance)
+			return nil, fmt.Errorf("%w: metadata type", ErrSchemaConformance)
 		}
 		allowed[id] = struct{}{}
+		typeIDs = append(typeIDs, id)
 	}
 	typeDetails, err := mapByNumberField(schema, "metaTypes")
 	if err != nil {
-		return err
+		return nil, err
 	}
-	actualValue, ok := genesis.Field("metadata")
+	actualValue, ok := operation.Field("metadata")
 	if !ok {
-		return fmt.Errorf("%w: metadata missing", ErrSchemaConformance)
+		return nil, fmt.Errorf("%w: metadata missing", ErrSchemaConformance)
 	}
 	actual, ok := entries(actualValue)
 	if !ok {
-		return fmt.Errorf("%w: metadata map", ErrSchemaConformance)
+		return nil, fmt.Errorf("%w: metadata map", ErrSchemaConformance)
 	}
+	// Upstream MetaSchema first rejects unknown keys, then visits its
+	// required keys in strict order and decodes each value exactly once.
+	present := make(map[uint64]strict_types.Value, len(actual))
 	for _, entry := range actual {
 		id, ok := number(entry.Key)
 		if !ok {
-			return fmt.Errorf("%w: metadata type", ErrSchemaConformance)
+			return nil, fmt.Errorf("%w: metadata type", ErrSchemaConformance)
 		}
 		if _, ok := allowed[id]; !ok {
-			return fmt.Errorf("%w: undeclared metadata type %d", ErrSchemaConformance, id)
+			return nil, fmt.Errorf("%w: undeclared metadata type %d", ErrSchemaConformance, id)
+		}
+		present[id] = entry.Value
+	}
+	rawMetadata := make(map[uint64][]byte, len(typeIDs))
+	for _, id := range typeIDs {
+		value, ok := present[id]
+		if !ok {
+			return nil, fmt.Errorf("%w: missing metadata %d", ErrSchemaConformance, id)
 		}
 		details, ok := typeDetails[id]
 		if !ok {
-			return fmt.Errorf("%w: metadata type %d absent", ErrSchemaConformance, id)
+			return nil, fmt.Errorf("%w: metadata type %d absent", ErrSchemaConformance, id)
 		}
 		semIDValue, ok := details.Field("semId")
 		if !ok {
-			return fmt.Errorf("%w: metadata semantic id", ErrSchemaConformance)
+			return nil, fmt.Errorf("%w: metadata semantic id", ErrSchemaConformance)
 		}
 		semID, ok := semanticID(semIDValue)
-		raw, rawOK := entry.Value.Bytes()
+		raw, rawOK := value.Bytes()
 		if !ok || !rawOK {
-			return fmt.Errorf("%w: metadata %d", ErrStateType, id)
+			return nil, fmt.Errorf("%w: metadata %d", ErrStateType, id)
 		}
 		if _, err := registry.DecodeSemantic("contract", semID, raw); err != nil {
-			return fmt.Errorf("%w: metadata %d: %v", ErrStateType, id, err)
+			return nil, fmt.Errorf("%w: metadata %d: %v", ErrStateType, id, err)
 		}
+		rawMetadata[id] = raw
 	}
-	return nil
+	return rawMetadata, nil
 }
 
 func validateGlobals(registry *strict_types.Registry, schema, genesisSchema, genesis strict_types.Value) (map[uint64][]decodedGlobal, int, error) {
@@ -236,7 +253,7 @@ func validateGlobals(registry *strict_types.Registry, schema, genesisSchema, gen
 	return result, total, nil
 }
 
-func validateAssignments(registry *strict_types.Registry, schema, genesisSchema, genesis strict_types.Value) (map[uint64]decodedOwned, int, error) {
+func validateAssignments(registry *strict_types.Registry, schema, genesisSchema, genesis strict_types.Value, collectAmounts bool) (map[uint64]decodedOwned, int, error) {
 	typeDetails, err := mapByNumberField(schema, "ownedTypes")
 	if err != nil {
 		return nil, 0, err
@@ -288,6 +305,9 @@ func validateAssignments(registry *strict_types.Registry, schema, genesisSchema,
 			}
 		}
 		if typed.Name == "fungible" {
+			if collectAmounts {
+				state.amounts = make([]uint64, 0, len(assignments))
+			}
 			fungibleType := ownedSchema.Inner.Unwrap()
 			if fungibleType.Kind != strict_types.ValueEnum || fungibleType.Tag != 8 {
 				return nil, 0, fmt.Errorf("%w: unsupported fungible state %d", ErrSchemaConformance, id)
@@ -317,6 +337,10 @@ func validateAssignments(registry *strict_types.Registry, schema, genesisSchema,
 					return nil, 0, fmt.Errorf("%w: fungible assignment %d", ErrStateType, id)
 				}
 				state.sum += amount
+				if collectAmounts {
+					// The state is visible even when the assignment seal is concealed.
+					state.amounts = append(state.amounts, amount)
+				}
 			case "structured":
 				raw, ok := stateValue.Bytes()
 				if !ok {
@@ -338,48 +362,6 @@ func validateAssignments(registry *strict_types.Registry, schema, genesisSchema,
 		return nil, 0, err
 	}
 	return result, total, nil
-}
-
-func validateGenesisScript(kind Kind, globals map[uint64][]decodedGlobal, owned map[uint64]decodedOwned) error {
-	switch kind {
-	case NIA, CFA, PFA:
-		issued, err := oneGlobalAmount(globals, globalIssuedSupply)
-		if err != nil {
-			return err
-		}
-		if owned[ownedAsset].sum != issued {
-			return fmt.Errorf("%w: issued supply %d != asset assignments %d", ErrSchemaScript, issued, owned[ownedAsset].sum)
-		}
-	case IFA:
-		issued, err := oneGlobalAmount(globals, globalIssuedSupply)
-		if err != nil {
-			return err
-		}
-		maximum, err := oneGlobalAmount(globals, globalMaxSupply)
-		if err != nil {
-			return err
-		}
-		if owned[ownedAsset].sum != issued {
-			return fmt.Errorf("%w: issued supply %d != asset assignments %d", ErrSchemaScript, issued, owned[ownedAsset].sum)
-		}
-		if maximum < issued || owned[ownedInflation].sum != maximum-issued {
-			return fmt.Errorf("%w: inflation assignments do not equal max supply minus issued supply", ErrSchemaScript)
-		}
-	case BFA:
-		// BFA genesis has no script. Schema constraints forbid initial assets.
-	case UDA:
-		tokens := globals[globalTokens]
-		allocations := owned[ownedAsset].raw
-		if len(tokens) != 1 || len(tokens[0].raw) < 4 || len(allocations) != 1 || len(allocations[0]) < 12 {
-			return fmt.Errorf("%w: unique asset token/allocation cardinality", ErrSchemaScript)
-		}
-		if string(tokens[0].raw[:4]) != string(allocations[0][:4]) || binary.LittleEndian.Uint64(allocations[0][4:12]) != 1 {
-			return fmt.Errorf("%w: unique asset token index or fraction", ErrSchemaScript)
-		}
-	default:
-		return ErrUnknownSchema
-	}
-	return nil
 }
 
 func oneGlobalAmount(globals map[uint64][]decodedGlobal, typeID uint64) (uint64, error) {

@@ -2,7 +2,9 @@ package issuance_test
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
+	"math"
 	"testing"
 
 	"github.com/sat20-labs/rgb11/consignment"
@@ -124,5 +126,57 @@ func TestIssueRejectsBFA(t *testing.T) {
 	_, err := issuance.Issue(issuance.Spec{Kind: schemas.BFA})
 	if err != issuance.ErrUnsupportedSchema {
 		t.Fatalf("BFA issuance unexpectedly enabled: %v", err)
+	}
+}
+
+// rgb-ops 0.11.2-rc.3 Builder::ensure_not_null_seal rejects the exact
+// explicit null outpoint, including for declarative or structured state.
+func TestRC3NullSealIssuance(t *testing.T) {
+	nullTxID := [32]byte{}
+	nonzeroTxID := [32]byte{1}
+	null := seals.GraphBlindSeal{TxID: &nullTxID, Vout: math.MaxUint32}
+	for _, test := range []struct {
+		name     string
+		kind     schemas.Kind
+		onRights bool
+	}{
+		{"nia", schemas.NIA, false},
+		{"uda", schemas.UDA, false},
+		{"ifa-rights", schemas.IFA, true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			allocations := []issuance.Allocation{{Seal: null, Amount: 1}}
+			var rights []issuance.Allocation
+			if test.onRights {
+				rights = []issuance.Allocation{{Seal: null, Amount: 1}}
+				allocations[0].Seal = seals.GraphBlindSeal{TxID: &nonzeroTxID, Vout: 0}
+			}
+			result, err := issuance.Issue(issuance.Spec{
+				Kind: test.kind, Network: issuance.BitcoinRegtest, Ticker: "NULL", Name: "Null seal",
+				Allocations: allocations, InflationRights: rights, Timestamp: 1_700_000_001,
+			})
+			if result != nil || !errors.Is(err, issuance.ErrInvalidSpec) {
+				t.Fatalf("explicit null seal: produced contract = %t, err = %v; want ErrInvalidSpec", result != nil, err)
+			}
+		})
+	}
+	// These are distinct outpoints in the builder. Whether they exist on a
+	// blockchain is the responsibility of the separate chain validation.
+	for _, test := range []struct {
+		name string
+		seal seals.GraphBlindSeal
+	}{
+		{"zero-txid-only", seals.GraphBlindSeal{TxID: &nullTxID, Vout: 0}},
+		{"max-vout-only", seals.GraphBlindSeal{TxID: &nonzeroTxID, Vout: math.MaxUint32}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			result, err := issuance.Issue(issuance.Spec{
+				Kind: schemas.NIA, Network: issuance.BitcoinRegtest, Ticker: "EDGE", Name: "Seal edge",
+				Allocations: []issuance.Allocation{{Seal: test.seal, Amount: 1}}, Timestamp: 1_700_000_001,
+			})
+			if err != nil || result == nil || result.ContractID == "" {
+				t.Fatalf("ordinary builder result = %t, err = %v; want a committed contract", result != nil, err)
+			}
+		})
 	}
 }

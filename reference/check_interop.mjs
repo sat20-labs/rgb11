@@ -7,6 +7,9 @@ import { basename, join } from 'node:path'
 const root = new URL('..', import.meta.url)
 const cargo = process.env.CARGO || 'cargo'
 const go = process.env.GO || 'go'
+const release = process.env.RGB11_ORACLE_RELEASE || 'rc.2'
+if (!['rc.2', 'rc.3'].includes(release)) throw new Error('unsupported RGB11 oracle release')
+const rustManifest = release === 'rc.3' ? 'reference/rust-rc3/Cargo.toml' : 'reference/rust/Cargo.toml'
 const temp = mkdtempSync(join(tmpdir(), 'rgb11-interop-'))
 const transferPath = join(temp, 'go-built-transfer.rgba')
 const regtestContractPath = join(temp, 'go-built-regtest-contract.rgba')
@@ -36,7 +39,7 @@ try {
 	'--validation-dir', validationDir,
   ], { ...process.env, GOCACHE: process.env.GOCACHE || join(temp, 'go-build') }))
   const rustBase = [
-    'run', '-j1', '--manifest-path', 'reference/rust/Cargo.toml', '--locked', '--quiet', '--bin', 'rgb11-reference', '--',
+    'run', '-j1', '--manifest-path', rustManifest, '--locked', '--quiet', '--bin', 'rgb11-reference', '--',
   ]
   const cases = JSON.parse(readFileSync(join(validationDir, 'cases.json'), 'utf8'))
   const original = cases.find(item => item.name === 'nia-official-transfer')
@@ -86,7 +89,7 @@ try {
   }
   console.log(JSON.stringify({
     status: 'ok',
-    protocolOracle: 'rgb-protocol 0.11.2-rc.2 exact pinned release set',
+    protocolOracle: 'rgb-protocol 0.11.2-' + release + ' exact pinned release set',
     transfer: { ...rustTransfer, payload_hex: undefined },
     invoice: rustInvoice.invoice,
 	regtestContract: rustRegtestContract,

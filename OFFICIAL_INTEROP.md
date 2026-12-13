@@ -1,44 +1,38 @@
 # RGB11 官方互操作与外部验收
 
-当前 Go 库基线为 **0.11.2-rc.2**，本轮命令、离线验证结果和 SDK/PWA 验收边界见
-[`RC2_ALIGNMENT.md`](./RC2_ALIGNMENT.md)。上一版 Go 库结果见 [`RC1_ALIGNMENT.md`](./RC1_ALIGNMENT.md)。
+当前独立 Go 库的协议目标为 **0.11.2-rc.3**。六种固定 Schema、普通 V1 校验和真实双向 Regtest 的不同覆盖范围见 [源码对照与证据](./RC3_SOURCE_MAP.md)。旧版结果见 [rc.2](./RC2_ALIGNMENT.md) 和 [rc.1](./RC1_ALIGNMENT.md)。
 
 ## 当前钱包互操作基线
 
-外部收发对端统一使用 RGB Protocol 的 **`rgb-cmd 0.11.2-rc.2`**，二进制名为 `rgb`。
-当前冻结源码为 `rgb-protocol/rgb-api` 的 `b36b4e9618b5f7f9c491b763a44af2c790c47ce8`。
-先在 **Bitcoin Regtest** 完成 NIA 双向收发，再按需用同一版本在 **Testnet4** 抽样。
-升级 SDK 的 RGB 协议版本时，同步核对 CLI 及其锁定依赖。 [官方发布页](https://github.com/rgb-protocol/rgb-api/releases/tag/0.11.2-rc.2)
+外部验证工具固定为 RGB Protocol 的 **`rgb-cmd 0.11.2-rc.3`**，二进制名为 `rgb`；发布源码为 `rgb-protocol/rgb-api@228058e8ecb60b708626837518211bb166715701`。[官方发布页](https://github.com/rgb-protocol/rgb-api/releases/tag/0.11.2-rc.3)
 
-将工具安装到本轮私有目录，核对实际运行的版本。`cargo install` 默认使用 release 构建。
+将工具安装到私有目录，核对实际运行的版本。正式复验程序会按固定提交和锁文件编译 CLI。
 
 ```sh
 RGB_CLI_DIR=$(mktemp -d)
-cargo install rgb-cmd --version '=0.11.2-rc.2' --locked --root "$RGB_CLI_DIR"
+cargo install rgb-cmd --version '=0.11.2-rc.3' --locked --root "$RGB_CLI_DIR"
 "$RGB_CLI_DIR/bin/rgb" --version
 ```
 
-每轮分别记录 CLI 版本和二进制 SHA-256、PWA 实际加载的 SDK/WASM、Schema ID、Bitcoin 网络和索引端点。CLI 使用独立钱包与 `--data-dir`，Regtest 接同一条本地链的 Esplora 或 Electrum，Testnet4 显式指定 `--network testnet4` 和该网索引端点。CLI 编排 RGB 转移并输出 PSBT，由测试钱包的外部签名器签名。
-
-在 `rgb11` 仓库根目录导入并核对 NIA Schema。
+可独立导入原始官方 NIA Schema 并核对：
 
 ```sh
 "$RGB_CLI_DIR/bin/rgb" --network regtest --data-dir "$RGB_CLI_DIR/stock" \
-  import testvectors/rc2/schemas/nia.rgb
+  import testvectors/rc3/NonInflatableAsset.rgb
 "$RGB_CLI_DIR/bin/rgb" --network regtest --data-dir "$RGB_CLI_DIR/stock" schemata
 ```
 
-先导入官方 RC2 NIA Schema，确认两端可用的纯 BTC 手续费和承载资产的 UTXO。用标准发票和二进制 consignment 双向交换。每一腿都核对合约、收款方验证、广播、Bitcoin 确认、双方可用余额及找零。PWA 广播前的回执、页面入口和两种发行来源的验收步骤见 [PWA 第三方互操作指引](https://github.com/sat20-labs/sat20wallet/blob/main/pwa/docs/rgb11-third-party-interoperability.md)。Rust/Go 差分和 CLI/Go 文件读取分别记录。完整双向链上结果仍待执行。
+[独立 Go ↔ Rust NIA Regtest 复验](./reference/live-regtest/README.md) 双向都检查实际收款，官方 rc.3 CLI 还通过真实 Electrs 分别验证两份转让文件。链上与离线门禁分开：官方 Rust 原始链上套件、Go/Rust 同一资产双向收发、官方 CLI 验证、离线差分不互相代替。该结果仅覆盖 Regtest/NIA，不等于 Testnet4 或新 SDK/PWA 已通过。
 
-当前已实测 CLI 可在 Regtest 导入 NIA Schema 并读取 Go 生成的 V1 合约，也能在 Testnet4 创建钱包和生成 Go 可解析的 witness 发票。`invoice` 请用 `--address-based`、`--assignment-name` 等长参数。普通调试构建会因重复 `-a` 触发参数断言。独立检查 Schema 导入时用 `import` 加 `schemata`，`inspect` 对 Schema 文件的 YAML 输出可能失败。
-
-SDK 的独立双向门禁使用 `rgb-lib-wallet-interop`，由上游 `rgb-lib` 完成发行、签名及收发。当前工具固定为上游提交 `4d87b372df4bb7544e62a8caea837ef833a3c6d5`，依赖 RGB `0.11.2-rc.2`。确定新 RGB 版本时，同步更新工具的上游提交、依赖和锁文件，并在 Regtest 重跑 NIA 双向收发。 [SDK 测试入口和环境](./reference/rgb-lib-wallet/README.md#official-rgb-lib-regtest-wallet-harness)
-
-2026-11-24，`TestRGB11RegtestOfficialBidirectional` 使用该工具在 Bitcoin Core 31.3 Regtest 上完成 NIA 双向收发。Alice 向 SDK 发 50 枚，SDK 向 Bob 发 20 枚，Bitcoin Core 确认高度分别为 209 和 210。重启后 Alice、SDK、Bob 的余额分别为 950、30、20 枚。
+升级 SDK 时，以实际加载的 SDK/WASM 和同版本官方 CLI 再验收。每轮记录 CLI 二进制 SHA-256、Schema ID、Bitcoin 网络、索引端点与双方确认余额。SDK 的 `rgb-lib-wallet-interop` 仍固定上游 `4d87b372df4bb7544e62a8caea837ef833a3c6d5`、RGB rc.2；本轮不替换其依赖和锁文件。PWA 的第三方路径见 [PWA 互操作指引](https://github.com/sat20-labs/sat20wallet/blob/main/pwa/docs/rgb11-third-party-interoperability.md)。
 
 ## 历史记录
 
-以下记录覆盖此前的 0.11.1、rc.11 和 alpha.3。历史工具与步骤用于复核当时的证据。
+以下工具与步骤只用于复核对应版本的证据。
+
+### rc.2 SDK NIA Regtest（2026-11-24）
+
+`TestRGB11RegtestOfficialBidirectional` 通过固定 rc.2 的 SDK 钱包工具，在 Bitcoin Core 31.3 上完成 NIA 双向收发。Alice 向 SDK 发 50 枚，SDK 向 Bob 发 20 枚；确认高度 209/210。重启后 Alice、SDK、Bob 余额分别为 950、30、20。此为旧 SDK 证据，不算 rc.3 结果。
 
 ### 0.11.1 正式版升级（2026-09-24）
 

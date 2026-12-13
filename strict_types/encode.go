@@ -12,7 +12,7 @@ import (
 type encoder struct {
 	registry *Registry
 	buffer   bytes.Buffer
-	strict   *strict.Encoder
+	strict   *strict.StreamWriter
 }
 
 // Encode is the inverse of Decode and is used by the wallet-side operation
@@ -28,7 +28,7 @@ func (r *Registry) Encode(libraryName, typeName string, value Value) ([]byte, er
 		return nil, err
 	}
 	e := &encoder{registry: r}
-	e.strict = strict.NewEncoder(&e.buffer)
+	e.strict = strict.NewStreamWriter(&e.buffer)
 	if err := e.encodeType(lib, typeDef, value, libraryName+"."+typeName); err != nil {
 		return nil, err
 	}
@@ -116,7 +116,7 @@ func (e *encoder) encodePrimitive(primitive uint8, value Value, path string) err
 	if len(raw) != size {
 		return fmt.Errorf("%s: %w primitive width", path, ErrMalformedType)
 	}
-	return e.strict.Raw(raw)
+	return e.strict.WriteRaw(raw)
 }
 
 func (e *encoder) encodeUnicode(value Value, path string) error {
@@ -128,7 +128,7 @@ func (e *encoder) encodeUnicode(value Value, path string) error {
 	if value.Kind != ValueString || !utf8.Valid(raw) || utf8.RuneCount(raw) != 1 {
 		return fmt.Errorf("%s: invalid UTF-8 character", path)
 	}
-	return e.strict.Raw(raw)
+	return e.strict.WriteRaw(raw)
 }
 
 func (e *encoder) encodeEnum(variants []parsedVariant, value Value, path string) error {
@@ -177,7 +177,7 @@ func (e *encoder) encodeTuple(lib *typeLibrary, refs []typeRef, value Value, pat
 			if err := e.strict.Length(uint64(len(raw)), limits.Max); err != nil {
 				return err
 			}
-			return e.strict.Raw(raw)
+			return e.strict.WriteRaw(raw)
 		}
 	}
 	if value.Kind == ValueTuple && len(value.Items) == len(refs) {
@@ -219,7 +219,7 @@ func (e *encoder) encodeArray(lib *typeLibrary, ref typeRef, length uint16, valu
 		if value.Kind != ValueBytes || len(value.Raw) != int(length) {
 			return fmt.Errorf("%s: %w byte array", path, ErrMalformedType)
 		}
-		return e.strict.Raw(value.Raw)
+		return e.strict.WriteRaw(value.Raw)
 	}
 	value = value.Unwrap()
 	if value.Kind != ValueList || len(value.Items) != int(length) {
@@ -246,7 +246,7 @@ func (e *encoder) encodeList(lib *typeLibrary, kind string, ref typeRef, limits 
 		if err := e.strict.Length(uint64(len(raw)), limits.Max); err != nil {
 			return err
 		}
-		return e.strict.Raw(raw)
+		return e.strict.WriteRaw(raw)
 	}
 	value = value.Unwrap()
 	wantKind := ValueList

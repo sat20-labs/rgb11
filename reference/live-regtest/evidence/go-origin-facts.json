@@ -1,0 +1,16 @@
+{
+  "block_hash": "2fc029c60e50636f27ece11b25d0121890f1fc8ce5b0995a688074fa17cde71f",
+  "confirmations": 1,
+  "contract_id": "rgb:vNeY~fzb-W795sRp-hwfEK3K-E55vFcJ-wGxlY3f-oe1buYs",
+  "funded_txid": "c504690a452e2cdf98f8be61f51c6bbe8f16d1f7edfcc4a785e687dcdbebb17e",
+  "funded_vout": 0,
+  "go_change": 913,
+  "go_op_id": "eebf0ff096fa059171abe240194c19815ef185b0ec527a191eaa9c966eddddde",
+  "go_projected_amount": 321,
+  "issuance": 1234,
+  "raw_sha256": "52ccb27b5a9e6d241ef3843d4d3ce9f29ecf3837a92b0c2b20c543abbc0244a3",
+  "recipient_address": "bcrt1qu35vdf0tvzmthkmuz5pvm8azt2nd5crhjx35ux",
+  "recipient_vout": 1,
+  "schema_id": "rgb:sch:RWhwUfTMpuP2Zfx1~j4nswCANGeJrYOqDcKelaMV4zU#remote-digital-pegasus",
+  "txid": "26133e0dcba1a35b406daedac149e3587f6da6360c016fab62a5fc24f14db57c"
+}

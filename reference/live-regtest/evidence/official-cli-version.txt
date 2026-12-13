@@ -1,0 +1,3 @@
+rgb-cmd 0.11.2-rc.3
+57d98bac135d75dc962a5e8eedd4cce8267fad3793299540b4298fc196ce1d8c  rgb
+de5c00dc3a8c00df8ce2dd58ad509a07a44a23e727e3d5c887f62fa3f029e176  rgb-api/Cargo.lock

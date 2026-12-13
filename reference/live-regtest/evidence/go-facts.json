@@ -1,0 +1,25 @@
+{
+  "chain_carrier_1": {
+    "blockhash": "662a955ae1f8c920ca953ea2298e2344b1e6cc5fb71878e69f687936691fe53b",
+    "confirmations": 4,
+    "id": "8f447495205d58c6c6df2b79e540681afce999be97b420f96759f48f5da3337f"
+  },
+  "chain_carrier_2": {
+    "blockhash": "74f76e51c9800a9cf36f36ad5f92525e3afa02c8e421a6aebad20aa8d5e9f1c8",
+    "confirmations": 3,
+    "id": "4452855796336f512249e35d021b1af380a80ed31eb67140226d8581cdcb3db9"
+  },
+  "contract_id": "rgb:g2DS7bR4-JEhqevs-TqRaqTu-5P608QI-ZWVr8a9-ule3oOM",
+  "direct_mined_witnesses": 2,
+  "full_witness_requests": {
+    "4452855796336f512249e35d021b1af380a80ed31eb67140226d8581cdcb3db9": 2
+  },
+  "phased_mined_witnesses": 2,
+  "raw_sha256": "0703a561f4d121fc89086c334b7c4d969514df080e407252d6b21c5a6cdabe5f",
+  "spv_block_hash": "662a955ae1f8c920ca953ea2298e2344b1e6cc5fb71878e69f687936691fe53b",
+  "trusted_headers_hex": {
+    "106": "000000203dac29bb64ccd5070a6d3a639282c37aecf062bfb45917d0337d1a2304b7027912391e2c475d6c463617a01770beb42d17cf8904641b80e621c5dfbce2facf8d247a1d6bffff7f2001000000"
+  },
+  "witness_1": "8f447495205d58c6c6df2b79e540681afce999be97b420f96759f48f5da3337f",
+  "witness_2": "4452855796336f512249e35d021b1af380a80ed31eb67140226d8581cdcb3db9"
+}

@@ -6,8 +6,6 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/btcsuite/btcd/btcec/v2"
-	"github.com/btcsuite/btcd/btcec/v2/ecdsa"
 	"github.com/sat20-labs/rgb11/consensus"
 	"github.com/sat20-labs/rgb11/operations"
 	"github.com/sat20-labs/rgb11/strict_types"
@@ -132,10 +130,7 @@ func ValidateTransition(
 	if err := registry.AddTypeSystem("contract", typeSystem); err != nil {
 		return report, fmt.Errorf("%w: %v", ErrStateType, err)
 	}
-	if err := validateMetadata(registry, schema, transitionSchema, transition); err != nil {
-		return report, err
-	}
-	metadataAmounts, err := decodeTransitionMetadata(registry, schema, transition)
+	rawMetadata, err := validateMetadata(registry, schema, transitionSchema, transition)
 	if err != nil {
 		return report, err
 	}
@@ -143,7 +138,8 @@ func ValidateTransition(
 	if err != nil {
 		return report, err
 	}
-	outputs, count, err := validateAssignments(registry, schema, transitionSchema, transition)
+	collectAmounts := usesFungibleScript(descriptor.Kind)
+	outputs, count, err := validateAssignments(registry, schema, transitionSchema, transition, collectAmounts)
 	if err != nil {
 		return report, err
 	}
@@ -169,6 +165,10 @@ func ValidateTransition(
 	}
 	inputCounts := make(map[uint64]uint64)
 	inputData := make(map[uint64][][]byte)
+	var inputValues map[uint64][]uint64
+	if collectAmounts {
+		inputValues = make(map[uint64][]uint64)
+	}
 	for _, input := range inputs {
 		input = input.Unwrap()
 		opValue, opOK := input.Field("op")
@@ -206,6 +206,9 @@ func ValidateTransition(
 				return report, fmt.Errorf("%w: input amount overflow %d", ErrStateType, assignmentType)
 			}
 			report.InputAmounts[assignmentType] += state.Amount
+			if collectAmounts {
+				inputValues[assignmentType] = append(inputValues[assignmentType], state.Amount)
+			}
 		} else if state.Class == "structured" {
 			inputData[assignmentType] = append(inputData[assignmentType], append([]byte(nil), state.Data...))
 		}
@@ -219,196 +222,37 @@ func ValidateTransition(
 	report.StateTypesValid = true
 	report.InputsResolved = true
 
-	if err := validateTransitionScript(descriptor.Kind, typeID, transition, commitment.OperationID, context,
-		metadataAmounts, transitionGlobals, report.InputAmounts, inputData, outputs); err != nil {
-		return report, err
+	load := officialScriptLoader(descriptor.Kind)
+	if load == nil {
+		return report, ErrUnknownSchema
 	}
-	if descriptor.Kind == BFA && typeID == 8013 {
-		issued, err := oneGlobalAmount(transitionGlobals, globalIssuedSupply)
-		if err != nil {
-			return report, err
-		}
-		if context.WitnessTxID == ([32]byte{}) {
-			return report, fmt.Errorf("%w: BFA mint witness", ErrSchemaScript)
-		}
-		report.Claims = []LockClaim{{
-			OperationID: commitment.OperationID, WitnessTxID: context.WitnessTxID,
-			Amount: issued, BeforeBlock: metadataAmounts[1003],
-		}}
+	// Preserve the token-index shape expected by the direct UDA resolver.
+	// Consignment history already supplies a decoded structured allocation.
+	if prev := inputData[ownedAsset]; descriptor.Kind == UDA && len(prev) > 0 && len(prev[0]) < 4 {
+		return report, fmt.Errorf("%w: unique asset transfer", ErrSchemaScript)
+	}
+	state := operationScriptState{
+		globals: transitionGlobals, inputAmounts: inputValues, inputData: inputData, outputs: outputs, metadata: rawMetadata,
+		opID: commitment.OperationID, witnessTxID: context.WitnessTxID,
+	}
+	if descriptor.Kind == PFA {
+		state.issuerKeys = context.ContractGlobals[pfaIssuerKey]
+		state.signature = transitionSignature(transition)
+	}
+	report.Claims, err = validateOfficialScript(load, schemaID, &typeID, state)
+	if err != nil {
+		return report, err
 	}
 	report.ScriptValid = true
 	return report, nil
 }
 
-func validateTransitionScript(
-	kind Kind,
-	transitionType uint64,
-	transition strict_types.Value,
-	operationID [32]byte,
-	context TransitionContext,
-	metadata map[uint64]uint64,
-	globals map[uint64][]decodedGlobal,
-	inputAmounts map[uint64]uint64,
-	inputData map[uint64][][]byte,
-	outputs map[uint64]decodedOwned,
-) error {
-	switch kind {
-	case NIA, CFA:
-		if transitionType != 10000 || inputAmounts[ownedAsset] != outputs[ownedAsset].sum {
-			return fmt.Errorf("%w: fungible input/output sum", ErrSchemaScript)
-		}
-	case PFA:
-		if transitionType != 10000 || inputAmounts[ownedAsset] != outputs[ownedAsset].sum {
-			return fmt.Errorf("%w: permissioned fungible input/output sum", ErrSchemaScript)
-		}
-		if err := verifyPfaSignature(transition, operationID, context.ContractGlobals[3006]); err != nil {
-			return err
-		}
-	case IFA:
-		switch transitionType {
-		case 10000:
-			if inputAmounts[ownedAsset] != outputs[ownedAsset].sum {
-				return fmt.Errorf("%w: IFA asset transfer conservation", ErrSchemaScript)
-			}
-		case 8015:
-			if inputAmounts[ownedInflation] != outputs[ownedInflation].sum {
-				return fmt.Errorf("%w: IFA inflation right conservation", ErrSchemaScript)
-			}
-		case 8000:
-			issued, err := oneGlobalAmount(globals, globalIssuedSupply)
-			if err != nil {
-				return err
-			}
-			remaining, ok := metadata[1000]
-			if !ok || issued != outputs[ownedAsset].sum || remaining != outputs[ownedInflation].sum ||
-				inputAmounts[ownedInflation] != issued+remaining || issued+remaining < issued {
-				return fmt.Errorf("%w: IFA inflation allowance", ErrSchemaScript)
-			}
-		case 8012, 8016:
-			// The schema enforces the link right occurrences.
-		case 8010:
-			for _, item := range []struct{ owned, global uint64 }{{ownedAsset, 2015}, {ownedInflation, 2016}} {
-				if err := validateBurn(globals, item.global, inputAmounts[item.owned]); err != nil {
-					return err
-				}
-			}
-		default:
-			return fmt.Errorf("%w: IFA transition %d", ErrUnsupportedTransition, transitionType)
-		}
-	case BFA:
-		switch transitionType {
-		case 10000:
-			if inputAmounts[ownedAsset] != outputs[ownedAsset].sum {
-				return fmt.Errorf("%w: BFA transfer conservation", ErrSchemaScript)
-			}
-		case 8013:
-			issued, err := oneGlobalAmount(globals, globalIssuedSupply)
-			if err != nil {
-				return err
-			}
-			if _, ok := metadata[1003]; !ok || issued == 0 || issued != outputs[ownedAsset].sum {
-				return fmt.Errorf("%w: BFA mint amount or beforeBlock", ErrSchemaScript)
-			}
-		case 8010:
-			return validateBurn(globals, 2015, inputAmounts[ownedAsset])
-		case 8012, 8014, 8016:
-			// The schema enforces the mint and link right occurrences.
-		default:
-			return fmt.Errorf("%w: BFA transition %d", ErrUnsupportedTransition, transitionType)
-		}
-	case UDA:
-		if transitionType != 10000 || len(inputData[ownedAsset]) != 1 || len(inputData[ownedAsset][0]) < 4 ||
-			len(outputs[ownedAsset].raw) != 1 || len(outputs[ownedAsset].raw[0]) < 12 ||
-			!bytes.Equal(inputData[ownedAsset][0][:4], outputs[ownedAsset].raw[0][:4]) ||
-			binaryLittleEndianUint64(outputs[ownedAsset].raw[0][4:12]) != 1 {
-			return fmt.Errorf("%w: unique asset transfer", ErrSchemaScript)
-		}
-	default:
-		return ErrUnknownSchema
+func transitionSignature(transition strict_types.Value) []byte {
+	signature, ok := transition.Field("signature")
+	signature = signature.Unwrap()
+	if !ok || signature.Kind != strict_types.ValueUnion || signature.Name != "some" || signature.Inner == nil {
+		return nil
 	}
-	return nil
-}
-
-func decodeTransitionMetadata(registry *strict_types.Registry, schema, transition strict_types.Value) (map[uint64]uint64, error) {
-	typeDetails, err := mapByNumberField(schema, "metaTypes")
-	if err != nil {
-		return nil, err
-	}
-	metadataValue, ok := transition.Field("metadata")
-	actual, actualOK := entries(metadataValue)
-	if !ok || !actualOK {
-		return nil, fmt.Errorf("%w: metadata map", ErrSchemaConformance)
-	}
-	result := make(map[uint64]uint64, len(actual))
-	for _, entry := range actual {
-		typeID, idOK := number(entry.Key)
-		details, detailsOK := typeDetails[typeID]
-		semValue, semOK := details.Field("semId")
-		semID, semanticOK := semanticID(semValue)
-		raw, rawOK := entry.Value.Bytes()
-		if !idOK || !detailsOK || !semOK || !semanticOK || !rawOK {
-			return nil, fmt.Errorf("%w: metadata %d", ErrStateType, typeID)
-		}
-		decoded, err := registry.DecodeSemantic("contract", semID, raw)
-		if err != nil {
-			return nil, fmt.Errorf("%w: metadata %d: %v", ErrStateType, typeID, err)
-		}
-		amount, ok := scalarUint(decoded)
-		if !ok {
-			return nil, fmt.Errorf("%w: metadata amount %d", ErrStateType, typeID)
-		}
-		result[typeID] = amount
-	}
-	return result, nil
-}
-
-func verifyPfaSignature(transition strict_types.Value, operationID [32]byte, pubkeys [][]byte) error {
-	if len(pubkeys) != 1 {
-		return fmt.Errorf("%w: permissioned pubkey", ErrSchemaScript)
-	}
-	pubkey, err := btcec.ParsePubKey(pubkeys[0])
-	if err != nil {
-		return fmt.Errorf("%w: permissioned pubkey: %v", ErrSchemaScript, err)
-	}
-	signatureValue, ok := transition.Field("signature")
-	signatureValue = signatureValue.Unwrap()
-	if !ok || signatureValue.Kind != strict_types.ValueUnion || signatureValue.Name != "some" || signatureValue.Inner == nil {
-		return fmt.Errorf("%w: permissioned transition signature missing", ErrSchemaScript)
-	}
-	compact, ok := signatureValue.Inner.Bytes()
-	if !ok || len(compact) != 64 {
-		return fmt.Errorf("%w: permissioned transition signature", ErrSchemaScript)
-	}
-	var r, s btcec.ModNScalar
-	if r.SetByteSlice(compact[:32]) || s.SetByteSlice(compact[32:]) || r.IsZero() || s.IsZero() || s.IsOverHalfOrder() {
-		return fmt.Errorf("%w: permissioned transition signature scalar", ErrSchemaScript)
-	}
-	if !ecdsa.NewSignature(&r, &s).Verify(operationID[:], pubkey) {
-		return fmt.Errorf("%w: permissioned transition signature invalid", ErrSchemaScript)
-	}
-	return nil
-}
-
-func binaryLittleEndianUint64(data []byte) uint64 {
-	return uint64(data[0]) | uint64(data[1])<<8 | uint64(data[2])<<16 | uint64(data[3])<<24 |
-		uint64(data[4])<<32 | uint64(data[5])<<40 | uint64(data[6])<<48 | uint64(data[7])<<56
-}
-
-// Missing burn globals mean zero. An explicitly present zero amount is invalid.
-func validateBurn(globals map[uint64][]decodedGlobal, global, input uint64) error {
-	var burned uint64
-	if len(globals[global]) != 0 {
-		var err error
-		burned, err = oneGlobalAmount(globals, global)
-		if err != nil {
-			return err
-		}
-		if burned == 0 {
-			return fmt.Errorf("%w: zero explicit burn", ErrSchemaScript)
-		}
-	}
-	if input != burned {
-		return fmt.Errorf("%w: burn accounting", ErrSchemaScript)
-	}
-	return nil
+	raw, _ := signature.Inner.Bytes()
+	return raw
 }

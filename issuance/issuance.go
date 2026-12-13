@@ -8,6 +8,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"math"
 	"sort"
 	"time"
 	"unicode"
@@ -156,7 +157,8 @@ func validateSpec(spec Spec) error {
 	}
 	for _, group := range [][]Allocation{spec.Allocations, spec.InflationRights} {
 		for _, allocation := range group {
-			if allocation.Seal.TxID == nil || allocation.Amount == 0 {
+			seal := allocation.Seal
+			if seal.TxID == nil || (seal.Vout == math.MaxUint32 && *seal.TxID == ([32]byte{})) || allocation.Amount == 0 {
 				return ErrInvalidSpec
 			}
 		}

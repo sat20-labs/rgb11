@@ -1,0 +1,4 @@
+=== RUN   TestFixtureTransportSmoke
+--- PASS: TestFixtureTransportSmoke (1.50s)
+PASS
+ok  	command-line-arguments	2.201s

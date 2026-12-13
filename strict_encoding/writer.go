@@ -10,51 +10,51 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-strict-encoding
-// Upstream-Version: 1.0.6
-// Upstream-Commit: b8cd17ff56db3f3969ea1de2424b4447938924d5
-// Upstream-File: rust/src/traits.rs
-// Upstream-File-SHA256: b90bf3f486143db6f1a63218f80ce110785def64607f111a1a620dcd7d2e14ee
-// Translation-Revision: 2
+// Upstream-Version: 1.0.7
+// Upstream-Commit: 2aec07194b83250f9aab86d7fa35c241cb3d2da4
+// Upstream-File: rust/src/writer.rs
+// Upstream-File-SHA256: 35d1cb92b38229440f86eac235bc5abd4f940e8ee3dc7fa5c9a1198611b59b08
+// Translation-Revision: 3
 
-type Encoder struct {
+type StreamWriter struct {
 	w io.Writer
 }
 
-func NewEncoder(w io.Writer) *Encoder { return &Encoder{w: w} }
+func NewStreamWriter(w io.Writer) *StreamWriter { return &StreamWriter{w: w} }
 
-func (e *Encoder) Raw(data []byte) error {
+func (e *StreamWriter) WriteRaw(data []byte) error {
 	_, err := e.w.Write(data)
 	return err
 }
 
-func (e *Encoder) U8(v uint8) error { return e.Raw([]byte{v}) }
+func (e *StreamWriter) U8(v uint8) error { return e.WriteRaw([]byte{v}) }
 
-func (e *Encoder) U16(v uint16) error {
+func (e *StreamWriter) U16(v uint16) error {
 	var buf [2]byte
 	binary.LittleEndian.PutUint16(buf[:], v)
-	return e.Raw(buf[:])
+	return e.WriteRaw(buf[:])
 }
 
-func (e *Encoder) U24(v uint32) error {
+func (e *StreamWriter) U24(v uint32) error {
 	if v > 0xFFFFFF {
 		return ErrOutOfBounds
 	}
-	return e.Raw([]byte{byte(v), byte(v >> 8), byte(v >> 16)})
+	return e.WriteRaw([]byte{byte(v), byte(v >> 8), byte(v >> 16)})
 }
 
-func (e *Encoder) U32(v uint32) error {
+func (e *StreamWriter) U32(v uint32) error {
 	var buf [4]byte
 	binary.LittleEndian.PutUint32(buf[:], v)
-	return e.Raw(buf[:])
+	return e.WriteRaw(buf[:])
 }
 
-func (e *Encoder) U64(v uint64) error {
+func (e *StreamWriter) U64(v uint64) error {
 	var buf [8]byte
 	binary.LittleEndian.PutUint64(buf[:], v)
-	return e.Raw(buf[:])
+	return e.WriteRaw(buf[:])
 }
 
-func (e *Encoder) Bool(v bool) error {
+func (e *StreamWriter) Bool(v bool) error {
 	if v {
 		return e.U8(1)
 	}
@@ -63,7 +63,7 @@ func (e *Encoder) Bool(v bool) error {
 
 // Length writes the collection length using the width selected by the
 // collection's declared maximum, matching WriteRaw::write_raw_len.
-func (e *Encoder) Length(length, max uint64) error {
+func (e *StreamWriter) Length(length, max uint64) error {
 	if length > max {
 		return ErrOutOfBounds
 	}
@@ -81,21 +81,21 @@ func (e *Encoder) Length(length, max uint64) error {
 	}
 }
 
-func (e *Encoder) Bytes(data []byte, min, max uint64) error {
+func (e *StreamWriter) Bytes(data []byte, min, max uint64) error {
 	if uint64(len(data)) < min || uint64(len(data)) > max {
 		return ErrOutOfBounds
 	}
 	if err := e.Length(uint64(len(data)), max); err != nil {
 		return err
 	}
-	return e.Raw(data)
+	return e.WriteRaw(data)
 }
 
-func (e *Encoder) String(value string, min, max uint64) error {
+func (e *StreamWriter) String(value string, min, max uint64) error {
 	return e.Bytes([]byte(value), min, max)
 }
 
-func (e *Encoder) Option(present bool, encode func(*Encoder) error) error {
+func (e *StreamWriter) Option(present bool, encode func(*StreamWriter) error) error {
 	if !present {
 		return e.U8(0)
 	}

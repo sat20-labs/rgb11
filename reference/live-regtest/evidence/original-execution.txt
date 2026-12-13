@@ -1,0 +1,16 @@
+Historical live acceptance (used the original isolated JSON-RPC adapter; not a new run):
+official rgb-tests: d0b181c8605cf81b7325f29c808ed08e96caa2c3
+Go binary SHA256: 9a138f6b71af2071c3e75651a5657586ec7ae8178991396feb19b3fc9c3577c3
+Go module source manifest SHA256: d9e5ce924e4927d025cefd4f567735b90f82579b03cc911c24471a1ee8543837
+rust_to_go_live: 1 PASS, 0 FAIL or ignored; 46.05 s, including official fixture startup
+Go direct and phased on the exact Rust artifact: exit 0, 2 mined witnesses each, prior full witness requests 0
+go_to_rust_live: 1 PASS, 0 FAIL or ignored; 2.24 s, using the same running fixture
+official rgb-cmd validate: 2/2 passed, no unknown-transaction message
+All four captured public txout proofs were checked by Core verifytxoutproof.
+Original isolated Docker containers, volumes, networks and listeners were cleaned.
+
+Portable packaging smoke only (no Docker or live chain started):
+Tests: Go build; TestFixtureTransportSmoke 1/1; Bash and Python parse checks.
+Fresh local official checkout + all nine pinned submodules: run.sh --prepare-only exit 0.
+The portable adapter executes bitcoin-cli inside the named fixture container and contains
+no RPC authentication fields. Its smoke test is not used as live acceptance evidence.

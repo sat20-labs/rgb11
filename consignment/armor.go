@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/sat20-labs/rgb11/ascii_armor"
 	"github.com/sat20-labs/rgb11/baid64"
 )
 
@@ -27,14 +28,14 @@ const (
 	plateTitle         = "RGB CONSIGNMENT"
 	armorBegin         = "-----BEGIN " + plateTitle + "-----"
 	armorEnd           = "-----END " + plateTitle + "-----"
-	maxArmoredDataSize = 0xFFFFFF
+	maxArmoredDataSize = ascii_armor.ASCIIArmorMaxLen
 )
 
 var (
 	ErrArmorStructure  = errors.New("invalid RGB consignment armor structure")
 	ErrArmorHeader     = errors.New("invalid RGB consignment armor header")
 	ErrArmorChecksum   = errors.New("RGB consignment armor checksum mismatch")
-	ErrArmorTooLarge   = errors.New("RGB consignment exceeds strict U24 confinement")
+	ErrArmorTooLarge   = errors.New("RGB consignment exceeds the maximum container size")
 	ErrArmorIdentifier = errors.New("invalid RGB consignment identifier")
 )
 
@@ -110,13 +111,13 @@ func ParseArmor(text string) (*Armor, error) {
 		return nil, ErrArmorTooLarge
 	}
 	digest := sha256.Sum256(data)
-	checksum, ok := headers["Check-SHA256"]
-	if !ok {
-		return nil, fmt.Errorf("%w: missing Check-SHA256", ErrArmorHeader)
-	}
-	want, err := hex.DecodeString(checksum)
-	if err != nil || len(want) != sha256.Size || !bytes.Equal(want, digest[:]) {
-		return nil, ErrArmorChecksum
+	// rgb-ascii-armor 1.0.7 verifies this transport checksum when present.
+	// An omitted checksum does not skip the strict content ID verification.
+	if checksum, ok := headers["Check-SHA256"]; ok {
+		want, err := hex.DecodeString(checksum)
+		if err != nil || len(want) != sha256.Size || !bytes.Equal(want, digest[:]) {
+			return nil, ErrArmorChecksum
+		}
 	}
 	id := headers["Id"]
 	if _, err := baid64.Decode32(id, baid64.ConsignmentIDOptions()); err != nil {

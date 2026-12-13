@@ -1,5 +1,7 @@
 # Rust reference oracle
 
+升级新版本前先读 [RGB Go 库版本升级规范](../VERSION_UPGRADE.md)。
+
 该目录只用于开发期 differential tests。它锁定精确官方 RGB 0.11.2-rc.2
 发布 crates，以及 Strict Encoding / Strict Types / ASCII armor 1.0.6，
 生成 Go 测试所使用的字节级向量；生产运行时不依赖 Rust。

@@ -89,6 +89,13 @@ func resolveWitnessWithMode(value strict_types.Value, resolver BitcoinResolver,
 	default:
 		return nil, [32]byte{}, WitnessEvidence{}, ErrWitnessUnresolved
 	}
+	return resolveWitnessTransaction(embedded, expected, resolver, allowPrepared)
+}
+
+// resolveWitnessTransaction validates fresh resolver evidence for the txid.
+// An embedded transaction is only a fallback for the explicit Prepared mode.
+func resolveWitnessTransaction(embedded *wire.MsgTx, expected [32]byte, resolver BitcoinResolver,
+	allowPrepared bool) (*wire.MsgTx, [32]byte, WitnessEvidence, error) {
 	if resolver == nil {
 		if allowPrepared && embedded != nil {
 			return embedded, expected, WitnessEvidence{State: WitnessPrepared}, nil
@@ -114,9 +121,6 @@ func resolveWitnessWithMode(value strict_types.Value, resolver BitcoinResolver,
 		if actual := hashArray(resolved.TxHash()); actual != expected {
 			return nil, expected, evidence, ErrWitnessMismatch
 		}
-	}
-	if embedded != nil && resolved != nil && hashArray(embedded.TxHash()) != hashArray(resolved.TxHash()) {
-		return nil, expected, evidence, ErrWitnessMismatch
 	}
 	if evidence.State != WitnessTentative && evidence.State != WitnessMined {
 		if allowPrepared && embedded != nil {

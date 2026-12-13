@@ -1,0 +1,10 @@
+d0b181c8605cf81b7325f29c808ed08e96caa2c3
+ 6625d7e33737378f401902dea79145df216971ec rgb-aluvm (0.11.2-rc.3)
+ 228058e8ecb60b708626837518211bb166715701 rgb-api (0.11.2-rc.3)
+ cd88c9a828e4a7d828fdd8245d07af554b2cd79a rgb-ascii-armor (1.0.7)
+ 82711b7fce55d4718520b3624e7a362a3b2dbd3e rgb-baid64 (1.0.1)
+ af951d80890258cbecaafa15bcd81c7c323fe70d rgb-consensus (0.11.2-rc.3)
+ 47019e182d2203a9adde37a3632a744de8075d84 rgb-ops (0.11.2-rc.3)
+ e51bc3fffae40410e23111ebc129029b76cb5fd3 rgb-schemas (0.11.2-rc.3)
+ 2aec07194b83250f9aab86d7fa35c241cb3d2da4 rgb-strict-encoding (1.0.7)
+ 5ff5caf07948a12282ba3abc27c5201afd95fb25 rgb-strict-types (1.0.7)

@@ -1,9 +1,7 @@
 package consignment
 
 import (
-	"bytes"
 	"errors"
-	"fmt"
 	"math"
 
 	"github.com/btcsuite/btcd/wire"
@@ -59,6 +57,7 @@ type Validation struct {
 	PreparedValid        bool
 	Claims               []schemas.LockClaim
 	WitnessTxIDs         [][32]byte
+	InvalidSpvProofs     []InvalidSpvProof
 }
 
 type validatedOp struct {
@@ -78,9 +77,31 @@ type validatedOutput struct {
 
 // Validate performs the fail-closed client-side validation required before a
 // contract or transfer may affect wallet projection. The resolver supplies
-// only Bitcoin facts; all RGB state is derived and checked locally.
+// only Bitcoin facts; all RGB state is derived and checked locally before
+// resolving the witness tasks of a V1 consignment.
 func (c *Container) Validate(resolver BitcoinResolver) (Validation, error) {
-	return c.validate(resolver, false, false)
+	if c == nil {
+		return Validation{}, ErrContainerType
+	}
+	version, _ := c.Value.Field("version")
+	if version.Unwrap().Tag != 1 {
+		return c.validate(resolver, false, false)
+	}
+	pending, err := c.buildPendingValidation()
+	if err != nil {
+		// No witness or projection has been validated against the chain.
+		return Validation{}, err
+	}
+	if resolver == nil {
+		// Ordinary Validate historically reports the absent chain-net
+		// capability, unlike Finalize and ValidateWithClaims.
+		return Validation{}, ErrChainNetUnverified
+	}
+	report, err := pending.Finalize(resolver, nil)
+	if report.ConsensusValid {
+		c.ConsensusValid = true
+	}
+	return report, err
 }
 
 // ValidateHistory checks operations, their ancestor graph, seal closures and
@@ -104,11 +125,12 @@ func (c *Container) validate(resolver BitcoinResolver, allowPrepared, historyOnl
 
 func (c *Container) validateWithHistoryReport(resolver BitcoinResolver, allowPrepared, historyOnly bool,
 	collector *historyReportCollector) (Validation, error) {
-	return c.validateMode(resolver, allowPrepared, historyOnly, collector, false)
+	return c.validateMode(resolver, allowPrepared, historyOnly, collector, nil)
 }
 
-func (c *Container) validateMode(resolver BitcoinResolver, allowPrepared, historyOnly bool, collector *historyReportCollector, deterministic bool) (Validation, error) {
+func (c *Container) validateMode(resolver BitcoinResolver, allowPrepared, historyOnly bool, collector *historyReportCollector, pending *PendingValidation) (Validation, error) {
 	report := Validation{}
+	deterministic := pending != nil
 	if c != nil {
 		c.ConsensusValid = false
 	}
@@ -116,6 +138,7 @@ func (c *Container) validateMode(resolver BitcoinResolver, allowPrepared, histor
 		return report, ErrContainerType
 	}
 	genesis, _ := c.Value.Field("genesis")
+	chainNet, _ := genesis.Field("chainNet")
 	if !deterministic {
 		if err := checkChainNet(c.Value, resolver); err != nil {
 			return report, err
@@ -159,31 +182,27 @@ func (c *Container) validateMode(resolver BitcoinResolver, allowPrepared, histor
 		if err != nil {
 			return report, err
 		}
-		mpcProof, dbcProof, err := decodeAnchor(anchorValue)
+		dbcProof, mpcCommitment, err := anchorCommitment(anchorValue, genesisCommitment.OperationID, bundle.BundleID)
 		if err != nil {
 			return report, err
-		}
-		mpcCommitment, err := anchors.ConvolveMPC(mpcProof, genesisCommitment.OperationID, bundle.BundleID)
-		if err != nil {
-			return report, fmt.Errorf("%w: %v", ErrBundleAnchor, err)
 		}
 		var witnessTx *wire.MsgTx
 		var witnessTxID [32]byte
 		var evidence WitnessEvidence
 		if deterministic {
 			witnessTx, witnessTxID, evidence, err = resolvePreparedWitness(publicWitness, nil)
-		} else if allowPrepared {
-			witnessTx, witnessTxID, evidence, err = resolvePreparedWitness(publicWitness, resolver)
 		} else {
-			witnessTx, witnessTxID, evidence, err = resolveWitness(publicWitness, resolver)
+			var warning *InvalidSpvProof
+			witnessTx, witnessTxID, evidence, warning, err = resolveBundleWitness(
+				witnessBundle, publicWitness, chainNet, bundle.BundleID, resolver, allowPrepared)
+			if warning != nil {
+				report.InvalidSpvProofs = append(report.InvalidSpvProofs, *warning)
+			}
 		}
 		if err != nil {
 			return report, err
 		}
-		if err := verifyDBC(witnessTx, dbcProof, mpcCommitment); err != nil {
-			return report, err
-		}
-		carrierBinding, err := decodeCarrierBinding(dbcProof, mpcCommitment)
+		carrierBinding, err := validateAnchor(witnessTx, dbcProof, mpcCommitment)
 		if err != nil {
 			return report, err
 		}
@@ -208,44 +227,12 @@ func (c *Container) validateMode(resolver BitcoinResolver, allowPrepared, histor
 		for input := range inputMap {
 			spent[input] = struct{}{}
 		}
+		transitionStart := report.Transitions
 		verifiedOps := make(map[[32]byte]struct{})
 		for _, transition := range bundle.Transitions {
-			commitment, err := operations.CommitTransition(transition)
-			if err != nil {
-				return report, err
-			}
-			inputs, err := transitionInputs(transition)
-			if err != nil {
-				return report, err
-			}
-			for _, input := range inputs {
-				if consumer, ok := inputMap[input]; !ok || consumer != commitment.OperationID {
-					return report, ErrInputMapMismatch
-				}
-				if _, ok := consumed[input]; ok {
-					return report, ErrDuplicateStateSpend
-				}
-				previous, ok := states[input]
-				if !ok {
-					return report, schemas.ErrInputUnresolved
-				}
-				if !txSpends(witnessTx, previous.outpoint) {
-					return report, ErrSealNotClosed
-				}
-				if evidence.State == WitnessPrepared && !deterministic && !(historyOnly && collector != nil) {
-					if err := verifyPreparedInputOutpoint(resolver, previous.outpoint, witnessTxID); err != nil {
-						return report, err
-					}
-				}
-			}
-			validation, err := schemas.ValidateTransition(schema, typeSystem, transition, context,
-				schemas.InputResolverFunc(func(ref schemas.InputRef) (schemas.ResolvedInput, error) {
-					output, ok := states[ref]
-					if !ok {
-						return schemas.ResolvedInput{}, schemas.ErrInputUnresolved
-					}
-					return output.state, nil
-				}))
+			validation, inputs, err := validateTransition(schema, typeSystem, transition, context,
+				witnessTx, witnessTxID, inputMap, states, consumed, resolver,
+				evidence.State == WitnessPrepared && !deterministic && !(historyOnly && collector != nil))
 			if err != nil {
 				return report, err
 			}
@@ -273,6 +260,16 @@ func (c *Container) validateMode(resolver BitcoinResolver, allowPrepared, histor
 			verifiedOps[validation.OperationID] = struct{}{}
 			report.Transitions++
 		}
+		if pending != nil {
+			proof, err := decodeSpvProof(witnessBundle)
+			if err != nil {
+				return report, err
+			}
+			pending.tasks = append(pending.tasks, witnessTask{
+				bundleID: bundle.BundleID, txid: witnessTxID, proof: proof, minTime: spvMinTime(chainNet),
+				transitions: report.Transitions - transitionStart, claimsEnd: len(report.Claims),
+			})
+		}
 		// inputMap may commit additional, undisclosed operations. Such a
 		// partial graph cannot establish a unique receiving tip.
 		if len(verifiedOps) != len(bundle.InputOperations) {
@@ -280,11 +277,10 @@ func (c *Container) validateMode(resolver BitcoinResolver, allowPrepared, histor
 		}
 	}
 
-	if deterministic {
-		return report, nil
-	}
-	if err := confirmClaims(c.Value, report.Claims, resolver); err != nil {
-		return report, err
+	if !deterministic {
+		if err := confirmClaims(c.Value, report.Claims, resolver); err != nil {
+			return report, err
+		}
 	}
 	historical, err := historicalSideOps(c.Value, graph, bundleOps, spent, completeGraph, collector)
 	if err != nil {
@@ -302,6 +298,23 @@ func (c *Container) validateMode(resolver BitcoinResolver, allowPrepared, histor
 	// A static contract preserves its genesis after issuance outputs are spent.
 	// Import its validated metadata without reviving those spent allocations.
 	genesisOnly := transfer.Unwrap().Name == "false" && len(bundlesValue.Items) == 0
+	if pending != nil {
+		pending.states, pending.historical = states, historical
+		pending.genesisOnly, pending.genesisID = genesisOnly, genesisCommitment.OperationID
+		return report, nil
+	}
+	report, err = projectCurrentStates(report, states, historical, genesisOnly,
+		genesisCommitment.OperationID, preparedWitnesses, resolver)
+	if report.ConsensusValid {
+		c.ConsensusValid = true
+	}
+	return report, err
+}
+
+func projectCurrentStates(report Validation, states map[schemas.InputRef]validatedOutput,
+	historical map[[32]byte]bool, genesisOnly bool, genesisID [32]byte,
+	preparedWitnesses map[[32]byte]*wire.MsgTx, resolver BitcoinResolver,
+) (Validation, error) {
 	for reference, output := range states {
 		var outputValue int64
 		var outputScript []byte
@@ -314,7 +327,7 @@ func (c *Container) validateMode(resolver BitcoinResolver, allowPrepared, histor
 			outputScript = append([]byte(nil), txOut.PkScript...)
 		} else {
 			omitSpent := historical[reference.OperationID] ||
-				(genesisOnly && reference.OperationID == genesisCommitment.OperationID)
+				(genesisOnly && reference.OperationID == genesisID)
 			keep, err := verifyProjectedOutpoint(resolver, output.outpoint, omitSpent)
 			if err != nil {
 				return report, err
@@ -323,8 +336,10 @@ func (c *Container) validateMode(resolver BitcoinResolver, allowPrepared, histor
 				continue
 			}
 		}
+		state := output.state
+		state.Data = append([]byte(nil), state.Data...)
 		report.CurrentStates = append(report.CurrentStates, ValidatedState{
-			Reference: reference, State: output.state, Outpoint: output.outpoint,
+			Reference: reference, State: state, Outpoint: output.outpoint,
 			SealDisclosure: append([]byte(nil), output.sealDisclosure...), SealBlinding: output.sealBlinding,
 			WitnessTxPtr: output.witnessTxPtr, WitnessTxID: output.witnessTxID,
 			CarrierBinding:  cloneCarrierBinding(output.carrierBinding),
@@ -336,13 +351,61 @@ func (c *Container) validateMode(resolver BitcoinResolver, allowPrepared, histor
 		report.PreparedValid = true
 	} else {
 		report.ConsensusValid = true
-		c.ConsensusValid = true
 	}
 	return report, nil
 }
 
 // historicalSideOps uses the complete graph only when it has one terminal
 // operation. Several unrelated tips cannot identify a recipient's branch.
+// validateTransition matches the per-transition work in the upstream
+// validator. It does not revalidate the bundle commitment.
+func validateTransition(schema, typeSystem, transition strict_types.Value, context schemas.TransitionContext,
+	witnessTx *wire.MsgTx, witnessTxID [32]byte, inputMap map[schemas.InputRef][32]byte,
+	states map[schemas.InputRef]validatedOutput, consumed map[schemas.InputRef]struct{},
+	resolver BitcoinResolver, checkPreparedInputs bool,
+) (schemas.TransitionValidation, []schemas.InputRef, error) {
+	commitment, err := operations.CommitTransition(transition)
+	if err != nil {
+		return schemas.TransitionValidation{}, nil, err
+	}
+	inputs, err := transitionInputs(transition)
+	if err != nil {
+		return schemas.TransitionValidation{}, nil, err
+	}
+	for _, input := range inputs {
+		if consumer, ok := inputMap[input]; !ok || consumer != commitment.OperationID {
+			return schemas.TransitionValidation{}, nil, ErrInputMapMismatch
+		}
+		if _, ok := consumed[input]; ok {
+			return schemas.TransitionValidation{}, nil, ErrDuplicateStateSpend
+		}
+		previous, ok := states[input]
+		if !ok {
+			return schemas.TransitionValidation{}, nil, schemas.ErrInputUnresolved
+		}
+		if !txSpends(witnessTx, previous.outpoint) {
+			return schemas.TransitionValidation{}, nil, ErrSealNotClosed
+		}
+		if checkPreparedInputs {
+			if err := verifyPreparedInputOutpoint(resolver, previous.outpoint, witnessTxID); err != nil {
+				return schemas.TransitionValidation{}, nil, err
+			}
+		}
+	}
+	validation, err := schemas.ValidateTransition(schema, typeSystem, transition, context,
+		schemas.InputResolverFunc(func(ref schemas.InputRef) (schemas.ResolvedInput, error) {
+			output, ok := states[ref]
+			if !ok {
+				return schemas.ResolvedInput{}, schemas.ErrInputUnresolved
+			}
+			return output.state, nil
+		}))
+	if err != nil {
+		return schemas.TransitionValidation{}, nil, err
+	}
+	return validation, inputs, nil
+}
+
 func historicalSideOps(value strict_types.Value, graph map[[32]byte]validatedOp,
 	bundleOps map[[32]byte][][32]byte, spent map[schemas.InputRef]struct{}, complete bool,
 	collector *historyReportCollector) (map[[32]byte]bool, error) {
@@ -556,102 +619,6 @@ func appendOperationGlobals(target map[uint64][][]byte, operation strict_types.V
 	return nil
 }
 
-func decodeAnchor(value strict_types.Value) (anchors.MPCProof, strict_types.Value, error) {
-	value = value.Unwrap()
-	mpcValue, mpcOK := value.Field("mpcProof")
-	dbcValue, dbcOK := value.Field("dbcProof")
-	posValue, posOK := mpcValue.Unwrap().Field("pos")
-	cofactorValue, cofactorOK := mpcValue.Unwrap().Field("cofactor")
-	pathValue, pathOK := mpcValue.Unwrap().Field("path")
-	pos, posNumberOK := unsignedNumber(posValue)
-	cofactor, cofactorNumberOK := unsignedNumber(cofactorValue)
-	pathValue = pathValue.Unwrap()
-	if !mpcOK || !dbcOK || !posOK || !cofactorOK || !pathOK || !posNumberOK || pos > math.MaxUint32 ||
-		!cofactorNumberOK || cofactor > math.MaxUint16 || pathValue.Kind != strict_types.ValueList {
-		return anchors.MPCProof{}, strict_types.Value{}, ErrBundleAnchor
-	}
-	proof := anchors.MPCProof{Position: uint32(pos), Cofactor: uint16(cofactor), Path: make([][32]byte, 0, len(pathValue.Items))}
-	for _, item := range pathValue.Items {
-		raw, ok := item.Bytes()
-		if !ok || len(raw) != 32 {
-			return anchors.MPCProof{}, strict_types.Value{}, ErrBundleAnchor
-		}
-		var hash [32]byte
-		copy(hash[:], raw)
-		proof.Path = append(proof.Path, hash)
-	}
-	return proof, dbcValue.Unwrap(), nil
-}
-
-func verifyDBC(tx *wire.MsgTx, proof strict_types.Value, commitment [32]byte) error {
-	if proof.Kind != strict_types.ValueUnion {
-		return ErrBundleAnchor
-	}
-	carrier := firstCarrier(tx)
-	if carrier == nil {
-		return ErrBundleAnchor
-	}
-	switch proof.Name {
-	case "opret":
-		if err := anchors.VerifyOpretScript(carrier.PkScript, commitment); err != nil {
-			return fmt.Errorf("%w: %v", ErrBundleAnchor, err)
-		}
-	case "tapret":
-		if proof.Inner == nil || len(carrier.PkScript) != 34 || carrier.PkScript[0] != 0x51 || carrier.PkScript[1] != 0x20 {
-			return ErrBundleAnchor
-		}
-		internal, nonce, partner, err := decodeTapretProof(proof.Inner.Unwrap())
-		if err != nil {
-			return err
-		}
-		outputKey, err := anchors.TapretOutputKeyWithPartner(internal, commitment, nonce, partner)
-		if err != nil || !bytes.Equal(carrier.PkScript[2:], outputKey[:]) {
-			return ErrBundleAnchor
-		}
-	default:
-		return ErrBundleAnchor
-	}
-	return nil
-}
-
-func decodeCarrierBinding(proof strict_types.Value, commitment [32]byte) (CarrierBinding, error) {
-	if proof.Kind != strict_types.ValueUnion {
-		return CarrierBinding{}, ErrBundleAnchor
-	}
-	switch proof.Name {
-	case "opret":
-		return CarrierBinding{CommitmentMethod: "opret1st"}, nil
-	case "tapret":
-		if proof.Inner == nil {
-			return CarrierBinding{}, ErrBundleAnchor
-		}
-		internal, nonce, partner, err := decodeTapretProof(proof.Inner.Unwrap())
-		if err != nil {
-			return CarrierBinding{}, err
-		}
-		root, err := anchors.TapretMerkleRoot(commitment, nonce, partner)
-		if err != nil {
-			return CarrierBinding{}, err
-		}
-		return CarrierBinding{
-			CommitmentMethod: "tapret1st", InternalKey: internal, TapretRoot: root,
-			TapretProof: append([]byte(nil), proof.Encoded...),
-		}, nil
-	default:
-		return CarrierBinding{}, ErrBundleAnchor
-	}
-}
-
-func firstCarrier(tx *wire.MsgTx) *wire.TxOut {
-	for _, output := range tx.TxOut {
-		if (len(output.PkScript) > 0 && output.PkScript[0] == 0x6a) ||
-			(len(output.PkScript) == 34 && output.PkScript[0] == 0x51 && output.PkScript[1] == 0x20) {
-			return output
-		}
-	}
-	return nil
-}
-
 func decodeTapretProof(value strict_types.Value) ([32]byte, uint8, *anchors.TapretPartner, error) {
 	pathValue, pathOK := value.Field("pathProof")
 	internalValue, internalOK := value.Field("internalPk")
@@ -716,6 +683,10 @@ func decodeTapretProof(value strict_types.Value) ([32]byte, uint8, *anchors.Tapr
 }
 
 func txSpends(tx *wire.MsgTx, outpoint Outpoint) bool {
+	// A coinbase input can name the null outpoint, but it is not a UTXO.
+	if outpoint.Vout == wire.MaxPrevOutIndex && outpoint.TxID == ([32]byte{}) {
+		return false
+	}
 	for _, input := range tx.TxIn {
 		if [32]byte(input.PreviousOutPoint.Hash) == outpoint.TxID && input.PreviousOutPoint.Index == outpoint.Vout {
 			return true

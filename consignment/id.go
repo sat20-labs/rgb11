@@ -5,7 +5,6 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
-	"strings"
 
 	"github.com/sat20-labs/rgb11/baid64"
 	"github.com/sat20-labs/rgb11/consensus"
@@ -16,7 +15,6 @@ import (
 const (
 	consignmentCommitmentTag = "urn:lnp-bp:rgb:consignment#2024-03-11"
 	typeSystemIDTag          = "urn:ubideco:strict-types:sys:v01"
-	aluVMLibraryIDTag        = "urn:ubideco:aluvm:lib:v01#230304"
 )
 
 var ErrConsignmentID = errors.New("RGB11 consignment id mismatch")
@@ -111,48 +109,12 @@ func aluVMLibraryIDs(value strict_types.Value) ([][32]byte, error) {
 		return nil, ErrConsignmentID
 	}
 	ids := make([][32]byte, 0, len(value.Items))
-	for _, library := range value.Items {
-		isaeValue, isaeOK := library.Unwrap().Field("isae")
-		codeValue, codeOK := library.Unwrap().Field("code")
-		dataValue, dataOK := library.Unwrap().Field("data")
-		libsValue, libsOK := library.Unwrap().Field("libs")
-		code, codeBytesOK := codeValue.Bytes()
-		data, dataBytesOK := dataValue.Bytes()
-		isaeValue = isaeValue.Unwrap()
-		libsValue = libsValue.Unwrap()
-		if !isaeOK || !codeOK || !dataOK || !libsOK || !codeBytesOK || !dataBytesOK ||
-			isaeValue.Kind != strict_types.ValueSet || libsValue.Kind != strict_types.ValueSet || len(libsValue.Items) > 0xff {
+	for _, item := range value.Items {
+		lib, ok := item.AluVMLib()
+		if !ok {
 			return nil, ErrConsignmentID
 		}
-		names := make([]string, 0, len(isaeValue.Items))
-		for _, item := range isaeValue.Items {
-			name, ok := item.TextValue()
-			if !ok {
-				return nil, ErrConsignmentID
-			}
-			names = append(names, name)
-		}
-		encoded := []byte{byte(len(strings.Join(names, " ")))}
-		encoded = append(encoded, []byte(strings.Join(names, " "))...)
-		if len(code) > 0xffff || len(data) > 0xffff {
-			return nil, ErrConsignmentID
-		}
-		var length [2]byte
-		binary.LittleEndian.PutUint16(length[:], uint16(len(code)))
-		encoded = append(encoded, length[:]...)
-		encoded = append(encoded, code...)
-		binary.LittleEndian.PutUint16(length[:], uint16(len(data)))
-		encoded = append(encoded, length[:]...)
-		encoded = append(encoded, data...)
-		encoded = append(encoded, byte(len(libsValue.Items)))
-		for _, dependency := range libsValue.Items {
-			raw, ok := dependency.Bytes()
-			if !ok || len(raw) != 32 {
-				return nil, ErrConsignmentID
-			}
-			encoded = append(encoded, raw...)
-		}
-		ids = append(ids, consensus.TaggedHash(aluVMLibraryIDTag, encoded))
+		ids = append(ids, lib.ID())
 	}
 	return ids, nil
 }

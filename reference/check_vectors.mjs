@@ -4,9 +4,12 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
 const cargo = process.env.CARGO || 'cargo'
+const release = process.env.RGB11_ORACLE_RELEASE || 'rc.2'
+if (!['rc.2', 'rc.3'].includes(release)) throw new Error('unsupported RGB11 oracle release')
+const rustManifest = release === 'rc.3' ? 'reference/rust-rc3/Cargo.toml' : 'reference/rust/Cargo.toml'
 const run = spawnSync(cargo, [
   'run', '-j1',
-  '--manifest-path', 'reference/rust/Cargo.toml',
+  '--manifest-path', rustManifest,
   '--locked',
   '--quiet',
   '--bin', 'rgb11-reference',

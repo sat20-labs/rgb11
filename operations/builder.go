@@ -163,8 +163,11 @@ func encodeTransitionOutput(output TransitionOutput) (encodedTransitionOutput, e
 		return encodedTransitionOutput{}, ErrBuildTransition
 	}
 	var encoded bytes.Buffer
-	if output.RevealedSeal != nil {
-		seal, err := output.RevealedSeal.StrictBytes()
+	if revealed := output.RevealedSeal; revealed != nil {
+		if revealed.TxID != nil && revealed.Vout == wire.MaxPrevOutIndex && *revealed.TxID == ([32]byte{}) {
+			return encodedTransitionOutput{}, ErrBuildTransition
+		}
+		seal, err := revealed.StrictBytes()
 		if err != nil {
 			return encodedTransitionOutput{}, ErrBuildTransition
 		}

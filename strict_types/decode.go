@@ -6,19 +6,21 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"runtime"
 	"strconv"
 	"strings"
 	"unicode/utf8"
+	"unsafe"
 
 	strict "github.com/sat20-labs/rgb11/strict_encoding"
 )
 
 // Upstream-Repository: rgb-protocol/rgb-strict-types
-// Upstream-Version: 1.0.6
-// Upstream-Commit: 7ad2a6c3a453920af2c1283864c3159f657c4588
+// Upstream-Version: 1.0.7
+// Upstream-Commit: 5ff5caf07948a12282ba3abc27c5201afd95fb25
 // Upstream-File: src/value/decode.rs
-// Upstream-File-SHA256: 6a02afbbfe15f9280dd8e8e3198ef957c65b9c7fd408b0b86ffb34812655c9d8
-// Translation-Revision: 2
+// Upstream-File-SHA256: 12124c5768b893a36ed0a3e75ca3c8b13b0fb89af1028d736c705a595900840c
+// Translation-Revision: 3
 
 var (
 	ErrMalformedType  = errors.New("malformed strict type definition")
@@ -30,7 +32,7 @@ type decoder struct {
 	semantic bool
 	registry *Registry
 	reader   *bytes.Reader
-	strict   *strict.Decoder
+	strict   *strict.StreamReader
 }
 
 type typeRef struct {
@@ -57,7 +59,7 @@ func (r *Registry) Decode(libraryName, typeName string, data []byte) (Value, err
 		return Value{}, err
 	}
 	reader := bytes.NewReader(data)
-	d := &decoder{registry: r, reader: reader, strict: strict.NewDecoder(reader)}
+	d := &decoder{registry: r, reader: reader, strict: strict.NewStreamReader(reader)}
 	value, err := d.decodeType(lib, typeDef, libraryName+"."+typeName)
 	if err != nil {
 		return Value{}, err
@@ -163,7 +165,7 @@ func (d *decoder) decodePrimitive(primitive uint8, path string) (Value, error) {
 	if size == 0 {
 		return Value{}, fmt.Errorf("%s: reserved primitive 0x%02x", path, primitive)
 	}
-	raw, err := d.strict.Raw(uint64(size))
+	raw, err := d.strict.ReadRaw(uint64(size))
 	if err != nil {
 		return Value{}, fmt.Errorf("%s: %w", path, err)
 	}
@@ -236,7 +238,7 @@ func (d *decoder) decodeUnicode(path string) (Value, error) {
 	}
 	raw := []byte{first}
 	if width > 1 {
-		rest, err := d.strict.Raw(uint64(width - 1))
+		rest, err := d.strict.ReadRaw(uint64(width - 1))
 		if err != nil {
 			return Value{}, fmt.Errorf("%s: %w", path, err)
 		}
@@ -293,14 +295,14 @@ func (d *decoder) decodeUnion(lib *typeLibrary, variants []parsedVariant, path s
 func (d *decoder) decodeTuple(lib *typeLibrary, refs []typeRef, path string) (Value, error) {
 	if len(refs) == 2 {
 		if restLib, restRef, limits, ok := d.restrictedString(lib, refs); ok {
-			length, err := d.strict.Length(limits.Max)
+			length, err := d.readCollectionLen(limits.Max)
 			if err != nil || length < limits.Min {
 				if err == nil {
 					err = strict.ErrOutOfBounds
 				}
 				return Value{}, fmt.Errorf("%s: %w", path, err)
 			}
-			raw, err := d.strict.Raw(length)
+			raw, err := d.strict.ReadRaw(length)
 			if err != nil {
 				return Value{}, fmt.Errorf("%s: %w", path, err)
 			}
@@ -356,15 +358,41 @@ func (d *decoder) decodeStruct(lib *typeLibrary, fields []parsedField, path stri
 	return Value{Kind: ValueStruct, Fields: result}, nil
 }
 
+// preallocCap and readCollectionLen match the allocation and U64 length
+// handling of rgb-strict-types 1.0.7, src/value/decode.rs. The Go object size
+// sets its own allocation bound; the wire length is independent of that size.
+func preallocCap[T any]() uint64 {
+	var value T
+	const preallocBudget = 1 << 16
+	return uint64(max(1, preallocBudget/max(1, unsafe.Sizeof(value))))
+}
+
+func (d *decoder) readCollectionLen(limit uint64) (uint64, error) {
+	length, err := d.strict.Length(limit)
+	if err != nil {
+		return 0, err
+	}
+	maxAddressable := uint64(^uint(0))
+	if runtime.GOARCH == "wasm" {
+		// Match the upstream wasm32 address-space bound even though Go's
+		// js/wasm currently has a 64-bit uint.
+		maxAddressable = math.MaxUint32
+	}
+	if length > maxAddressable {
+		return 0, fmt.Errorf("%w: length exceeds what can be addressed on this platform", strict.ErrOutOfBounds)
+	}
+	return length, nil
+}
+
 func (d *decoder) decodeArray(lib *typeLibrary, ref typeRef, length uint16, path string) (Value, error) {
 	if d.refIsPrimitive(lib, ref, 0x40) {
-		raw, err := d.strict.Raw(uint64(length))
+		raw, err := d.strict.ReadRaw(uint64(length))
 		if err != nil {
 			return Value{}, fmt.Errorf("%s: %w", path, err)
 		}
 		return Value{Kind: ValueBytes, Raw: raw}, nil
 	}
-	items := make([]Value, 0, length)
+	items := make([]Value, 0, int(min(uint64(length), preallocCap[Value]())))
 	for index := uint16(0); index < length; index++ {
 		value, err := d.decodeRef(lib, ref, fmt.Sprintf("%s[%d]", path, index))
 		if err != nil {
@@ -379,7 +407,7 @@ func (d *decoder) decodeList(lib *typeLibrary, kind string, ref typeRef, limits 
 	if d.semantic && kind == "Set" && !d.validKeyType(lib, ref) {
 		return Value{}, fmt.Errorf("%s: %w unorderable set element type", path, ErrNonCanonical)
 	}
-	length, err := d.strict.Length(limits.Max)
+	length, err := d.readCollectionLen(limits.Max)
 	if err != nil || length < limits.Min {
 		if err == nil {
 			err = strict.ErrOutOfBounds
@@ -391,14 +419,14 @@ func (d *decoder) decodeList(lib *typeLibrary, kind string, ref typeRef, limits 
 		valueKind = ValueSet
 	}
 	if kind == "List" && d.refIsPrimitive(lib, ref, 0x40) {
-		raw, err := d.strict.Raw(length)
+		raw, err := d.strict.ReadRaw(length)
 		if err != nil {
 			return Value{}, fmt.Errorf("%s: %w", path, err)
 		}
 		return Value{Kind: ValueBytes, Raw: raw}, nil
 	}
 	if kind == "List" && d.refIsUnicode(lib, ref) {
-		raw, err := d.strict.Raw(length)
+		raw, err := d.strict.ReadRaw(length)
 		if err != nil {
 			return Value{}, fmt.Errorf("%s: %w", path, err)
 		}
@@ -408,7 +436,7 @@ func (d *decoder) decodeList(lib *typeLibrary, kind string, ref typeRef, limits 
 		return Value{Kind: ValueString, Text: string(raw), Raw: raw}, nil
 	}
 	if kind == "List" && d.refIsCharEnum(lib, ref) {
-		raw, err := d.strict.Raw(length)
+		raw, err := d.strict.ReadRaw(length)
 		if err != nil {
 			return Value{}, fmt.Errorf("%s: %w", path, err)
 		}
@@ -419,7 +447,7 @@ func (d *decoder) decodeList(lib *typeLibrary, kind string, ref typeRef, limits 
 		}
 		return Value{Kind: ValueString, Text: string(raw), Raw: raw}, nil
 	}
-	items := make([]Value, 0, int(min(length, 1024)))
+	items := make([]Value, 0, int(min(length, preallocCap[Value]())))
 	seen := make(map[string]struct{})
 	var previous *Value
 	for index := uint64(0); index < length; index++ {
@@ -458,14 +486,14 @@ func (d *decoder) decodeMap(lib *typeLibrary, refs []typeRef, limits sizing, pat
 	if d.semantic && !d.validKeyType(lib, refs[0]) {
 		return Value{}, fmt.Errorf("%s: %w unorderable map key type", path, ErrNonCanonical)
 	}
-	length, err := d.strict.Length(limits.Max)
+	length, err := d.readCollectionLen(limits.Max)
 	if err != nil || length < limits.Min {
 		if err == nil {
 			err = strict.ErrOutOfBounds
 		}
 		return Value{}, fmt.Errorf("%s: %w", path, err)
 	}
-	entries := make([]Entry, 0, int(min(length, 1024)))
+	entries := make([]Entry, 0, int(min(length, preallocCap[Entry]())))
 	seen := make(map[string]struct{})
 	var previous *Value
 	for index := uint64(0); index < length; index++ {

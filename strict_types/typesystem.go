@@ -86,7 +86,7 @@ func (r *Registry) DecodeSemantic(typeSystem, semID string, data []byte) (Value,
 		return Value{}, err
 	}
 	reader := bytes.NewReader(data)
-	decoder := &decoder{registry: r, reader: reader, strict: strict.NewDecoder(reader), semantic: true}
+	decoder := &decoder{registry: r, reader: reader, strict: strict.NewStreamReader(reader), semantic: true}
 	value, err := decoder.decodeType(lib, typeDef, typeSystem+":"+semID)
 	if err != nil {
 		return Value{}, err
@@ -110,7 +110,7 @@ func (r *Registry) EncodeSemantic(typeSystem, semID string, value Value) ([]byte
 		return nil, err
 	}
 	encoder := &encoder{registry: r}
-	encoder.strict = strict.NewEncoder(&encoder.buffer)
+	encoder.strict = strict.NewStreamWriter(&encoder.buffer)
 	if err := encoder.encodeType(lib, typeDef, value, typeSystem+":"+semID); err != nil {
 		return nil, err
 	}

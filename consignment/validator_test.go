@@ -185,3 +185,36 @@ func loadValidationVector(t *testing.T) (*Container, vectorResolver) {
 	prev := Outpoint{TxID: [32]byte(tx.TxIn[0].PreviousOutPoint.Hash), Vout: tx.TxIn[0].PreviousOutPoint.Index}
 	return container, vectorResolver{raw: raw, txid: txid, prev: prev, chainNet: fixtureChainNet(t, container)}
 }
+
+// rgb-consensus 0.11.2-rc.3 seals::txout::witness::test::
+// null_seal_is_never_closed, exercised locally without a chain resolver.
+func TestRC3NullSealNeverClosed(t *testing.T) {
+	null := Outpoint{Vout: wire.MaxPrevOutIndex}
+	zeroTxIDOnly := Outpoint{Vout: 0}
+	maxVoutOnly := Outpoint{TxID: [32]byte{1}, Vout: wire.MaxPrevOutIndex}
+	witness := func(inputs ...Outpoint) *wire.MsgTx {
+		tx := wire.NewMsgTx(2)
+		for _, input := range inputs {
+			prev := wire.OutPoint{Hash: input.TxID, Index: input.Vout}
+			tx.AddTxIn(wire.NewTxIn(&prev, nil, nil))
+		}
+		return tx
+	}
+	for _, test := range []struct {
+		name   string
+		tx     *wire.MsgTx
+		target Outpoint
+		want   bool
+	}{
+		{"coinbase-null-prevout", witness(null), null, false},
+		{"other-witness-null-prevout", witness(maxVoutOnly, null), null, false},
+		{"zero-txid-only", witness(zeroTxIDOnly), zeroTxIDOnly, true},
+		{"max-vout-only", witness(maxVoutOnly), maxVoutOnly, true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			if got := txSpends(test.tx, test.target); got != test.want {
+				t.Fatalf("witness closed seal = %t, want %t", got, test.want)
+			}
+		})
+	}
+}

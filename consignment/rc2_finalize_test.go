@@ -1,10 +1,12 @@
 package consignment
 
 import (
+	"bytes"
 	"errors"
 	"testing"
 
 	"github.com/btcsuite/btcd/chaincfg/chainhash"
+	"github.com/btcsuite/btcd/wire"
 	"github.com/sat20-labs/rgb11/strict_types"
 )
 
@@ -16,6 +18,7 @@ type bfaFinalResolver struct {
 	wrongNet  bool
 	archived  bool
 	unknownTx bool
+	wrongTx   bool
 }
 
 func (r *bfaFinalResolver) CheckRGB11ChainNet(v strict_types.Value) error {
@@ -31,6 +34,18 @@ func (r *bfaFinalResolver) ResolveRGB11Witness(id [32]byte) (WitnessEvidence, er
 	e, err := r.bfaOracleResolver.ResolveRGB11Witness(id)
 	if r.archived {
 		e.State = WitnessArchived
+	}
+	if r.wrongTx && err == nil {
+		tx := new(wire.MsgTx)
+		if err := tx.Deserialize(bytes.NewReader(e.RawTx)); err != nil {
+			return WitnessEvidence{}, err
+		}
+		tx.LockTime++
+		var encoded bytes.Buffer
+		if err := tx.Serialize(&encoded); err != nil {
+			return WitnessEvidence{}, err
+		}
+		e.RawTx = encoded.Bytes()
 	}
 	return e, err
 }
@@ -123,7 +138,7 @@ func TestRC2FinalizeLifecycle(t *testing.T) {
 func TestRC2FinalizeEvidence(t *testing.T) {
 	for _, name := range []string{
 		"missing_chain", "missing_network", "wrong_network", "unresolved_witness",
-		"archived_witness", "missing_anchor", "wrong_anchor", "wrong_chain", "unknown_outpoint",
+		"archived_witness", "mismatched_witness", "missing_anchor", "wrong_anchor", "wrong_chain", "unknown_outpoint",
 	} {
 		t.Run(name, func(t *testing.T) {
 			c, r, terminal := loadBfaFinal(t)
@@ -145,6 +160,8 @@ func TestRC2FinalizeEvidence(t *testing.T) {
 				r.unknownTx, want = true, ErrWitnessUnresolved
 			case "archived_witness":
 				r.archived, want = true, ErrWitnessArchived
+			case "mismatched_witness":
+				r.wrongTx, want = true, ErrWitnessMismatch
 			case "missing_anchor":
 				anchors, want = nil, ErrClaimsPending
 			case "wrong_anchor":
