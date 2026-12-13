@@ -193,7 +193,8 @@ func rc3NewNIAValidationResolver(t *testing.T, c *Container, prepared bool) *rc3
 		t.Fatal("fixture has no witness bundles")
 	}
 	for _, item := range bundles.Unwrap().Items {
-		witness, ok := bundleWitness(item.Unwrap())
+		fields := readWitnessBundle(item.Unwrap())
+		witness, ok := fields.publicWitness(item.Unwrap())
 		if !ok {
 			t.Fatal("fixture bundle has no transaction witness")
 		}

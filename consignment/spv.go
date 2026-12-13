@@ -33,12 +33,11 @@ func getBlockHeader(resolver BitcoinResolver, height uint32) (*wire.BlockHeader,
 	return r.GetBlockHeader(height)
 }
 
-func decodeSpvProof(witnessBundle strict_types.Value) (*validation.SpvProof, error) {
-	opt, ok := witnessBundle.Field("spvProof")
-	if !ok {
+func decodeSpvProof(witnessBundle *witnessBundle) (*validation.SpvProof, error) {
+	if !witnessBundle.hasSpvProof {
 		return nil, nil
 	}
-	opt = opt.Unwrap()
+	opt := witnessBundle.spvProof.Unwrap()
 	if opt.Kind == strict_types.ValueUnion && opt.Name == "none" {
 		return nil, nil
 	}
@@ -71,7 +70,7 @@ func decodeSpvProof(witnessBundle strict_types.Value) (*validation.SpvProof, err
 // resolveBundleWitness implements the SPV branch in upstream WitnessTask::resolve.
 // A fetched but stale/invalid proof falls back to ordinary witness resolution.
 // Header provider errors other than NotSupported are not hidden by a fallback.
-func resolveBundleWitness(bundle, publicWitness, chainNet strict_types.Value,
+func resolveBundleWitness(bundle *witnessBundle, publicWitness, chainNet strict_types.Value,
 	bundleID [32]byte, resolver BitcoinResolver, allowPrepared bool,
 ) (*wire.MsgTx, [32]byte, WitnessEvidence, *InvalidSpvProof, error) {
 	proof, err := decodeSpvProof(bundle)

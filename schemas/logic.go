@@ -1,24 +1,25 @@
 package schemas
 
 import (
+	"encoding/binary"
 	"encoding/hex"
 	"errors"
 	"fmt"
 	"math"
 
+	"github.com/sat20-labs/rgb11/aluvm/library"
+	"github.com/sat20-labs/rgb11/aluvm/reg"
+	"github.com/sat20-labs/rgb11/internal/aluvmexec"
+	"github.com/sat20-labs/rgb11/internal/rgbvm"
 	"github.com/sat20-labs/rgb11/strict_types"
 )
 
-// Upstream-Repository: rgb-protocol/rgb-schemas
-// Upstream-Version: 0.11.2-rc.2
-// Upstream-Commit: 9ae0f35aee3b572ae47320e7d0300c2719749c74
-// Upstream-File: src/nia.rs
-// Upstream-File: src/bfa.rs
-// Upstream-File: src/cfa.rs
-// Upstream-File: src/ifa.rs
-// Upstream-File: src/pfa.rs
-// Upstream-File: src/uda.rs
-// Translation-Revision: 2
+// Upstream-Repository: rgb-protocol/rgb-consensus
+// Upstream-Version: 0.11.2-rc.3
+// Upstream-Commit: af951d80890258cbecaafa15bcd81c7c323fe70d
+// Upstream-File: src/validation/logic.rs
+// The Go schema layer keeps the strict structure and script checks callable
+// from both genesis and transition validation, independently of Bitcoin I/O.
 
 var (
 	ErrSchemaConformance = errors.New("RGB11 operation does not conform to schema")
@@ -479,4 +480,92 @@ func number(value strict_types.Value) (uint64, bool) {
 		return number(*value.Inner)
 	}
 	return value.Uint64()
+}
+
+type operationScriptState struct {
+	globals      map[uint64][]decodedGlobal
+	inputAmounts map[uint64][]uint64
+	inputData    map[uint64][][]byte
+	outputs      map[uint64]decodedOwned
+	metadata     map[uint64][]byte
+	issuerKeys   [][]byte
+	opID         [32]byte
+	witnessTxID  [32]byte
+	signature    []byte
+}
+
+func validateOfficialScript(load func() (officialScript, error), schemaID string, transitionType *uint64, state operationScriptState) ([]LockClaim, error) {
+	script, err := load()
+	if err != nil {
+		return nil, fmt.Errorf("%w: pinned official script: %v", ErrSchemaScript, err)
+	}
+	if script.schemaID != schemaID {
+		return nil, fmt.Errorf("%w: pinned official script schema identity mismatch", ErrSchemaScript)
+	}
+	site := script.genesis
+	if transitionType != nil {
+		var ok bool
+		site, ok = script.transitions[*transitionType]
+		if !ok {
+			return nil, fmt.Errorf("%w: official script transition %d", ErrSchemaScript, *transitionType)
+		}
+	}
+	if !site.present {
+		return nil, nil // canonical validator None; structural checks already passed
+	}
+	regs, claims := execOfficialScript(script, site.LibSite, transitionType, state)
+	if !regs.St0 {
+		if errno := regs.GetN(reg.RegAFRA, uint8(reg.A8), 0); len(errno) == 1 {
+			return nil, fmt.Errorf("%w: AluVM validator (errno %d)", ErrSchemaScript, errno[0])
+		}
+		return nil, fmt.Errorf("%w: AluVM validator", ErrSchemaScript)
+	}
+	return claims, nil
+}
+
+func execOfficialScript(script officialScript, entry library.LibSite, transitionType *uint64, state operationScriptState) (*reg.CoreRegs, []LockClaim) {
+	var claims []LockClaim
+	regs := reg.NewCoreRegs()
+	if transitionType != nil {
+		var raw [2]byte
+		binary.LittleEndian.PutUint16(raw[:], uint16(*transitionType))
+		regs.SetN(reg.RegAFRA, uint8(reg.A16), 0, raw[:])
+	}
+	ctx := rgbvm.OpContext{
+		Global: func(ty uint16, index uint8) ([]byte, bool) {
+			values := state.globals[uint64(ty)]
+			if int(index) >= len(values) {
+				return nil, false
+			}
+			return values[index].raw, true
+		},
+		GlobalCount: func(ty uint16) int { return len(state.globals[uint64(ty)]) },
+		Metadata: func(ty uint16) ([]byte, bool) {
+			value, ok := state.metadata[uint64(ty)]
+			return value, ok
+		},
+		PrevState:       func(ty uint16) []uint64 { return state.inputAmounts[uint64(ty)] },
+		OwnedState:      func(ty uint16) []uint64 { return state.outputs[uint64(ty)].amounts },
+		PrevStructured:  func(ty uint16) [][]byte { return state.inputData[uint64(ty)] },
+		OwnedStructured: func(ty uint16) [][]byte { return state.outputs[uint64(ty)].raw },
+		ContractGlobal: func(ty uint16, depth uint32) ([]byte, bool) {
+			// PFA permits one immutable issuer key in its genesis. Keep
+			// rejecting missing/ambiguous state from direct Go callers.
+			if ty != pfaIssuerKey || depth != 0 || len(state.issuerKeys) != 1 {
+				return nil, false
+			}
+			return state.issuerKeys[0], true
+		},
+		IsTransition: transitionType != nil,
+		OperationID:  state.opID,
+		WitnessTxID:  state.witnessTxID,
+		Signature:    state.signature,
+		PushLockClaim: func(claim rgbvm.LockClaim) {
+			claims = append(claims, LockClaim(claim))
+		},
+	}
+	if !aluvmexec.Exec(regs, entry, func(id library.LibId) *library.Lib { return script.libs[id] }, ctx.Step) {
+		return regs, nil
+	}
+	return regs, claims
 }

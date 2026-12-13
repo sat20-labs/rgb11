@@ -23,6 +23,29 @@ var (
 	ErrUnrelatedTransition  = errors.New("RGB11 bundle contains an uncommitted transition")
 )
 
+// The wire-facing views match TransitionBundle and KnownTransition.
+type transitionBundle struct {
+	inputMap, knownTransitions       strict_types.Value
+	hasInputMap, hasKnownTransitions bool
+}
+
+func readTransitionBundle(value strict_types.Value) (b transitionBundle) {
+	b.inputMap, b.hasInputMap = value.Field("inputMap")
+	b.knownTransitions, b.hasKnownTransitions = value.Field("knownTransitions")
+	return b
+}
+
+type knownTransition struct {
+	opID, transition       strict_types.Value
+	hasOpID, hasTransition bool
+}
+
+func readKnownTransition(value strict_types.Value) (t knownTransition) {
+	t.opID, t.hasOpID = value.Field("opid")
+	t.transition, t.hasTransition = value.Field("transition")
+	return t
+}
+
 type BundleCommitment struct {
 	BundleID        [32]byte
 	InputOperations map[[32]byte]struct{}
@@ -37,13 +60,13 @@ func CommitBundle(value strict_types.Value) (BundleCommitment, error) {
 	if value.Kind != strict_types.ValueStruct {
 		return BundleCommitment{}, ErrInvalidBundle
 	}
-	inputMap, ok := value.Field("inputMap")
-	if !ok || inputMap.Unwrap().Kind != strict_types.ValueMap || len(inputMap.Unwrap().Entries) == 0 {
+	bundle := readTransitionBundle(value)
+	inputMap := bundle.inputMap
+	if !bundle.hasInputMap || inputMap.Unwrap().Kind != strict_types.ValueMap || len(inputMap.Unwrap().Entries) == 0 {
 		return BundleCommitment{}, fmt.Errorf("%w: inputMap", ErrInvalidBundle)
 	}
-	known, ok := value.Field("knownTransitions")
-	known = known.Unwrap()
-	if !ok || known.Kind != strict_types.ValueList || len(known.Items) == 0 {
+	known := bundle.knownTransitions.Unwrap()
+	if !bundle.hasKnownTransitions || known.Kind != strict_types.ValueList || len(known.Items) == 0 {
 		return BundleCommitment{}, fmt.Errorf("%w: knownTransitions", ErrInvalidBundle)
 	}
 
@@ -62,11 +85,10 @@ func CommitBundle(value strict_types.Value) (BundleCommitment, error) {
 		report.InputOperations[id] = struct{}{}
 	}
 	for _, item := range known.Items {
-		item = item.Unwrap()
-		declared, declaredOK := item.Field("opid")
-		transition, transitionOK := item.Field("transition")
-		declaredBytes, bytesOK := declared.Bytes()
-		if !declaredOK || !transitionOK || !bytesOK || len(declaredBytes) != 32 {
+		disclosed := readKnownTransition(item.Unwrap())
+		transition := disclosed.transition
+		declaredBytes, bytesOK := disclosed.opID.Bytes()
+		if !disclosed.hasOpID || !disclosed.hasTransition || !bytesOK || len(declaredBytes) != 32 {
 			return BundleCommitment{}, fmt.Errorf("%w: known transition", ErrInvalidBundle)
 		}
 		commitment, err := CommitTransition(transition)

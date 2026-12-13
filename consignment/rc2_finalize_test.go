@@ -126,7 +126,7 @@ func TestRC2FinalizeLifecycle(t *testing.T) {
 	// Finalize must consult fresh chain evidence and clear stale validity.
 	r.archived = true
 	report, err = p.Finalize(r, r)
-	if !errors.Is(err, ErrWitnessArchived) || report.ConsensusValid || p.container.ConsensusValid {
+	if !errors.Is(err, ErrWitnessArchived) || report.ConsensusValid || p.consignment.container.ConsensusValid {
 		t.Fatalf("stale finalized state survived reorg: %v", err)
 	}
 	r.archived = false
@@ -175,7 +175,7 @@ func TestRC2FinalizeEvidence(t *testing.T) {
 			}
 			report, err := p.Finalize(chain, anchors)
 			if !errors.Is(err, want) || report.ConsensusValid || report.PreparedValid ||
-				p.container.ConsensusValid || c.ConsensusValid {
+				p.consignment.container.ConsensusValid || c.ConsensusValid {
 				t.Fatalf("external evidence failure escaped Finalize: want %v, got %v; %+v", want, err, report)
 			}
 		})

@@ -66,8 +66,9 @@ func (c *Container) AssignmentsTo(secrets [][32]byte, outpoints []Outpoint) ([]A
 			return nil
 		})
 	}
-	genesis, ok := c.Value.Field("genesis")
-	if !ok {
+	container := readConsignment(c.Value)
+	genesis := container.genesis
+	if !container.hasGenesis {
 		return nil, ErrContainerType
 	}
 	id, err := operations.CommitGenesis(genesis)
@@ -77,11 +78,11 @@ func (c *Container) AssignmentsTo(secrets [][32]byte, outpoints []Outpoint) ([]A
 	if err := add(genesis, id.OperationID, [32]byte{}); err != nil {
 		return nil, err
 	}
-	bundles, ok := c.Value.Field("bundles")
-	if !ok || bundles.Unwrap().Kind != strict_types.ValueList {
+	bundles, ok := container.witnessBundles()
+	if !ok {
 		return nil, ErrContainerType
 	}
-	for _, witnessBundle := range bundles.Unwrap().Items {
+	for _, witnessBundle := range bundles {
 		txValue, txOK := witnessBundle.Unwrap().Field("tx")
 		bundleValue, bundleOK := witnessBundle.Unwrap().Field("bundle")
 		if !txOK || !bundleOK {
@@ -142,12 +143,13 @@ func (c *Container) SpentOpouts() (map[schemas.InputRef]struct{}, error) {
 	if c == nil || !c.StructuralValid {
 		return nil, ErrContainerType
 	}
-	bundles, ok := c.Value.Field("bundles")
-	if !ok || bundles.Unwrap().Kind != strict_types.ValueList {
+	container := readConsignment(c.Value)
+	bundles, ok := container.witnessBundles()
+	if !ok {
 		return nil, ErrContainerType
 	}
 	spent := make(map[schemas.InputRef]struct{})
-	for _, witness := range bundles.Unwrap().Items {
+	for _, witness := range bundles {
 		bundle, ok := witness.Unwrap().Field("bundle")
 		if !ok {
 			return nil, operations.ErrInvalidBundle

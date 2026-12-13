@@ -7,6 +7,40 @@ import (
 	"github.com/sat20-labs/rgb11/strict_types"
 )
 
+const containerVerV0 uint8 = 0
+
+// consignmentV0 carries the additional committed fields of the legacy format.
+type consignmentV0 struct {
+	consignment
+	terminals, schema, types, scripts  strict_types.Value
+	hasTerminals, hasTypes, hasScripts bool
+}
+
+func readConsignmentV0(value strict_types.Value, common consignment) (v consignmentV0) {
+	v.consignment = common
+	v.terminals, v.hasTerminals = value.Field("terminals")
+	v.schema, _ = value.Field("schema")
+	v.types, v.hasTypes = value.Field("types")
+	v.scripts, v.hasScripts = value.Field("scripts")
+	return v
+}
+
+type witnessBundleV0 struct {
+	pubWitness, anchor, bundle          strict_types.Value
+	hasPubWitness, hasAnchor, hasBundle bool
+}
+
+func readWitnessBundleV0(value strict_types.Value) (w witnessBundleV0) {
+	w.pubWitness, w.hasPubWitness = value.Field("pubWitness")
+	w.anchor, w.hasAnchor = value.Field("anchor")
+	w.bundle, w.hasBundle = value.Field("bundle")
+	return w
+}
+
+func (w witnessBundleV0) pubWitnessValue() (strict_types.Value, bool) {
+	return w.pubWitness, w.hasPubWitness
+}
+
 // UpgradeV0 implements the official ConsignmentV0::into_v1 transformation.
 // V1 drops the legacy terminals, schema, types and scripts.
 // V0 txid-only witnesses require independent Bitcoin resolution.
@@ -16,19 +50,18 @@ func UpgradeV0(value strict_types.Value, resolver BitcoinResolver) (strict_types
 
 func upgradeV0(value strict_types.Value, resolver BitcoinResolver, versionsChecked bool) (strict_types.Value, error) {
 	value = value.Clone()
-	version, ok := value.Field("version")
-	if !ok || version.Unwrap().Kind != strict_types.ValueEnum || version.Unwrap().Tag != 0 {
+	legacy := readConsignmentV0(value, readConsignment(value))
+	version := legacy.version
+	if !legacy.hasVersion || version.Unwrap().Kind != strict_types.ValueEnum || version.Unwrap().Tag != containerVerV0 {
 		return strict_types.Value{}, ErrContainerVersion
 	}
 	registry, err := strict_types.RC2Registry()
 	if err != nil {
 		return strict_types.Value{}, err
 	}
-	genesis, genOK := value.Field("genesis")
-	transfer, txOK := value.Field("transfer")
-	bundles, bundleOK := value.Field("bundles")
-	bundles = bundles.Unwrap()
-	if !genOK || !txOK || !bundleOK || bundles.Kind != strict_types.ValueList {
+	genesis, transfer := legacy.genesis, legacy.transfer
+	bundles, ok := legacy.witnessBundles()
+	if !legacy.hasGenesis || !legacy.hasTransfer || !ok {
 		return strict_types.Value{}, ErrContainerType
 	}
 	if !versionsChecked {
@@ -41,13 +74,11 @@ func upgradeV0(value strict_types.Value, resolver BitcoinResolver, versionsCheck
 	if err != nil {
 		return strict_types.Value{}, err
 	}
-	converted := make([]strict_types.Value, 0, len(bundles.Items))
-	for _, bundle := range bundles.Items {
-		witness, wOK := bundle.Field("pubWitness")
-		anchor, aOK := bundle.Field("anchor")
-		transition, tOK := bundle.Field("bundle")
-		witness = witness.Unwrap()
-		if !wOK || !aOK || !tOK || witness.Kind != strict_types.ValueUnion || witness.Inner == nil {
+	converted := make([]strict_types.Value, 0, len(bundles))
+	for _, raw := range bundles {
+		bundle := readWitnessBundleV0(raw)
+		witness := bundle.pubWitness.Unwrap()
+		if !bundle.hasPubWitness || !bundle.hasAnchor || !bundle.hasBundle || witness.Kind != strict_types.ValueUnion || witness.Inner == nil {
 			return strict_types.Value{}, ErrContainerType
 		}
 		var tx strict_types.Value
@@ -72,8 +103,8 @@ func upgradeV0(value strict_types.Value, resolver BitcoinResolver, versionsCheck
 			return strict_types.Value{}, ErrWitnessUnresolved
 		}
 		raw := append(append([]byte(nil), tx.Encoded...), 0) // Option<SpvProof>::None
-		raw = append(raw, anchor.Encoded...)
-		raw = append(raw, transition.Encoded...)
+		raw = append(raw, bundle.anchor.Encoded...)
+		raw = append(raw, bundle.bundle.Encoded...)
 		rebuilt, err := registry.Decode("RGBStd", "WitnessBundle", raw)
 		if err != nil {
 			return strict_types.Value{}, err

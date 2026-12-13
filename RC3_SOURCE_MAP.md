@@ -10,10 +10,10 @@
 | `rgb-consensus/src/vm/op_contract.rs`：本次操作的 RGB 指令 | `internal/rgbvm/op_contract.go`、`internal/aluvmexec/vm.go`，共享 `aluvm/vm.go` 的执行路径 | 用已解析状态和元数据，不并跑手写 Schema 规则。BFA 的 PLC 只生成待核声明，外部证据仍由原阶段负责。 |
 | 固定发布 Schema、TypeLib 和上游生成器 | `reference/check_rc3_types.mjs`、`testvectors/rc3/`、`consignment/rc3_*_test.go` | 对照官方发布的 6 种 Schema、12 个 TypeLib、补表、Anchor 数据和原始输入。BFA 仍使用模拟跨链凭证。 |
 
-普通 V1 `Validate` 和 `ValidateWithClaims` 按固定 `rgb-ops/src/containers/consignment.rs` 的顺序先本地验证，再取见证、核对声明和投影当前输出。`consignment/{validator,pending}.go` 共用阶段结果。无效 CFA 普通验证不联网；Prepared、History 的原有取证与报告语义不改。普通同步验证不深拷贝整个凭证，公开 Pending 保留独立快照。
+普通 V1 `Validate` 和 `ValidateWithClaims` 按固定 `rgb-ops/src/containers/consignment.rs` 的顺序先本地验证，再取见证、核对声明和投影当前输出。`consignment/{validator,pending_consignment}.go` 共用阶段结果。无效 CFA 普通验证不联网；Prepared、History 的原有取证与报告语义不改。普通同步验证不深拷贝整个凭证，公开 Pending 保留独立快照。
 
-- `rgb-ops/src/containers/file.rs` 与 `rgb-ascii-armor/src/lib.rs` → `consignment/{container,armor}.go`：标准 CON/TFR 由二进制魔数优先识别，文本字段不会触发 Armor 路由；读入接受省略校验和的官方 Armor，保留实际内容 ID 和已提供校验和的检查，官方写出字节不变。
-- `rgb-consensus/src/lib.rs` 的操作 `Ffv`：在 `consignment/{container,legacy}.go` 的导入和旧版转换入口拒绝 Genesis 或已披露转移的非零 FFV；不改变外层 V0/V1 版本及通用 U16。
+- `rgb-ops/src/containers/file.rs` 与 `rgb-ascii-armor/src/lib.rs` → `consignment/{file,consignment,armor}.go`：标准 CON/TFR 由二进制魔数优先识别，文本字段不会触发 Armor 路由；读入接受省略校验和的官方 Armor，保留实际内容 ID 和已提供校验和的检查，官方写出字节不变。
+- `rgb-consensus/src/lib.rs` 的操作 `Ffv`：在 `consignment/{consignment,legacy}.go` 的导入和旧版转换入口拒绝 Genesis 或已披露转移的非零 FFV；不改变外层 V0/V1 版本及通用 U16。
 - `rgb-ops/src/contract/builder.rs` 和 `rgb-consensus/src/seals/txout/witness.rs` 的 NullSeal：`issuance/issuance.go`、`operations/builder.go`、`consignment/validator.go` 对齐公开构建和消费的空 outpoint 检查，隐蔽 seal 和 witness 占位不变。固定上游 `null_seal_is_never_closed` 已通过。
 
 当前 `reference/rust-rc3/Cargo.lock` 的 SHA-256 为 `2b3afdee0a7af6105433c9198d42bc11a57e11584556f2e618a5087b569eade6`。下文相异摘要为历史开发快照。
@@ -25,6 +25,73 @@
 - 官方原始 Rust 的 7 个链上用例单独通过。 Go 的真实 SPV 见证故意不提供该笔完整交易，仍能凭可信链头验证；这不是全节点关闭 txindex 的 Go 端到端验收。Go 的 stale-proof、分支重组拒绝等有本地定向回归；同源码双向 NIA 不等于用 Go 运行全部官方重组、旧证明更新或无 txindex 套件。SDK/PWA 没有验收或切换本库。
 - 通用 RGB ISA、AluVM 的剩余指令/寄存器布局、通用 Strict/Armor 组织及错误细分未逐项完全移植。对于上游在普通参数也触发 panic 的已知 VM 路径，Go 返回失败，不计为等价覆盖。任意 Schema 和真实 EVM 跨链不在本次对齐承诺内。
 - ASCII 与官方 CON/TFR 文件已验证；无 7 字节文件魔数的原始 strict 载荷仍是既有 Go 自动识别行为，不扩张为官方文件兼容承诺。
+
+## 源码组织对齐：容器与共识验证
+
+对照基线：rgblib `5694b0c`，上游 `rgb-ops 47019e18`、`rgb-consensus af951d80`。下表区分已经进入运行路径的源码对应、语言／适配差异和未对齐项。已提交并验收的 rc.3 协议路径见上文；本节是下一轮源码组织。
+
+| 固定 Rust 文件与符号 | 本轮 Go 对应 | 仍需对齐或保留的差异 |
+| --- | --- | --- |
+| `rgb-ops/src/containers/file.rs`：`FileContent::load/save` | `consignment/file.go`：`load/save`，公开 `DecodeFile/EncodeFile` 转发 | 旧入口仍接收和返回字节切片，不以 Rust trait 取代 Go 接口；CON/TFR 文件字节和错误不变。 |
+| `rgb-ops/src/containers/consignment.rs`：`Consignment<TRANSFER>`、`Consignment::validate_deterministic` | `consignment/consignment.go`：私有 `consignment` 四字段；`pending_consignment.go`：`Container.ValidateDeterministic` | `readConsignment` 从公开 `Container.Value` 当次取值，解码、承诺、校验、历史和资产读路径实际使用。不创建第二份数据或改变公开字段。Rust const 泛型由既有 contract/transfer 类型检查表达。 |
+| `rgb-ops/src/containers/util.rs`：`ConsignmentVer::V1` | `consignment/util.go`：`consignmentVer/consignmentV1` | V0 单独定义；共同的 wire 路由仍接受原先两种格式。 |
+| `rgb-ops/src/containers/anchors.rs`：`WitnessBundle` 的 `tx/spv_proof/anchor/bundle` | `consignment/anchors.go`：`witnessBundle` 同四字段，`validator.nextBundle` 实际使用 | 字段保留原始 Strict Value；SPV 仍在原验证阶段解码，保留原有解析回退和错误。 |
+| `rgb-ops/src/containers/legacy.rs`：`ConsignmentV0/WitnessBundleV0` | `consignment/legacy.go`：`consignmentV0/witnessBundleV0/upgradeV0` | V0 的 schema、types、scripts、terminals 和 pubWitness 独立归属；V0 的承诺与转换规则保持。 |
+| `rgb-ops/src/containers/consignment.rs`：`PendingConsignment`、`ValidConsignment` | `consignment/pending_consignment.go`：私有 `pendingConsignment` 绑定容器和共识结果；公开 `PendingValidation` 为原 facade | Go 公共 Pending 仍按最新证据重复验，不复制 Rust 消费式所有权。Go 仍用报告表达完成状态，尚未新增 `ValidConsignment` 类型或导入其存档格式。 |
+| `rgb-consensus/src/validation/validator.rs`：`Validator::validate_deterministic/next_bundle/finish` | `consignment/validator.go`：私有 `validator`、`nextBundle/finish`；`consignment.go` 的 Validate 调用同一核心；`projection.go` 读取完成报告 | Validator 不持有 Container 或公开 Pending facade。保留原 Go import 和本地／Prepared／History 取证顺序，不增加 DAG 或 safe-height 行为。 |
+| 同一 Rust 文件：`PendingValidation`、`WitnessTask::resolve`、`resolve_all`、`finalize` | `consignment/validator.go`：私有 `pendingValidation`、`witnessTask.resolve`、`resolveAll`；`pending_consignment.go`：适配 `Finalize` | 共识待验结果不持有容器或钱包状态。Go 仍保持前缀部分报告、SPV 回退和原有 claim 顺序；链号与 provider 检查由现有适配负责。保留同一 Go package，使公开适配不必新增跨包接口；源码职责按文件分开。 |
+| 同一 Rust 文件：`validate_anchor/validate_transition` | `consignment/commitments.go`：`validateAnchor`；`consignment/validator.go`：`validateTransition` | 共识 Validator 调用 DBC、Seal 与 Schema 层，不复制校验。按已验收边界继续保持。 |
+| `rgb-consensus/src/validation/spv.rs`：`SpvProof::validate` | `consensus/validation/spv.go`：`SpvProof.Validate` | 已直接对应；可信链头 resolver 是外部适配，不属于 SPV 证明结构。 |
+| `rgb-consensus/src/dbc/tapret/mod.rs`：`TapretRightBranch` 的严格解码 | `consignment/validator.go`：`decodeTapretProof`；Go anchors 层验证有序分支 | 已知阶段差异：Rust 解码即拒无序分支，Go 消费证明时拒绝。这一项不混进只改源码组织的批次。 |
+| SAT20 专有：可花输出和 Prepared 输入检查 | `consignment/projection.go`：`currentStateProjection`、`projectCurrentStates`、`verifyPreparedInputOutpoint` | 明确不对应上游普通 V1 共识检查；不改变允许已有历史带 bundle 的 SAT20 路径。 |
+
+对照门禁：冻结官方 CON/TFR、Armor、V0/V1 和原有调用入口保持；`TestRC3OrdinaryValidateRecordedNIAReplay`、`TestRC3OrdinaryValidateIntrinsicScriptBeforeResolver`、`TestRC2FinalizeEvidence`、`TestValidatePreparedHistoryReportSeparatesCurrentInputOwnership` 核对字节、错误类别及取证顺序。同一组验证同时覆盖 V0/V1、普通验证和 SPV。共识层的进一步包拆分仍未完成，不把文件内职责分离当成 Rust 和 Go 包边界完全相同。
+
+## Schema、严格类型和 AluVM
+
+| 固定 Rust 文件与符号 | Go 对应 | 已核对的范围和差异 |
+| --- | --- | --- |
+| `rgb-schemas/src/nia.rs`：`NIA_SCHEMA_ID/nia_schema/nia_lib` | `schemas/nia.go`：`niaSchemaID/niaDescriptor/scriptForNIA` | 运行时加载官方 SD2 的 Schema、TypeSystem 与实际 Lib；Go 不再手写另一份 Schema。NIA 与 CFA 共用的 Validator Lib 在 NIA 定义。 |
+| `rgb-schemas/src/cfa.rs`：`CFA_SCHEMA_ID/cfa_schema` | `schemas/cfa.go`：`cfaSchemaID/cfaDescriptor/scriptForCFA` | 独立 CFA Schema，沿用同一官方 NIA Lib，非重复定义。 |
+| `rgb-schemas/src/uda.rs`：`UDA_SCHEMA_ID/uda_schema/uda_lib` | `schemas/uda.go`：`udaSchemaID/udaDescriptor/scriptForUDA` | 相同的 Genesis 及 Transfer 入口；使用 UDA 官方原始 SD2。 |
+| `rgb-schemas/src/pfa.rs`：`PFA_SCHEMA_ID/pfa_schema` | `schemas/pfa.go`：`pfaSchemaID/pfaDescriptor/scriptForPFA` | Genesis 和 Transfer 的 Lib 分别固定，不改 issuer key 验证。 |
+| `rgb-schemas/src/ifa.rs`：`IFA_SCHEMA_ID/ifa_schema` | `schemas/ifa.go`：`ifaSchemaID/ifaDescriptor/scriptForIFA` | 六种 transition 的已有 validator／None 入口；不把 Rust 钱包 wrapper 计入。 |
+| `rgb-schemas/src/bfa.rs`：`BFA_SCHEMA_ID/bfa_schema` | `schemas/bfa.go`：`bfaSchemaID/bfaDescriptor/scriptForBFA` | 固定 transfer/burn/mint 与 None 入口；真实外部桥不计入。 |
+| `rgb-consensus/src/validation/logic.rs`：`validate_structure/validate_metadata/validate_global_state/validate_new_state/validate_script` | `schemas/logic.go`：`ValidateGenesis/validateMetadata/validateGlobals/validateAssignments/validateOfficialScript/execOfficialScript`；`schemas/transition.go`：`ValidateTransition` | Go 保持原来的分阶段错误和现有报告；实际 VM 包含 LibSite、A16[0] 和转移 claims。尚未抽成 Rust 的 `StructurallyValid` 状态类型。验收为 52 项官方验证差分及六个 Schema 的定向 Go 回归。 |
+| `rgb-strict-types/src/typelib/type_lib.rs`：`TypeLib` | `strict_types/type_lib.go`：`typeLibrary/named/semantic` | Go 保留验证所需索引；官方导出加载留在 `registry.go`、版本绑定在 `rc11_registry.go/rc2_registry.go`。尚不移植 Rust TypeLib 编译器。 |
+| `rgb-strict-types/src/typesys/type_sys.rs`、`value/val.rs`、`value/{encode,decode}.rs` | `strict_types/type_sys.go`、`val.go`、`encode.go/decode.go`：Registry 的 Semantic 读写、`Value` 与 strict 编解码 | Go 公开名字保持。类型镜像和通用工具并非 Rust 专用的整个 TypeSystem API。用官方 TypeLib、Schema 导出和文件编码比对。 |
+| `rgb-strict-encoding/rust/src/{reader,writer}.rs`：`StreamReader/StreamWriter` | `strict_encoding/reader.go/writer.go`：同名类型和 `ReadRaw/WriteRaw` | 读写 Go 流，固定字节与 confinement 由官方向量核对。 |
+| `rgb-aluvm/src/{vm.rs,reg/core_regs.rs,library/lib.rs}`：`Vm/CoreRegs/Lib/LibId/LibSite` | `aluvm/vm.go`、`reg/core_regs.go`、`library/lib.go`：同名类型 | Go 的 VM runner 和能力边界仍与 Rust 泛型不同；协议信任边界不改。 |
+| `rgb-aluvm/src/isa/{instr,bytecode,exec}.rs`：指令定义、编解码、执行 | `aluvm/isa/{instr,bytecode,exec}.go`：ControlFlow、Put、Move、Cmp、Arithmetic、Bitwise、Bytes、Digest、Secp256k1 的定义、编解码和执行分栏 | 已移植的家族和同名 Rust 文件对应；Go 仍用结构字段表达 Rust enum variant。固定 Rust VM 向量共 343 项，不等于全部 Rust 指令及数值布局已移植。 |
+
+## 操作、锚点、密封和发票
+
+| 固定 Rust 文件与符号 | 本轮 Go 对应 | 差异与验收 |
+| --- | --- | --- |
+| `rgb-consensus/src/operation/operations.rs`：`Opout/Inputs/Genesis/Transition` | `operations/operations.go`：`Opout/Inputs/genesis/transition`；`readGenesis/readTransition` 给实际承诺入口使用 | Go 用原始 strict 子树保留规范字节，不做二次编解码。签名不进 OpId，由原有 Schema 验证读；无需变更公开接口。 |
+| `rgb-consensus/src/operation/commit.rs`：`OpCommitment/AssignmentCommitment/OpDisclose` | `operations/commit.go`：`CommitGenesis/CommitTransition/commitAssignments/EncodeDisclose/DiscloseHash` | Rust 内部 trait 与 Go 公开报告不同；可逐项追到对应的承诺计算。用官方向量核对 OpId、DiscloseHash 和发起转让。 |
+| `rgb-consensus/src/operation/bundle.rs`：`TransitionBundle/KnownTransition` | `operations/bundle.go`：`transitionBundle/knownTransition/CommitBundle` | 保持 inputMap 承诺和 known transition 的 ID 检查；官方差分覆盖错误承诺与无关历史。 |
+| `rgb-consensus/src/commit_verify/mpc/{block,tree}.rs`：`MerkleProof/MerkleTree` | `anchors/block.go`：`MPCProof/ConvolveMPC`；`anchors/tree.go`：`MPCTree/Proof/StrictBytes` | Go 树负责构造 MerkleBlock 的 strict 输出；不建第二个落库结构。DBC 的 `OpretScript`、`TapretScript` 仍可由 `opret.go/tapret.go` 定位。 |
+| `rgb-consensus/src/seals/txout/blind.rs`：`BlindSeal<Txid>/BlindSeal<TxPtr>` | 均放在 `seals/blind.go`：`BlindSeal/GraphBlindSeal` | 两个 Go 结构表达 Rust 泛型实例；未改变密封、盲化、编码或错误。 |
+| `rgb-ops/invoice/src/invoice.rs`：`RgbInvoice`；`parse.rs`：其 `FromStr/Display` | `invoicing/invoice.go`：`Invoice/Encryption`；`parse.go`：`Parse/Invoice.String`；`amount.go`：`Amount` | 保留 Go 公共名字、SAT20 查询与验证适配。用固定官方 invoice 样本及 Go 回归验证，不更改发票格式。 |
+
+## 编码、交易构造和本地适配的归属
+
+| 固定 Rust 文件与符号 | Go 对应 | 差异与验收 |
+| --- | --- | --- |
+| `rgb-consensus/src/vm/{opcodes,op_contract,isa}.rs`：RGB 指令号、`ContractOp`、`RgbIsa` | `internal/rgbvm/{opcodes,op_contract,isa}.go`：指令号、`contractOp/decodeContractOp`、`OpContext.Step` | 只实现六种已固定 Schema 用到的 opcode；未实现的仍拒绝。以实际 Schema 脚本差分验，不把通用 ISA 算作已移植。 |
+| `rgb-ascii-armor/src/lib.rs`：Armor 外壳、长度、校验和 | `ascii_armor/lib.go`：`ASCIIArmorMaxLen`；`consignment/armor.go`、`encode.go`：`ParseArmor/EncodeArmor` | 通用格式与 RGB header／类型绑定分开；保留 writer 字节及可省略校验和的 reader 规则。 |
+| `rgb-api/psbt/src/lib.rs`：MPC、Opret、Tapret 和 RGB 专有键前缀／子类型 | `psbt/lib.go`：`ProprietaryKey`、键构造与解析 | 仅本库实现的原始 PSBT 键规则，不把上游钱包 PSBT 操作算作已移植。 |
+| `rgb-consensus/src/{operation/commit,commit_verify/merkle,commit_verify/digest}.rs`：ID、Merkle 和域分离摘要 | `consensus/{id,merkle,tagged_hash}.go`：`ContractID/OperationID/MerkleRoot/TaggedHash` | 保留 Go 公开类型及调用，按固定 ID/Merkle vectors 复验。 |
+| `rgb-ops/src/contract/`：合同构建与发行 | `issuance/issuance.go`：`Issue/Spec/Allocation`；`operations/builder.go`、`consignment/builder.go` 构建转让 | 仅已有 NIA、IFA、UDA 发行入口，使用官方 Schema 模板。Go 的 SAT20 输入适配，不是完整 Rust wallet builder。 |
+| SAT20 本地组成，无上游一一对应文件 | `assetid`、`browser`、`wallet`、`storage`、`sync`、`relay`，以及 `consignment/projection.go`、`history_report.go` | 不把本地资产命名、浏览器适配、钱包存储、同步和当前 UTXO 投影塞进 Rust 共识对应层；不改这些业务边界。 |
+
+## 本轮源码组织验收（2026-12-13）
+
+- 全部源码对照完成后冻结 496 个文件，冻结清单 SHA-256 为 `b9c58c2607dba05af6b06b09987b6394815d9505dc1f0cf2e650ba66c442e496`，跨机器及测试前后核对一致。此段是验收后的记录，不属于受测源文件内容。
+- 办公 Mac：Go 全仓 25 个测试包通过，另有 7 个包无测试文件；7 个测试包通过 race 检测。WASM 构建、9 个改动相关包的公开声明核对、83 项 Rust 基础向量与其中 53 项 Go 向量、官方类型与 Schema 字节对照、52 项验证差分全部通过。
+- 103：同一候选的 NIA Regtest 双向互操作通过。Rust→Go 路径对应 200 NIA，两个已确认见证分别通过普通和两阶段验证，首个走 SPV；Go→Rust 的 Rust 钱包收到 321 NIA，Go 找零 913。官方 `rgb-cmd 0.11.2-rc.3` 验证两份转让，4 份链上包含证明独立核对通过，专用环境已清理。证据清单 SHA-256：`1e5d80bcadfca9328527fc391b000139dd126d9f3cd5e4a8d1c021f136678871`。
+- 范围是已支持的 rc.3 协议核心及明确列出的 Go 适配，不是完整 Rust 库移植，不代表其他资产实链、SDK、PWA 或 STP 已更新或验收。
 
 ## 历史开发快照
 

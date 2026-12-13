@@ -5,7 +5,6 @@ import (
 	"fmt"
 
 	"github.com/btcsuite/btcd/wire"
-	"github.com/sat20-labs/rgb11/consensus/validation"
 	"github.com/sat20-labs/rgb11/schemas"
 	"github.com/sat20-labs/rgb11/strict_types"
 )
@@ -21,52 +20,32 @@ type ClaimResolver interface {
 	ConfirmRGB11Claim(schemas.BridgeLocation, schemas.LockClaim) (bool, error)
 }
 
-// PendingValidation owns an offline-validated snapshot. Finalize never trusts
-// cached chain facts: it resolves every witness and claim afresh before
-// projecting current outputs.
+// PendingValidation is the existing SAT20 handle for an offline-validated
+// snapshot. Finalize resolves current chain evidence again on every call.
 type PendingValidation struct {
-	container   *Container
-	report      Validation
-	tasks       []witnessTask
-	states      map[schemas.InputRef]validatedOutput
-	historical  map[[32]byte]bool
-	genesisID   [32]byte
-	genesisOnly bool
-	bridge      schemas.BridgeLocation
-	bridgeErr   error
+	consignment pendingConsignment
 }
 
-// witnessTask stores the typed evidence request, not a second copy of the
-// bundle. This mirrors the role of upstream validation::WitnessTask.
-type witnessTask struct {
-	bundleID    [32]byte
-	txid        [32]byte
-	proof       *validation.SpvProof
-	minTime     int64
-	transitions int
-	claimsEnd   int
-}
-
-func (t witnessTask) resolve(chain BitcoinResolver) ([32]byte, WitnessEvidence, *InvalidSpvProof, error) {
-	witness := func() (*wire.MsgTx, [32]byte, error) { return nil, t.txid, nil }
-	fallback := func() (*wire.MsgTx, [32]byte, WitnessEvidence, error) {
-		return resolveWitnessTransaction(nil, t.txid, chain, false)
-	}
-	_, txid, facts, warning, err := resolveWitnessProof(t.proof, t.minTime, t.bundleID, chain, witness, fallback)
-	return txid, facts, warning, err
+// pendingConsignment corresponds to rgb-ops::PendingConsignment. It binds the
+// checked container to the pending consensus result. Wallet projection stays
+// a separate adapter, not a field of the consensus result.
+type pendingConsignment struct {
+	container  *Container
+	pending    pendingValidation
+	projection currentStateProjection
 }
 
 func (p *PendingValidation) Witnesses() [][32]byte {
 	if p == nil {
 		return nil
 	}
-	return append([][32]byte(nil), p.report.WitnessTxIDs...)
+	return append([][32]byte(nil), p.consignment.pending.witnesses...)
 }
 func (p *PendingValidation) Claims() []schemas.LockClaim {
 	if p == nil {
 		return nil
 	}
-	return append([]schemas.LockClaim(nil), p.report.Claims...)
+	return append([]schemas.LockClaim(nil), p.consignment.pending.claims...)
 }
 func (c *Container) ValidateDeterministic() (*PendingValidation, error) {
 	if c == nil {
@@ -86,22 +65,23 @@ func (c *Container) ValidateDeterministic() (*PendingValidation, error) {
 // buildPendingValidation borrows c. Ordinary Validate finalizes it in the
 // same call; ValidateDeterministic calls it on an owned snapshot.
 func (c *Container) buildPendingValidation() (*PendingValidation, error) {
-	pending := &PendingValidation{container: c}
+	pending := &PendingValidation{consignment: pendingConsignment{container: c}}
 	report, err := c.validateMode(nil, false, false, nil, pending)
 	if err != nil {
 		return nil, err
 	}
-	pending.report = report
+	pending.consignment.pending.witnesses = report.WitnessTxIDs
+	pending.consignment.pending.claims = report.Claims
 	if len(report.Claims) != 0 {
 		// Pin the already decoded genesis's bridge before any resolver
 		// callbacks. Surface lookup errors only at the claim stage.
-		pending.bridge, pending.bridgeErr = claimBridgeLocation(c.Value)
+		pending.consignment.pending.bridge, pending.consignment.pending.bridgeErr = claimBridgeLocation(c.Value)
 	}
 	return pending, nil
 }
 
 func (p *PendingValidation) Finalize(chain BitcoinResolver, claims ClaimResolver) (Validation, error) {
-	if p == nil || p.container == nil {
+	if p == nil || p.consignment.container == nil {
 		return Validation{}, ErrContainerType
 	}
 	if chain == nil {
@@ -111,42 +91,14 @@ func (p *PendingValidation) Finalize(chain BitcoinResolver, claims ClaimResolver
 		chain = claimChainResolver{chain, claims}
 	}
 	// checkChainNet copies the chain identifier before calling the resolver.
-	if err := checkChainNet(p.container.Value, chain); err != nil {
+	if err := checkChainNet(p.consignment.container.Value, chain); err != nil {
 		return Validation{}, err
 	}
-	report := Validation{}
-	claimsStart := 0
-	for _, task := range p.tasks {
-		txid, evidence, warning, err := task.resolve(chain)
-		if warning != nil {
-			report.InvalidSpvProofs = append(report.InvalidSpvProofs, *warning)
-		}
-		if err != nil {
-			return report, err
-		}
-		// DBC and seal checks in the first phase read only txid-committed
-		// fields. No witness data supplied by the resolver replaces them.
-		if txid != task.txid {
-			return report, ErrWitnessMismatch
-		}
-		report.WitnessTxIDs = append(report.WitnessTxIDs, txid)
-		report.Bundles++
-		report.Anchors++
-		if evidence.State == WitnessMined {
-			report.MinedWitnesses++
-		} else {
-			report.PendingWitnesses++
-		}
-		report.Transitions += task.transitions
-		report.Claims = append(report.Claims, p.report.Claims[claimsStart:task.claimsEnd]...)
-		claimsStart = task.claimsEnd
-	}
-	if err := confirmClaimsAtBridge(report.Claims, chain, func() (schemas.BridgeLocation, error) {
-		return p.bridge, p.bridgeErr
-	}); err != nil {
+	report, err := p.consignment.pending.resolveAll(chain)
+	if err != nil {
 		return report, err
 	}
-	return projectCurrentStates(report, p.states, p.historical, p.genesisOnly, p.genesisID, nil, chain)
+	return p.consignment.projection.project(report, chain)
 }
 
 type claimChainResolver struct {

@@ -57,11 +57,13 @@ func TestRC2MissingClaimsFailClosed(t *testing.T) {
 	if !errors.Is(confirmClaims(strict_types.Value{}, []schemas.LockClaim{obligation}, nil), ErrClaimsPending) {
 		t.Fatal("missing claim resolver accepted")
 	}
-	p := &PendingValidation{report: Validation{Claims: []schemas.LockClaim{obligation}, WitnessTxIDs: [][32]byte{{1}}}}
+	p := &PendingValidation{consignment: pendingConsignment{pending: pendingValidation{
+		claims: []schemas.LockClaim{obligation}, witnesses: [][32]byte{{1}},
+	}}}
 	a, w := p.Claims(), p.Witnesses()
 	a[0].Amount = 0
 	w[0][0] = 0
-	if p.report.Claims[0].Amount != 7 || p.report.WitnessTxIDs[0][0] != 1 {
+	if p.consignment.pending.claims[0].Amount != 7 || p.consignment.pending.witnesses[0][0] != 1 {
 		t.Fatal("pending obligations exposed mutable storage")
 	}
 }

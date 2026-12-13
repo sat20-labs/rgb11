@@ -13,21 +13,10 @@ import (
 	"github.com/sat20-labs/rgb11/aluvm/reg"
 )
 
-// rgb-consensus 0.11.2-rc.3, src/vm/opcodes.rs and src/vm/op_contract.rs.
-// Only the instructions used by the currently enabled official scripts are enabled here.
-const (
-	instrCNG = 0xc2
-	instrLDP = 0xc4
-	instrLDS = 0xc5
-	instrLDG = 0xc8
-	instrLDC = 0xc9
-	instrLDM = 0xca
-	instrSVS = 0xd0
-	instrSAS = 0xd1
-	instrSPS = 0xd2
-	instrVTS = 0xd3
-	instrPLC = 0xd4
-)
+// Upstream-Repository: rgb-protocol/rgb-consensus
+// Upstream-Version: 0.11.2-rc.3
+// Upstream-Commit: af951d80890258cbecaafa15bcd81c7c323fe70d
+// Upstream-File: src/vm/op_contract.rs
 
 type contractOp struct {
 	opcode byte
@@ -124,14 +113,6 @@ type LockClaim struct {
 	WitnessTxID [32]byte
 	Amount      uint64
 	BeforeBlock uint64
-}
-
-func (ctx OpContext) Step(cursor *library.Cursor, regs *reg.CoreRegs) (isa.ExecStep, uint64, error) {
-	instr, err := decodeContractOp(cursor)
-	if err != nil {
-		return isa.ExecStep{}, 0, err
-	}
-	return instr.exec(regs, ctx), instr.complexity(), nil
 }
 
 func (op contractOp) complexity() uint64 {

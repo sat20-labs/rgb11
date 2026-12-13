@@ -6,6 +6,7 @@ import (
 
 	"github.com/btcsuite/btcd/wire"
 	"github.com/sat20-labs/rgb11/anchors"
+	"github.com/sat20-labs/rgb11/consensus/validation"
 	"github.com/sat20-labs/rgb11/operations"
 	"github.com/sat20-labs/rgb11/schemas"
 	"github.com/sat20-labs/rgb11/seals"
@@ -75,288 +76,218 @@ type validatedOutput struct {
 	carrierBinding CarrierBinding
 }
 
-// Validate performs the fail-closed client-side validation required before a
-// contract or transfer may affect wallet projection. The resolver supplies
-// only Bitcoin facts; all RGB state is derived and checked locally before
-// resolving the witness tasks of a V1 consignment.
-func (c *Container) Validate(resolver BitcoinResolver) (Validation, error) {
-	if c == nil {
-		return Validation{}, ErrContainerType
+// validator carries the per-consignment state for the current validation
+// pass, corresponding to rgb-consensus::Validator. Resolver and history flags
+// preserve the existing SAT20 adapter paths while this package is split.
+type validator struct {
+	contractID                   *string
+	resolver                     BitcoinResolver
+	allowPrepared, historyOnly   bool
+	collector                    *historyReportCollector
+	pending                      *pendingValidation
+	chainNet, schema, typeSystem strict_types.Value
+	genesisID                    [32]byte
+	report                       Validation
+	states                       map[schemas.InputRef]validatedOutput
+	context                      schemas.TransitionContext
+	consumed                     map[schemas.InputRef]struct{}
+	preparedWitnesses            map[[32]byte]*wire.MsgTx
+	graph                        map[[32]byte]validatedOp
+	bundleOps                    map[[32]byte][][32]byte
+	completeGraph                bool
+	spent                        map[schemas.InputRef]struct{}
+}
+
+func (v *validator) nextBundle(witnessBundle strict_types.Value) error {
+	deterministic := v.pending != nil
+	report := &v.report
+	resolver, allowPrepared, historyOnly, collector, pending := v.resolver, v.allowPrepared, v.historyOnly, v.collector, v.pending
+	schema, typeSystem, chainNet := v.schema, v.typeSystem, v.chainNet
+	states, consumed, preparedWitnesses := v.states, v.consumed, v.preparedWitnesses
+	graph, bundleOps, spent := v.graph, v.bundleOps, v.spent
+	context := &v.context
+	witnessBundle = witnessBundle.Unwrap()
+	fields := readWitnessBundle(witnessBundle)
+	publicWitness, witnessOK := fields.publicWitness(witnessBundle)
+	if !witnessOK || !fields.hasAnchor || !fields.hasBundle {
+		return operations.ErrInvalidBundle
 	}
-	version, _ := c.Value.Field("version")
-	if version.Unwrap().Tag != 1 {
-		return c.validate(resolver, false, false)
-	}
-	pending, err := c.buildPendingValidation()
+	bundle, err := operations.CommitBundle(fields.bundle)
 	if err != nil {
-		// No witness or projection has been validated against the chain.
-		return Validation{}, err
+		return err
 	}
-	if resolver == nil {
-		// Ordinary Validate historically reports the absent chain-net
-		// capability, unlike Finalize and ValidateWithClaims.
-		return Validation{}, ErrChainNetUnverified
+	dbcProof, mpcCommitment, err := anchorCommitment(fields.anchor, v.genesisID, bundle.BundleID)
+	if err != nil {
+		return err
 	}
-	report, err := pending.Finalize(resolver, nil)
-	if report.ConsensusValid {
-		c.ConsensusValid = true
+	var witnessTx *wire.MsgTx
+	var witnessTxID [32]byte
+	var evidence WitnessEvidence
+	if deterministic {
+		witnessTx, witnessTxID, evidence, err = resolvePreparedWitness(publicWitness, nil)
+	} else {
+		var warning *InvalidSpvProof
+		witnessTx, witnessTxID, evidence, warning, err = resolveBundleWitness(
+			&fields, publicWitness, chainNet, bundle.BundleID, resolver, allowPrepared)
+		if warning != nil {
+			report.InvalidSpvProofs = append(report.InvalidSpvProofs, *warning)
+		}
 	}
-	return report, err
+	if err != nil {
+		return err
+	}
+	carrierBinding, err := validateAnchor(witnessTx, dbcProof, mpcCommitment)
+	if err != nil {
+		return err
+	}
+	report.WitnessTxIDs = append(report.WitnessTxIDs, witnessTxID)
+	report.Bundles++
+	report.Anchors++
+	if evidence.State == WitnessMined {
+		report.MinedWitnesses++
+	} else if evidence.State == WitnessPrepared {
+		report.PreparedWitnesses++
+		report.PreparedWitnessTxIDs = append(report.PreparedWitnessTxIDs, witnessTxID)
+		preparedWitnesses[witnessTxID] = witnessTx
+	} else {
+		report.PendingWitnesses++
+	}
+
+	context.WitnessTxID = witnessTxID
+	inputMap, err := bundleInputs(fields.bundle)
+	if err != nil {
+		return err
+	}
+	for input := range inputMap {
+		spent[input] = struct{}{}
+	}
+	transitionStart := report.Transitions
+	verifiedOps := make(map[[32]byte]struct{})
+	for _, transition := range bundle.Transitions {
+		validation, inputs, err := validateTransition(schema, typeSystem, transition, *context,
+			witnessTx, witnessTxID, inputMap, states, consumed, resolver,
+			evidence.State == WitnessPrepared && !deterministic && !(historyOnly && collector != nil))
+		if err != nil {
+			return err
+		}
+		report.Claims = append(report.Claims, validation.Claims...)
+		if collector != nil {
+			collector.recordConsumption(*v.contractID, inputs, states, validation.OperationID,
+				bundle.BundleID, witnessTxID, evidence.State)
+		}
+		for _, input := range inputs {
+			consumed[input] = struct{}{}
+			delete(states, input)
+		}
+		if err := registerOutputs(states, validation.OperationID, transition, witnessTxID, carrierBinding); err != nil {
+			return err
+		}
+		if err := appendOperationGlobals(context.ContractGlobals, transition); err != nil {
+			return err
+		}
+		parents := make([][32]byte, 0, len(inputs))
+		for _, input := range inputs {
+			parents = append(parents, input.OperationID)
+		}
+		graph[validation.OperationID] = validatedOp{bundle: bundle.BundleID, parents: parents}
+		bundleOps[bundle.BundleID] = append(bundleOps[bundle.BundleID], validation.OperationID)
+		verifiedOps[validation.OperationID] = struct{}{}
+		report.Transitions++
+	}
+	if pending != nil {
+		proof, err := decodeSpvProof(&fields)
+		if err != nil {
+			return err
+		}
+		pending.tasks = append(pending.tasks, witnessTask{
+			bundleID: bundle.BundleID, txid: witnessTxID, proof: proof, minTime: spvMinTime(chainNet),
+			transitions: report.Transitions - transitionStart, claimsEnd: len(report.Claims),
+		})
+	}
+	// inputMap may commit additional, undisclosed operations. Such a
+	// partial graph cannot establish a unique receiving tip.
+	if len(verifiedOps) != len(bundle.InputOperations) {
+		v.completeGraph = false
+	}
+	return nil
 }
 
-// ValidateHistory checks operations, their ancestor graph, seal closures and
-// freshly resolved Bitcoin witnesses, as in official RGB 0.11.2-rc.2. This method produces no spendable projection
-// and does not mark the container ConsensusValid for wallet import.
-func (c *Container) ValidateHistory(resolver BitcoinResolver) error {
-	_, err := c.validate(resolver, false, true)
-	return err
+// finish confirms the deferred claim set. Current wallet state is handled
+// by the consignment adapter after validation, not by the consensus state.
+func (v *validator) finish(value strict_types.Value) error {
+	if v.pending == nil {
+		return confirmClaims(value, v.report.Claims, v.resolver)
+	}
+	return nil
 }
 
-// ValidatePrepared validates a transfer before its embedded Bitcoin witness
-// transaction is broadcast. It never accepts a txid-only witness and still
-// requires all consumed RGB state outpoints to exist and remain unspent.
-func (c *Container) ValidatePrepared(resolver BitcoinResolver) (Validation, error) {
-	return c.validate(resolver, true, false)
+// pendingValidation corresponds to rgb-consensus::PendingValidation for
+// supported V1 flows. It contains obligations and does not own a Container
+// or SAT20 wallet projection. Ordering is retained for partial reports.
+type pendingValidation struct {
+	witnesses [][32]byte
+	claims    []schemas.LockClaim
+	tasks     []witnessTask
+	bridge    schemas.BridgeLocation
+	bridgeErr error
 }
 
-func (c *Container) validate(resolver BitcoinResolver, allowPrepared, historyOnly bool) (Validation, error) {
-	return c.validateWithHistoryReport(resolver, allowPrepared, historyOnly, nil)
+// witnessTask stores the typed evidence request, not a second copy of the
+// bundle. This mirrors the role of upstream validation::WitnessTask.
+type witnessTask struct {
+	bundleID    [32]byte
+	txid        [32]byte
+	proof       *validation.SpvProof
+	minTime     int64
+	transitions int
+	claimsEnd   int
 }
 
-func (c *Container) validateWithHistoryReport(resolver BitcoinResolver, allowPrepared, historyOnly bool,
-	collector *historyReportCollector) (Validation, error) {
-	return c.validateMode(resolver, allowPrepared, historyOnly, collector, nil)
+func (t witnessTask) resolve(chain BitcoinResolver) ([32]byte, WitnessEvidence, *InvalidSpvProof, error) {
+	witness := func() (*wire.MsgTx, [32]byte, error) { return nil, t.txid, nil }
+	fallback := func() (*wire.MsgTx, [32]byte, WitnessEvidence, error) {
+		return resolveWitnessTransaction(nil, t.txid, chain, false)
+	}
+	_, txid, facts, warning, err := resolveWitnessProof(t.proof, t.minTime, t.bundleID, chain, witness, fallback)
+	return txid, facts, warning, err
 }
 
-func (c *Container) validateMode(resolver BitcoinResolver, allowPrepared, historyOnly bool, collector *historyReportCollector, pending *PendingValidation) (Validation, error) {
+func (p *pendingValidation) resolveAll(chain BitcoinResolver) (Validation, error) {
 	report := Validation{}
-	deterministic := pending != nil
-	if c != nil {
-		c.ConsensusValid = false
-	}
-	if c == nil || !c.StructuralValid || !c.GenesisValid {
-		return report, ErrContainerType
-	}
-	genesis, _ := c.Value.Field("genesis")
-	chainNet, _ := genesis.Field("chainNet")
-	if !deterministic {
-		if err := checkChainNet(c.Value, resolver); err != nil {
-			return report, err
-		}
-	}
-	schema, typeSystem := c.SchemaValues()
-	genesisCommitment, err := operations.CommitGenesis(genesis)
-	if err != nil {
-		return report, err
-	}
-	states := make(map[schemas.InputRef]validatedOutput)
-	if err := registerOutputs(states, genesisCommitment.OperationID, genesis, [32]byte{}, CarrierBinding{}); err != nil {
-		return report, err
-	}
-	globals, err := contractGlobals(genesis)
-	if err != nil {
-		return report, err
-	}
-	context := schemas.TransitionContext{ContractID: genesisCommitment.OperationID, ContractGlobals: globals}
-	consumed := make(map[schemas.InputRef]struct{})
-	preparedWitnesses := make(map[[32]byte]*wire.MsgTx)
-	graph := map[[32]byte]validatedOp{genesisCommitment.OperationID: {}}
-	bundleOps := make(map[[32]byte][][32]byte)
-	completeGraph := true
-	spent := make(map[schemas.InputRef]struct{})
-
-	bundlesValue, ok := c.Value.Field("bundles")
-	bundlesValue = bundlesValue.Unwrap()
-	if !ok || bundlesValue.Kind != strict_types.ValueList {
-		return report, operations.ErrInvalidBundle
-	}
-	for _, witnessBundle := range bundlesValue.Items {
-		witnessBundle = witnessBundle.Unwrap()
-		publicWitness, witnessOK := bundleWitness(witnessBundle)
-		anchorValue, anchorOK := witnessBundle.Field("anchor")
-		bundleValue, bundleOK := witnessBundle.Field("bundle")
-		if !witnessOK || !anchorOK || !bundleOK {
-			return report, operations.ErrInvalidBundle
-		}
-		bundle, err := operations.CommitBundle(bundleValue)
-		if err != nil {
-			return report, err
-		}
-		dbcProof, mpcCommitment, err := anchorCommitment(anchorValue, genesisCommitment.OperationID, bundle.BundleID)
-		if err != nil {
-			return report, err
-		}
-		var witnessTx *wire.MsgTx
-		var witnessTxID [32]byte
-		var evidence WitnessEvidence
-		if deterministic {
-			witnessTx, witnessTxID, evidence, err = resolvePreparedWitness(publicWitness, nil)
-		} else {
-			var warning *InvalidSpvProof
-			witnessTx, witnessTxID, evidence, warning, err = resolveBundleWitness(
-				witnessBundle, publicWitness, chainNet, bundle.BundleID, resolver, allowPrepared)
-			if warning != nil {
-				report.InvalidSpvProofs = append(report.InvalidSpvProofs, *warning)
-			}
+	claimsStart := 0
+	for _, task := range p.tasks {
+		txid, evidence, warning, err := task.resolve(chain)
+		if warning != nil {
+			report.InvalidSpvProofs = append(report.InvalidSpvProofs, *warning)
 		}
 		if err != nil {
 			return report, err
 		}
-		carrierBinding, err := validateAnchor(witnessTx, dbcProof, mpcCommitment)
-		if err != nil {
-			return report, err
+		// DBC and seal checks in the first phase read only txid-committed
+		// fields. No witness data supplied by the resolver replaces them.
+		if txid != task.txid {
+			return report, ErrWitnessMismatch
 		}
-		report.WitnessTxIDs = append(report.WitnessTxIDs, witnessTxID)
+		report.WitnessTxIDs = append(report.WitnessTxIDs, txid)
 		report.Bundles++
 		report.Anchors++
 		if evidence.State == WitnessMined {
 			report.MinedWitnesses++
-		} else if evidence.State == WitnessPrepared {
-			report.PreparedWitnesses++
-			report.PreparedWitnessTxIDs = append(report.PreparedWitnessTxIDs, witnessTxID)
-			preparedWitnesses[witnessTxID] = witnessTx
 		} else {
 			report.PendingWitnesses++
 		}
-
-		context.WitnessTxID = witnessTxID
-		inputMap, err := bundleInputs(bundleValue)
-		if err != nil {
-			return report, err
-		}
-		for input := range inputMap {
-			spent[input] = struct{}{}
-		}
-		transitionStart := report.Transitions
-		verifiedOps := make(map[[32]byte]struct{})
-		for _, transition := range bundle.Transitions {
-			validation, inputs, err := validateTransition(schema, typeSystem, transition, context,
-				witnessTx, witnessTxID, inputMap, states, consumed, resolver,
-				evidence.State == WitnessPrepared && !deterministic && !(historyOnly && collector != nil))
-			if err != nil {
-				return report, err
-			}
-			report.Claims = append(report.Claims, validation.Claims...)
-			if collector != nil {
-				collector.recordConsumption(c.ContractID, inputs, states, validation.OperationID,
-					bundle.BundleID, witnessTxID, evidence.State)
-			}
-			for _, input := range inputs {
-				consumed[input] = struct{}{}
-				delete(states, input)
-			}
-			if err := registerOutputs(states, validation.OperationID, transition, witnessTxID, carrierBinding); err != nil {
-				return report, err
-			}
-			if err := appendOperationGlobals(context.ContractGlobals, transition); err != nil {
-				return report, err
-			}
-			parents := make([][32]byte, 0, len(inputs))
-			for _, input := range inputs {
-				parents = append(parents, input.OperationID)
-			}
-			graph[validation.OperationID] = validatedOp{bundle: bundle.BundleID, parents: parents}
-			bundleOps[bundle.BundleID] = append(bundleOps[bundle.BundleID], validation.OperationID)
-			verifiedOps[validation.OperationID] = struct{}{}
-			report.Transitions++
-		}
-		if pending != nil {
-			proof, err := decodeSpvProof(witnessBundle)
-			if err != nil {
-				return report, err
-			}
-			pending.tasks = append(pending.tasks, witnessTask{
-				bundleID: bundle.BundleID, txid: witnessTxID, proof: proof, minTime: spvMinTime(chainNet),
-				transitions: report.Transitions - transitionStart, claimsEnd: len(report.Claims),
-			})
-		}
-		// inputMap may commit additional, undisclosed operations. Such a
-		// partial graph cannot establish a unique receiving tip.
-		if len(verifiedOps) != len(bundle.InputOperations) {
-			completeGraph = false
-		}
+		report.Transitions += task.transitions
+		report.Claims = append(report.Claims, p.claims[claimsStart:task.claimsEnd]...)
+		claimsStart = task.claimsEnd
 	}
-
-	if !deterministic {
-		if err := confirmClaims(c.Value, report.Claims, resolver); err != nil {
-			return report, err
-		}
-	}
-	historical, err := historicalSideOps(c.Value, graph, bundleOps, spent, completeGraph, collector)
-	if err != nil {
+	if err := confirmClaimsAtBridge(report.Claims, chain, func() (schemas.BridgeLocation, error) {
+		return p.bridge, p.bridgeErr
+	}); err != nil {
 		return report, err
-	}
-	if historyOnly {
-		if collector != nil {
-			if err := collector.finish(states, preparedWitnesses, completeGraph); err != nil {
-				return report, err
-			}
-		}
-		return report, nil
-	}
-	transfer, _ := c.Value.Field("transfer")
-	// A static contract preserves its genesis after issuance outputs are spent.
-	// Import its validated metadata without reviving those spent allocations.
-	genesisOnly := transfer.Unwrap().Name == "false" && len(bundlesValue.Items) == 0
-	if pending != nil {
-		pending.states, pending.historical = states, historical
-		pending.genesisOnly, pending.genesisID = genesisOnly, genesisCommitment.OperationID
-		return report, nil
-	}
-	report, err = projectCurrentStates(report, states, historical, genesisOnly,
-		genesisCommitment.OperationID, preparedWitnesses, resolver)
-	if report.ConsensusValid {
-		c.ConsensusValid = true
-	}
-	return report, err
-}
-
-func projectCurrentStates(report Validation, states map[schemas.InputRef]validatedOutput,
-	historical map[[32]byte]bool, genesisOnly bool, genesisID [32]byte,
-	preparedWitnesses map[[32]byte]*wire.MsgTx, resolver BitcoinResolver,
-) (Validation, error) {
-	for reference, output := range states {
-		var outputValue int64
-		var outputScript []byte
-		if witnessTx, prepared := preparedWitnesses[output.outpoint.TxID]; prepared {
-			if uint64(output.outpoint.Vout) >= uint64(len(witnessTx.TxOut)) {
-				return report, ErrOutpointUnknown
-			}
-			txOut := witnessTx.TxOut[output.outpoint.Vout]
-			outputValue = txOut.Value
-			outputScript = append([]byte(nil), txOut.PkScript...)
-		} else {
-			omitSpent := historical[reference.OperationID] ||
-				(genesisOnly && reference.OperationID == genesisID)
-			keep, err := verifyProjectedOutpoint(resolver, output.outpoint, omitSpent)
-			if err != nil {
-				return report, err
-			}
-			if !keep {
-				continue
-			}
-		}
-		state := output.state
-		state.Data = append([]byte(nil), state.Data...)
-		report.CurrentStates = append(report.CurrentStates, ValidatedState{
-			Reference: reference, State: state, Outpoint: output.outpoint,
-			SealDisclosure: append([]byte(nil), output.sealDisclosure...), SealBlinding: output.sealBlinding,
-			WitnessTxPtr: output.witnessTxPtr, WitnessTxID: output.witnessTxID,
-			CarrierBinding:  cloneCarrierBinding(output.carrierBinding),
-			WitnessPrepared: preparedWitnesses[output.outpoint.TxID] != nil,
-			OutputValue:     outputValue, OutputScript: outputScript,
-		})
-	}
-	if report.PreparedWitnesses > 0 {
-		report.PreparedValid = true
-	} else {
-		report.ConsensusValid = true
 	}
 	return report, nil
 }
 
-// historicalSideOps uses the complete graph only when it has one terminal
-// operation. Several unrelated tips cannot identify a recipient's branch.
 // validateTransition matches the per-transition work in the upstream
 // validator. It does not revalidate the bundle commitment.
 func validateTransition(schema, typeSystem, transition strict_types.Value, context schemas.TransitionContext,
@@ -404,61 +335,6 @@ func validateTransition(schema, typeSystem, transition strict_types.Value, conte
 		return schemas.TransitionValidation{}, nil, err
 	}
 	return validation, inputs, nil
-}
-
-func historicalSideOps(value strict_types.Value, graph map[[32]byte]validatedOp,
-	bundleOps map[[32]byte][][32]byte, spent map[schemas.InputRef]struct{}, complete bool,
-	collector *historyReportCollector) (map[[32]byte]bool, error) {
-	transfer, _ := value.Field("transfer")
-	if transfer.Unwrap().Name != "true" {
-		if collector != nil {
-			for id := range graph {
-				collector.selected[id] = true
-			}
-		}
-		return nil, nil
-	}
-	if !complete {
-		return nil, nil
-	}
-	terminals := terminalOps(graph, spent)
-	if len(terminals) != 1 {
-		return nil, nil
-	}
-	tip := graph[terminals[0]].bundle
-	if len(bundleOps[tip]) == 0 {
-		return nil, nil
-	}
-	var pending [][32]byte
-	for _, id := range bundleOps[tip] {
-		if collector != nil {
-			collector.selected[id] = true
-		}
-		pending = append(pending, graph[id].parents...)
-	}
-	historical := make(map[[32]byte]bool)
-	seen := make(map[[32]byte]bool)
-	for len(pending) > 0 {
-		id := pending[len(pending)-1]
-		pending = pending[:len(pending)-1]
-		if seen[id] {
-			continue
-		}
-		seen[id] = true
-		node, ok := graph[id]
-		if !ok {
-			// Validated input refs must have a disclosed source operation.
-			return nil, schemas.ErrInputUnresolved
-		}
-		if collector != nil {
-			collector.selected[id] = true
-		}
-		if node.bundle != tip {
-			historical[id] = true
-		}
-		pending = append(pending, node.parents...)
-	}
-	return historical, nil
 }
 
 func registerOutputs(states map[schemas.InputRef]validatedOutput, operationID [32]byte, operation strict_types.Value,
@@ -693,41 +569,4 @@ func txSpends(tx *wire.MsgTx, outpoint Outpoint) bool {
 		}
 	}
 	return false
-}
-
-// Historical allocations (strict ancestors or static contract genesis) remain
-// valid RGB history after their carrier is spent. Require chain evidence to omit
-// it; unknown evidence, current inputs and receiving outputs stay fail-closed.
-func verifyProjectedOutpoint(resolver BitcoinResolver, outpoint Outpoint, historical bool) (bool, error) {
-	if resolver == nil {
-		return false, ErrOutpointUnknown
-	}
-	evidence, err := resolver.ResolveRGB11Outpoint(outpoint)
-	if err != nil || !evidence.Known || !evidence.Exists {
-		return false, ErrOutpointUnknown
-	}
-	if evidence.Spent {
-		if historical {
-			return false, nil
-		}
-		return false, ErrOutpointSpend
-	}
-	return true, nil
-}
-
-func verifyPreparedInputOutpoint(resolver BitcoinResolver, outpoint Outpoint, witnessTxID [32]byte) error {
-	if resolver == nil {
-		return ErrOutpointUnknown
-	}
-	evidence, err := resolver.ResolveRGB11Outpoint(outpoint)
-	if err != nil || !evidence.Known || !evidence.Exists {
-		return ErrOutpointUnknown
-	}
-	if !evidence.Spent {
-		return nil
-	}
-	if evidence.SpendingTxID != nil && *evidence.SpendingTxID == witnessTxID {
-		return nil
-	}
-	return ErrOutpointSpend
 }

@@ -16,8 +16,9 @@ func (c *Container) OperationDAG() (map[operations.Opout][]operations.Opout, err
 		return nil, ErrContainerType
 	}
 	dag := make(map[operations.Opout][]operations.Opout)
-	genesis, ok := c.Value.Field("genesis")
-	if !ok {
+	container := readConsignment(c.Value)
+	genesis := container.genesis
+	if !container.hasGenesis {
 		return nil, operations.ErrInvalidGenesis
 	}
 	genesisCommitment, err := operations.CommitGenesis(genesis)
@@ -27,12 +28,11 @@ func (c *Container) OperationDAG() (map[operations.Opout][]operations.Opout, err
 	if err := addDAGOutputs(dag, genesisCommitment.OperationID, genesis, nil); err != nil {
 		return nil, err
 	}
-	bundles, ok := c.Value.Field("bundles")
-	bundles = bundles.Unwrap()
-	if !ok || bundles.Kind != strict_types.ValueList {
+	bundles, ok := container.witnessBundles()
+	if !ok {
 		return nil, operations.ErrInvalidBundle
 	}
-	for _, witnessBundle := range bundles.Items {
+	for _, witnessBundle := range bundles {
 		bundleValue, ok := witnessBundle.Unwrap().Field("bundle")
 		if !ok {
 			return nil, operations.ErrInvalidBundle

@@ -431,11 +431,11 @@ func TestRC3OrdinaryNilSentinelsAndPendingOwnership(t *testing.T) {
 		t.Fatalf("ValidateWithClaims(nil) sentinel or old flag changed: %+v (%v)", report, err)
 	}
 	borrowed, err := c.buildPendingValidation()
-	if err != nil || borrowed.container != c {
+	if err != nil || borrowed.consignment.container != c {
 		t.Fatal("private plan no longer borrows the synchronous caller")
 	}
 	p, err := c.ValidateDeterministic()
-	if err != nil || p.container == c {
+	if err != nil || p.consignment.container == c {
 		t.Fatal("public pending no longer owns the snapshot")
 	}
 	if _, err := p.Finalize(nil, nil); !errors.Is(err, ErrWitnessUnresolved) {
@@ -473,7 +473,7 @@ func TestRC3PendingPinsBridgeAndDefersBridgeErrors(t *testing.T) {
 	// Inject the bridge lookup error at the phase boundary so that the
 	// witness and claim resolver error ordering can be tested independently.
 	bad := *p
-	bad.bridgeErr = fmt.Errorf("%w: fixture bridge lookup failure", schemas.ErrStateType)
+	bad.consignment.pending.bridgeErr = fmt.Errorf("%w: fixture bridge lookup failure", schemas.ErrStateType)
 	r.events = nil
 	if _, err := bad.Finalize(rc3SequenceWitnessOnly{r, r}, nil); !errors.Is(err, ErrClaimsPending) {
 		t.Fatalf("missing claim resolver must take precedence over bridge errors: %v", err)

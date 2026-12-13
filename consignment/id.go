@@ -20,13 +20,9 @@ const (
 var ErrConsignmentID = errors.New("RGB11 consignment id mismatch")
 
 func ID(value strict_types.Value) ([32]byte, error) {
-	version, versionOK := value.Field("version")
-	transfer, transferOK := value.Field("transfer")
-	genesis, genesisOK := value.Field("genesis")
-	bundles, bundlesOK := value.Field("bundles")
-	types, typesOK := value.Field("types")
-	scripts, scriptsOK := value.Field("scripts")
-	if !versionOK || !transferOK || !genesisOK || !bundlesOK {
+	container := readConsignment(value)
+	version, transfer, genesis := container.version, container.transfer, container.genesis
+	if !container.hasVersion || !container.hasTransfer || !container.hasGenesis || !container.hasBundles {
 		return [32]byte{}, ErrConsignmentID
 	}
 	genesisCommitment, err := operations.CommitGenesis(genesis)
@@ -37,21 +33,18 @@ func ID(value strict_types.Value) ([32]byte, error) {
 	if err != nil {
 		return [32]byte{}, err
 	}
-	bundles = bundles.Unwrap()
-	if bundles.Kind != strict_types.ValueList {
+	bundles, ok := container.witnessBundles()
+	if !ok {
 		return [32]byte{}, ErrConsignmentID
 	}
-	bundleDisclosures := make([][32]byte, 0, len(bundles.Items))
-	for _, item := range bundles.Items {
+	bundleDisclosures := make([][32]byte, 0, len(bundles))
+	for _, item := range bundles {
 		bundleID := consensus.TaggedHash(operations.DiscloseCommitmentTag, item.Encoded)
 		bundleDisclosures = append(bundleDisclosures, bundleID)
 	}
 	v := version.Unwrap()
-	if v.Kind != strict_types.ValueEnum || v.Tag > 1 {
+	if v.Kind != strict_types.ValueEnum || v.Tag > uint8(consignmentV1) {
 		return [32]byte{}, ErrContainerVersion
-	}
-	if v.Tag == 0 && (!typesOK || !scriptsOK) {
-		return [32]byte{}, ErrConsignmentID
 	}
 	encoded := append(append([]byte(nil), version.Encoded...), transfer.Encoded...)
 	encoded = append(encoded, genesisCommitment.OperationID[:]...)
@@ -62,17 +55,17 @@ func ID(value strict_types.Value) ([32]byte, error) {
 	for _, id := range bundleDisclosures {
 		encoded = append(encoded, id[:]...)
 	}
-	if v.Tag == 0 {
-		terminals, ok := value.Field("terminals")
-		if !ok {
+	if v.Tag == containerVerV0 {
+		legacy := readConsignmentV0(value, container)
+		if !legacy.hasTypes || !legacy.hasScripts || !legacy.hasTerminals {
 			return [32]byte{}, ErrConsignmentID
 		}
-		encoded = append(encoded, terminals.Encoded...)
-		typeID, err := typeSystemID(types)
+		encoded = append(encoded, legacy.terminals.Encoded...)
+		typeID, err := typeSystemID(legacy.types)
 		if err != nil {
 			return [32]byte{}, err
 		}
-		scriptIDs, err := aluVMLibraryIDs(scripts)
+		scriptIDs, err := aluVMLibraryIDs(legacy.scripts)
 		if err != nil {
 			return [32]byte{}, err
 		}

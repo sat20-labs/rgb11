@@ -2,9 +2,11 @@ package consignment
 
 import (
 	"bytes"
+	"sort"
+
 	"github.com/btcsuite/btcd/wire"
 	"github.com/sat20-labs/rgb11/schemas"
-	"sort"
+	"github.com/sat20-labs/rgb11/strict_types"
 )
 
 // ValidatedHistoricalState is an exact allocation from the selected,
@@ -143,4 +145,61 @@ func (h *historyReportCollector) finish(states map[schemas.InputRef]validatedOut
 		return left.Index < right.Index
 	})
 	return nil
+}
+
+// historicalSideOps uses the complete graph only when it has one terminal
+// operation. Several unrelated tips cannot identify a recipient's branch.
+func historicalSideOps(value strict_types.Value, graph map[[32]byte]validatedOp,
+	bundleOps map[[32]byte][][32]byte, spent map[schemas.InputRef]struct{}, complete bool,
+	collector *historyReportCollector) (map[[32]byte]bool, error) {
+	transfer, _ := value.Field("transfer")
+	if transfer.Unwrap().Name != "true" {
+		if collector != nil {
+			for id := range graph {
+				collector.selected[id] = true
+			}
+		}
+		return nil, nil
+	}
+	if !complete {
+		return nil, nil
+	}
+	terminals := terminalOps(graph, spent)
+	if len(terminals) != 1 {
+		return nil, nil
+	}
+	tip := graph[terminals[0]].bundle
+	if len(bundleOps[tip]) == 0 {
+		return nil, nil
+	}
+	var pending [][32]byte
+	for _, id := range bundleOps[tip] {
+		if collector != nil {
+			collector.selected[id] = true
+		}
+		pending = append(pending, graph[id].parents...)
+	}
+	historical := make(map[[32]byte]bool)
+	seen := make(map[[32]byte]bool)
+	for len(pending) > 0 {
+		id := pending[len(pending)-1]
+		pending = pending[:len(pending)-1]
+		if seen[id] {
+			continue
+		}
+		seen[id] = true
+		node, ok := graph[id]
+		if !ok {
+			// Validated input refs must have a disclosed source operation.
+			return nil, schemas.ErrInputUnresolved
+		}
+		if collector != nil {
+			collector.selected[id] = true
+		}
+		if node.bundle != tip {
+			historical[id] = true
+		}
+		pending = append(pending, node.parents...)
+	}
+	return historical, nil
 }

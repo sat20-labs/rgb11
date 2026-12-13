@@ -48,12 +48,12 @@ func MergeHistories(containers ...*Container) (*Container, error) {
 			candidate.SchemaID != base.SchemaID || !sameStaticConsignmentFields(base.Value, candidate.Value) {
 			return nil, ErrMergeHistory
 		}
-		candidateBundles, ok := candidate.Value.Field("bundles")
-		candidateBundles = candidateBundles.Unwrap()
-		if !ok || candidateBundles.Kind != strict_types.ValueList {
+		view := readConsignment(candidate.Value)
+		candidateBundles, ok := view.witnessBundles()
+		if !ok {
 			return nil, ErrMergeHistory
 		}
-		for _, item := range candidateBundles.Items {
+		for _, item := range candidateBundles {
 			id, err := witnessBundleID(item)
 			if err != nil {
 				return nil, err
