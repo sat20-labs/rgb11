@@ -13,7 +13,7 @@ import (
 )
 
 func TestPFAResolverRetainsIssuerStateShape(t *testing.T) {
-	raw, err := os.ReadFile("../testvectors/rc3/pfa_signed.rgb")
+	raw, err := os.ReadFile("../testvectors/rc4/pfa_signed.rgb")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,29 +1,35 @@
 # SAT20 RGB11 Go Engine
 
-`github.com/sat20-labs/rgb11` 是供 SAT20 Wallet SDK 集成的独立 Go 实现，当前独立库的协议目标为 RGB 0.11.2-rc.3。
+`github.com/sat20-labs/rgb11` 是供 SAT20 Wallet SDK 集成的独立 Go 实现，当前独立库的协议目标为 RGB 0.11.2-rc.4。
 
 > 本仓库是对冻结 RGB Rust 基线的独立 Go 重实现，不是 RGB 上游官方 Go SDK，也不是 Rust FFI wrapper。
 
 ## 协议版本
 
-- SAT20 协议名：`rgb11`；独立 Go 库目标：`0.11.2-rc.3`。
+- SAT20 协议名仍为 `rgb11`。Go 核心库对齐 `0.11.2-rc.4`。
 - 对齐范围：普通 V1 consignment 的导入与验证，以及 NIA、CFA、UDA、PFA、IFA、BFA 六种固定 Schema 的正式脚本。真实链上双向证据仅覆盖 NIA/Regtest。没有扩展钱包发行或生产支持范围。
-- 当前参考：`reference/rust-rc3/Cargo.lock` 锁定官方发布 crates；Strict Encoding、Strict Types 和 ASCII armor 基线为 `1.0.7`。
-- 固定外部工具为官方 `rgb-cmd 0.11.2-rc.3`。当前证据、复验、历史版本和 Testnet4 边界见 [互操作指引](./OFFICIAL_INTEROP.md#当前钱包互操作基线)。
+- [Rust 锁文件](reference/rust-rc4/Cargo.lock) 按上游组合使用 rc.4 的 Ops、Schemas、Invoicing 和 PSBT，以及 rc.3 的 Consensus 和 AluVM。Strict Encoding、Strict Types 和 ASCII armor 为 `1.0.7`。
+- 固定外部工具为官方 `rgb-cmd 0.11.2-rc.4`。当前证据、复验、历史版本和 Testnet4 边界见 [互操作指引](./OFFICIAL_INTEROP.md#当前钱包互操作基线)。
 - RGB `0.12` 不属于 `rgb11` 的兼容升级，未来必须使用独立 `rgb12` 协议空间。
 
-本次是独立库的范围化升级，不等于移植全部 Rust 通用验证器、AluVM 指令或任意 Schema，也不是 SDK、PWA 或生产网络已升级。已验收边界和未覆盖项见 [源码对照](./RC3_SOURCE_MAP.md)。
+本次是独立库的范围化升级，不等于移植全部 Rust 通用验证器、AluVM 指令或任意 Schema，也不是 SDK、PWA 或生产网络已升级。已验收边界和未覆盖项见 [rc.4 差异对照](./RC4_UPGRADE_PLAN.md#源码符号和验收样本) 和 [既有源码映射](./RC3_SOURCE_MAP.md)。
 
 ## 冻结的上游 Rust 源码
 
-上游仓库、发布标签、commit 和 crate SHA-256 见 [版本升级核对](./RC3_UPGRADE_PLAN.md#固定上游) 与 [机器可读清单](./UPSTREAM_MANIFEST.json)。可按 [升级规范](./VERSION_UPGRADE.md) 复核 Go 符号和官方测试来源。
+上游仓库、发布标签、commit 和 crate SHA-256 见 [版本升级核对](./RC4_UPGRADE_PLAN.md#官方发布集) 与 [机器可读清单](./UPSTREAM_MANIFEST.json)。可按 [升级规范](./VERSION_UPGRADE.md) 复核 Go 符号和官方测试来源。
 
 历史钱包互操作参考：
 
 - [`RGB-Tools/rgb-lib 0.3.0-beta.7@538f2aba`](https://github.com/RGB-Tools/rgb-lib/commit/538f2abaa67d7ce96be32d94092e8f1b9e3ea38e)；
 - [`RGB-WG/rgb v0.11.1-alpha.3@a9bba35c`](https://github.com/RGB-WG/rgb/commit/a9bba35ceed7e0c4bc4e477f663ab022d7b0a23e)，仅用于 CLI 命令面和派生路径人工核对，不能替代正式版 parser。
 
-`rgb-lib 0.3.0-beta.7` 依赖 `rc.11` crates，只作为历史钱包证据。历史 [rc.2 对齐记录](./RC2_ALIGNMENT.md) 和其冻结向量保持不变；rc.3 Rust 重新生成的相同基础向量仍须逐字节对照。保留官方 V0 到 V1 的转换，旧 IFA 仍不受支持。
+`rgb-lib 0.3.0-beta.7` 依赖 `rc.11` crates，只作为历史钱包证据。历史记录见 [rc.2](./RC2_ALIGNMENT.md) 和 [rc.3](./RC3_UPGRADE_PLAN.md)。
+
+## rc.4 变更
+
+- IFA、PFA、BFA 使用新版 Schema ID。旧 ID 直接返回 `schemas.ErrUnknownSchema`，不迁移。NIA、CFA、UDA 定义不变。
+- IFA、PFA、BFA 的 ticker 可省略，有值时为 1 至 16 个 Unicode 标量。Go 的 IFA 发行参数传空字符串会省略这个字段，元数据读取时也用空字符串表示缺失。NIA、UDA 发行参数沿用原规则。
+- 仅升级独立库。SDK 依赖、聪网命名和钱包收发流程留待单独验收。
 
 ## SDK 与生产验收
 
@@ -55,9 +61,12 @@
 运行基础测试：
 
 ```bash
-go test ./...
+go test -count=1 ./...
+go vet ./...
 GOOS=js GOARCH=wasm go build ./...
-RGB11_ORACLE_RELEASE=rc.3 node reference/check_vectors.mjs
-RGB11_ORACLE_RELEASE=rc.3 node reference/check_interop.mjs
-node reference/check_rc3_types.mjs
+node reference/check_vectors.mjs
+node reference/check_interop.mjs
+node reference/check_rc4_types.mjs
 ```
+
+完整复验需同时传入固定的上游测试目录，步骤见 [参考工具](./reference/README.md) 和 [测试数据](./testvectors/rc4/README.md)。

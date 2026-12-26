@@ -52,64 +52,38 @@ func ExtractGenesisAssetMetadata(schema, typeSystem, genesis strict_types.Value)
 	}
 
 	var metadata GenesisAssetMetadata
-	foundSpec := false
-	if descriptor.Kind == CFA || descriptor.Kind == BFA {
-		const (
-			globalName      = 3001
-			globalPrecision = 3005
-		)
-		nameValues := globals[globalName]
-		precisionValues := globals[globalPrecision]
-		if len(nameValues) != 1 || len(precisionValues) != 1 {
+	var name, precision, ticker strict_types.Value
+	var hasTicker bool
+	switch descriptor.Kind {
+	case NIA, UDA:
+		if len(globals[2000]) != 1 {
+			return GenesisAssetMetadata{}, fmt.Errorf("%w: asset specification missing", ErrSchemaConformance)
+		}
+		spec := globals[2000][0].decoded.Unwrap()
+		name, _ = spec.Field("name")
+		precision, _ = spec.Field("precision")
+		ticker, hasTicker = spec.Field("ticker")
+	case CFA, IFA, PFA, BFA:
+		if len(globals[3001]) != 1 || len(globals[3005]) != 1 {
 			return GenesisAssetMetadata{}, fmt.Errorf("%w: name or precision missing", ErrSchemaConformance)
 		}
-		name, ok := nameValues[0].decoded.TextValue()
-		precision := precisionValues[0].decoded.Unwrap()
-		if !ok || name == "" || precision.Kind != strict_types.ValueEnum || precision.Tag > 18 {
-			return GenesisAssetMetadata{}, fmt.Errorf("%w: asset specification", ErrStateType)
-		}
-		metadata.DisplayName = name
-		metadata.Precision = precision.Tag
-		if descriptor.Kind == BFA {
-			values := globals[3011]
-			if len(values) != 1 {
-				return GenesisAssetMetadata{}, fmt.Errorf("%w: BFA ticker missing", ErrSchemaConformance)
-			}
-			ticker, ok := values[0].decoded.TextValue()
-			if !ok {
-				return GenesisAssetMetadata{}, fmt.Errorf("%w: BFA ticker", ErrStateType)
-			}
-			metadata.Ticker = ticker
-		}
-		foundSpec = true
-	}
-	for _, values := range globals {
-		for _, item := range values {
-			value := item.decoded.Unwrap()
-			nameValue, hasName := value.Field("name")
-			precisionValue, hasPrecision := value.Field("precision")
-			if !hasName || !hasPrecision {
-				continue
-			}
-			name, ok := nameValue.TextValue()
-			precision := precisionValue.Unwrap()
-			if !ok || name == "" || precision.Kind != strict_types.ValueEnum || precision.Tag > 18 {
-				return GenesisAssetMetadata{}, fmt.Errorf("%w: asset specification", ErrStateType)
-			}
-			metadata.DisplayName = name
-			metadata.Precision = precision.Tag
-			if tickerValue, ok := value.Field("ticker"); ok {
-				ticker, textOK := tickerValue.TextValue()
-				if !textOK {
-					return GenesisAssetMetadata{}, fmt.Errorf("%w: asset ticker", ErrStateType)
-				}
-				metadata.Ticker = ticker
-			}
-			foundSpec = true
+		name = globals[3001][0].decoded
+		precision = globals[3005][0].decoded
+		if values := globals[3011]; len(values) == 1 {
+			ticker, hasTicker = values[0].decoded, true
 		}
 	}
-	if !foundSpec {
-		return GenesisAssetMetadata{}, fmt.Errorf("%w: asset specification missing", ErrSchemaConformance)
+	metadata.DisplayName, ok = name.TextValue()
+	precision = precision.Unwrap()
+	if !ok || metadata.DisplayName == "" || precision.Kind != strict_types.ValueEnum || precision.Tag > 18 {
+		return GenesisAssetMetadata{}, fmt.Errorf("%w: asset specification", ErrStateType)
+	}
+	metadata.Precision = precision.Tag
+	if hasTicker {
+		metadata.Ticker, ok = ticker.TextValue()
+		if !ok || metadata.Ticker == "" {
+			return GenesisAssetMetadata{}, fmt.Errorf("%w: asset ticker", ErrStateType)
+		}
 	}
 	if issued, err := oneGlobalAmount(globals, globalIssuedSupply); err == nil {
 		metadata.IssuedSupply = issued

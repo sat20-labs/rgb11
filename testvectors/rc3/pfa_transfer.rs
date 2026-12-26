@@ -1,4 +1,4 @@
-//! Offline PFA deterministic validation differential, built only with pinned rc.3 crates.
+//! Offline PFA deterministic validation differential, built with the pinned Rust crates.
 use bitcoin::{
     absolute,
     secp256k1::{Message, PublicKey, Secp256k1, SecretKey},
@@ -10,7 +10,7 @@ use rgbcore::dbc::Anchor;
 use rgbstd::containers::{ConsignmentExt, FileContent, Transfer, WitnessBundle};
 use rgbstd::contract::{AllocatedState, ContractBuilder, IssuerWrapper, TransitionBuilder};
 use rgbstd::invoice::Precision;
-use rgbstd::stl::{AssetSpec, ContractTerms, RicardianContract};
+use rgbstd::stl::{ContractTerms, RicardianContract};
 use rgbstd::txout::{BlindSeal, CloseMethod, TxoSeal};
 use rgbstd::validation::{Failure, ValidationConfig, ValidationError};
 use rgbstd::{
@@ -34,16 +34,22 @@ fn main() {
         1,
         100_001,
     ));
-    let spec = AssetSpec::new("PAF", "PFA offline differential", Precision::CentiMicro);
     let terms = ContractTerms {
         text: RicardianContract::default(),
         media: None,
     };
     let input_amount = 100_000u64;
     let chain_net = ChainNet::BitcoinTestnet4;
-    let contract = ContractBuilder::with("ssi:anonymous".into(), rules.clone(), chain_net)
-        .add_global_state("spec", spec)
-        .unwrap()
+    let builder = ContractBuilder::with("ssi:anonymous".into(), rules.clone(), chain_net);
+    #[cfg(feature = "rc4")]
+    let builder = builder
+        .add_global_state("ticker", rgbstd::stl::UnicodeTicker::from("PAF")).unwrap()
+        .add_global_state("name", rgbstd::stl::Name::from("PFA offline differential")).unwrap()
+        .add_global_state("precision", Precision::CentiMicro).unwrap();
+    #[cfg(not(feature = "rc4"))]
+    let builder = builder.add_global_state("spec", rgbstd::stl::AssetSpec::new(
+        "PAF", "PFA offline differential", Precision::CentiMicro)).unwrap();
+    let contract = builder
         .add_global_state("terms", terms)
         .unwrap()
         .add_global_state("issuedSupply", Amount::from(input_amount))
@@ -114,6 +120,7 @@ fn main() {
             let compact = secp
                 .sign_ecdsa(&message, &issuer_secret)
                 .serialize_compact();
+            println!("{name}: signature={}", compact.iter().map(|b| format!("{b:02x}")).collect::<String>());
             let mut signature = Signature::strict_dumb();
             *signature = compact.into();
             transition.signature = Some(signature);

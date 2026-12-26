@@ -11,7 +11,7 @@ import (
 func TestFixtureTransportSmoke(t *testing.T) {
 	tmp := t.TempDir()
 	fake := `#!/bin/sh
-[ "$1" = compose ] && [ "$2" = -p ] && [ "$3" = rgb-rc3-live-smoke ] &&
+[ "$1" = compose ] && [ "$2" = -p ] && [ "$3" = rgb-rc4-live-smoke ] &&
 [ "$5" = tests/compose.yaml ] && [ "$9" = blits ] && [ "${10}" = bitcoind_1 ] &&
 [ "${11}" = bitcoin-cli ] && [ "${12}" = -regtest ] || exit 99
 case "${13}" in
@@ -31,7 +31,7 @@ esac
 	if rpc("getblockhash", &text, 0) == nil {
 		t.Fatal("foreign Compose project not rejected")
 	}
-	t.Setenv("COMPOSE_PROJECT_NAME", "rgb-rc3-live-smoke")
+	t.Setenv("COMPOSE_PROJECT_NAME", "rgb-rc4-live-smoke")
 	if err := rpc("getblockhash", &text, 0); err != nil || text != "abc123" {
 		t.Fatalf("plain string: %q %v", text, err)
 	}

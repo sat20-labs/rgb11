@@ -5,8 +5,8 @@ edition = "2024"
 publish = false
 
 [dependencies]
-rgb-lib = { git = "https://github.com/RGB-Tools/rgb-lib", rev = "4d87b372df4bb7544e62a8caea837ef833a3c6d5", default-features = false, features = ["electrum", "esplora"] }
-rgb-ascii-armor = "=1.0.6"
-rgb-ops = "=0.11.2-rc.2"
+rgb-lib = { git = "https://github.com/RGB-Tools/rgb-lib", rev = "be7ce810fa56f4390b49dde83f7a6481821538e8", default-features = false, features = ["electrum", "esplora"] }
+rgb-ascii-armor = "=1.0.7"
+rgb-ops = "=0.11.2-rc.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

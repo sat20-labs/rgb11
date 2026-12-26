@@ -3,8 +3,8 @@ package schemas
 import "sync"
 
 // Upstream-Repository: rgb-protocol/rgb-schemas
-// Upstream-Version: 0.11.2-rc.3
-// Upstream-Commit: e51bc3fffae40410e23111ebc129029b76cb5fd3
+// Upstream-Version: 0.11.2-rc.4
+// Upstream-Commit: 97b9a3cc3c52a396ed259743cda145f4048acb89
 // Upstream-File: src/uda.rs
 
 const (

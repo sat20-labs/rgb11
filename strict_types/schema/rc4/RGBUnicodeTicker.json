@@ -1,0 +1,38 @@
+{
+  "id": "19657f1588b5f716fc9288d33e7037ce6c78315e11cb6fcd7bc1d47df396562c",
+  "library": {
+    "dependencies": [],
+    "extern_types": {},
+    "name": "RGBUnicodeTicker",
+    "types": {
+      "TickerChar": {
+        "Tuple": [
+          {
+            "inline": "UnicodeChar"
+          }
+        ]
+      },
+      "UnicodeTicker": {
+        "Tuple": [
+          {
+            "inline": {
+              "List": [
+                {
+                  "named": "179a357e266291a06bf4ff959899ea90b5554bb16c1003411e893a47c973c915"
+                },
+                {
+                  "max": 16,
+                  "min": 1
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "namedSemIds": {
+    "TickerChar": "179a357e266291a06bf4ff959899ea90b5554bb16c1003411e893a47c973c915",
+    "UnicodeTicker": "45e7c5ed5769684fa50776cdf75162108c4b37bb66abd14a07e133a64871cf76"
+  }
+}

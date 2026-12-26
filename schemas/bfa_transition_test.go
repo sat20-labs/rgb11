@@ -16,7 +16,7 @@ import (
 )
 
 func TestBFADirectMintRequiresWitnessForClaim(t *testing.T) {
-	raw, err := os.ReadFile("../testvectors/rc2/bfa-history.rgb")
+	raw, err := os.ReadFile("../testvectors/rc4/bfa-history.rgb")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -24,7 +24,7 @@ func TestBFADirectMintRequiresWitnessForClaim(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	receipt, err := os.ReadFile("../testvectors/rc2/bfa-history.json")
+	receipt, err := os.ReadFile("../testvectors/rc4/bfa-history.json")
 	if err != nil {
 		t.Fatal(err)
 	}

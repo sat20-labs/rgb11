@@ -1,0 +1,314 @@
+[
+  {
+    "name": "nia-valid",
+    "outcome": "valid",
+    "official_outcome": "valid",
+    "payload_sha256": "39c97a0f7366da85ab06dea5b3a7faaed70bfbcd770f84bcd91864cbbcfaa993"
+  },
+  {
+    "name": "nia-mined",
+    "outcome": "valid",
+    "official_outcome": "valid",
+    "payload_sha256": "39c97a0f7366da85ab06dea5b3a7faaed70bfbcd770f84bcd91864cbbcfaa993"
+  },
+  {
+    "name": "nia-archived",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "39c97a0f7366da85ab06dea5b3a7faaed70bfbcd770f84bcd91864cbbcfaa993"
+  },
+  {
+    "name": "nia-unresolved",
+    "outcome": "evidence_error",
+    "official_outcome": "evidence_error",
+    "payload_sha256": "39c97a0f7366da85ab06dea5b3a7faaed70bfbcd770f84bcd91864cbbcfaa993"
+  },
+  {
+    "name": "nia-witness-mismatch",
+    "outcome": "evidence_error",
+    "official_outcome": "evidence_error",
+    "payload_sha256": "39c97a0f7366da85ab06dea5b3a7faaed70bfbcd770f84bcd91864cbbcfaa993"
+  },
+  {
+    "name": "nia-invalid-state",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "86a1771cac9930373fa374a8501ceea809699c63fb68e2a1cca428b8054b3234"
+  },
+  {
+    "name": "nia-missing-history",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "8a030f4a1cddd7a1c4ee1451fe4e62f4024b98af6abdbf6776395c618016abf6"
+  },
+  {
+    "name": "nia-seal-mismatch",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "69006a4e931f07bd59a43bbd7d5d381d9311064bbd4a11574d5ec8115053fcca"
+  },
+  {
+    "name": "nia-anchor-mismatch",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "483c54e76553d1c5955ae8d1c8ec4bd6b5bc5c36d9c99e1527307f5c8c47169c"
+  },
+  {
+    "name": "ifa-valid",
+    "outcome": "valid",
+    "official_outcome": "valid",
+    "payload_sha256": "56570f5b9a8381b6147096920c9964847971b6dbd48ec15defbecc665293f12a"
+  },
+  {
+    "name": "ifa-mined",
+    "outcome": "valid",
+    "official_outcome": "valid",
+    "payload_sha256": "56570f5b9a8381b6147096920c9964847971b6dbd48ec15defbecc665293f12a"
+  },
+  {
+    "name": "ifa-archived",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "56570f5b9a8381b6147096920c9964847971b6dbd48ec15defbecc665293f12a"
+  },
+  {
+    "name": "ifa-unresolved",
+    "outcome": "evidence_error",
+    "official_outcome": "evidence_error",
+    "payload_sha256": "56570f5b9a8381b6147096920c9964847971b6dbd48ec15defbecc665293f12a"
+  },
+  {
+    "name": "ifa-witness-mismatch",
+    "outcome": "evidence_error",
+    "official_outcome": "evidence_error",
+    "payload_sha256": "56570f5b9a8381b6147096920c9964847971b6dbd48ec15defbecc665293f12a"
+  },
+  {
+    "name": "ifa-invalid-state",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "8f9266fd9e268c7048c9f980c2c0af30462e4b3743572c1495d5b9f3ee1f71e8"
+  },
+  {
+    "name": "ifa-missing-history",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "15fcafd37e2588fa1a75c23a68c8926079ac0e5f9950cf0d1f1bd879460200ba"
+  },
+  {
+    "name": "ifa-seal-mismatch",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "c8c5787262c4d7620a19550faf8bef6b24b214449e978f20fbc0d687b6dd1127"
+  },
+  {
+    "name": "ifa-anchor-mismatch",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "483b6c346db262ad862cf554f963b09ed77c38f269a5587c85a123285175c4f5"
+  },
+  {
+    "name": "cfa-valid",
+    "outcome": "valid",
+    "official_outcome": "valid",
+    "payload_sha256": "12c8a2c39be02619c71be9a9857d7adcb74120c23a969cef00b341c970d9c4ef"
+  },
+  {
+    "name": "cfa-mined",
+    "outcome": "valid",
+    "official_outcome": "valid",
+    "payload_sha256": "12c8a2c39be02619c71be9a9857d7adcb74120c23a969cef00b341c970d9c4ef"
+  },
+  {
+    "name": "cfa-archived",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "12c8a2c39be02619c71be9a9857d7adcb74120c23a969cef00b341c970d9c4ef"
+  },
+  {
+    "name": "cfa-unresolved",
+    "outcome": "evidence_error",
+    "official_outcome": "evidence_error",
+    "payload_sha256": "12c8a2c39be02619c71be9a9857d7adcb74120c23a969cef00b341c970d9c4ef"
+  },
+  {
+    "name": "cfa-witness-mismatch",
+    "outcome": "evidence_error",
+    "official_outcome": "evidence_error",
+    "payload_sha256": "12c8a2c39be02619c71be9a9857d7adcb74120c23a969cef00b341c970d9c4ef"
+  },
+  {
+    "name": "cfa-invalid-state",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "ca1365c0d6080206ace27b3e07afcc7da4a9accf25ae89fb66248f9f701deace"
+  },
+  {
+    "name": "cfa-missing-history",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "4ccac244901e881275eb168c387ca042e307d8b99bdc11bfa0fb8d4c9b5a4dc9"
+  },
+  {
+    "name": "cfa-seal-mismatch",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "7297bd5823a3df04beb992120048a97e02a2a92a6612ef85987944130b35090f"
+  },
+  {
+    "name": "cfa-anchor-mismatch",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "25f9fe02692f4fb857a997c214b77cac7e57896249e0e146004de3c003fc9e02"
+  },
+  {
+    "name": "uda-valid",
+    "outcome": "valid",
+    "official_outcome": "valid",
+    "payload_sha256": "45fe76892790b7b34d9788a942c3c6ff38aa862c59f0852db38dd38ae6a8ed97"
+  },
+  {
+    "name": "uda-mined",
+    "outcome": "valid",
+    "official_outcome": "valid",
+    "payload_sha256": "45fe76892790b7b34d9788a942c3c6ff38aa862c59f0852db38dd38ae6a8ed97"
+  },
+  {
+    "name": "uda-archived",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "45fe76892790b7b34d9788a942c3c6ff38aa862c59f0852db38dd38ae6a8ed97"
+  },
+  {
+    "name": "uda-unresolved",
+    "outcome": "evidence_error",
+    "official_outcome": "evidence_error",
+    "payload_sha256": "45fe76892790b7b34d9788a942c3c6ff38aa862c59f0852db38dd38ae6a8ed97"
+  },
+  {
+    "name": "uda-witness-mismatch",
+    "outcome": "evidence_error",
+    "official_outcome": "evidence_error",
+    "payload_sha256": "45fe76892790b7b34d9788a942c3c6ff38aa862c59f0852db38dd38ae6a8ed97"
+  },
+  {
+    "name": "uda-invalid-state",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "47f1772606773a9203facaea5c312659a2d411e888bef49ee514b8376643f36a"
+  },
+  {
+    "name": "uda-missing-history",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "d2e3d974a3dd6612b54141946bedf82ec6b401f3202021e1f5553f0ca34154fd"
+  },
+  {
+    "name": "uda-seal-mismatch",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "983da0b29436c3271c7a118f357974836c5efafc7adad0bdcd9fcdf1180f0413"
+  },
+  {
+    "name": "uda-anchor-mismatch",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "c817469c4e539b8325ebac9b2041f805b3ad425c0d38c5381dc30cfe9740d4a2"
+  },
+  {
+    "name": "ifa-inflate-valid",
+    "outcome": "valid",
+    "official_outcome": "valid",
+    "payload_sha256": "5464961160af48188f488c7ba37d11b07836710d77f76f217385d6e8f4d6e148"
+  },
+  {
+    "name": "ifa-inflate-excess",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "52d01d853805c2ca23929dc491141936276cae1f891ab6414ba4ddb7d6de7369"
+  },
+  {
+    "name": "ifa-inflate-no-right",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "49593507f5df5d7b4645cb72037238a9d0c4ddf3c5267c8e998a9e2d837f4329"
+  },
+  {
+    "name": "ifa-burn-full",
+    "outcome": "valid",
+    "official_outcome": "valid",
+    "payload_sha256": "8409dfaa3ee26590e6c6b79665fb73accfa170246bbb8713d3eec0882d4a2a2e"
+  },
+  {
+    "name": "ifa-burn-change",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "4ffb8a9763b0c01a178c6787b0a5d099d4a1177a265e0668cfcbf215c26ede9c"
+  },
+  {
+    "name": "ifa-burn-mismatch",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "01a34019ca34400f15e3bef3b60ed52043c575ac73bbd0188341d9b10cc9346a"
+  },
+  {
+    "name": "ifa-transfer-right",
+    "outcome": "valid",
+    "official_outcome": "valid",
+    "payload_sha256": "1bb6f0481fca99ac7151921a59ce0d3e7c3631748fbad0369f8915e38e57e24f"
+  },
+  {
+    "name": "ifa-transfer-right-excess",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "740e3387ec12ce5e8eb1ed85a8bea4a1ba8e8209924333e77775f8ea1ee1d0c5"
+  },
+  {
+    "name": "pfa-signed",
+    "outcome": "valid",
+    "official_outcome": "valid",
+    "payload_sha256": "748e840ff85d27ac57b7002777751904c27a4c4c692080d90d5300a4c2c84274"
+  },
+  {
+    "name": "pfa-missing-signature",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "0e4e935dd905fa5e5bd628ffa85aa84d24eb9b11d6f11198c0f6885ba7151f21"
+  },
+  {
+    "name": "pfa-high-s",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "4c146f8ebd29bb500b892f382b2ad7f93c85bb0d96d575221816965661cf6f62"
+  },
+  {
+    "name": "truncated",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "c149c951455f82578aec0a09463b6a13008326ae9470c8d324d02416cffbdd9d"
+  },
+  {
+    "name": "trailing-byte",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "3dbbeffce7b68c36b1dd332b1b31859d10f9200204eb006368255487d29e854f"
+  },
+  {
+    "name": "invalid-enum",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "44072d604280b8664faf1d128660be070a5a01c489d4ae00be970c740db3d577"
+  },
+  {
+    "name": "noncanonical-map",
+    "outcome": "invalid",
+    "official_outcome": "invalid",
+    "payload_sha256": "6cacd204df9b7c0bc44595fdfb70d260058270773e986948951b63f22f502f9b"
+  },
+  {
+    "name": "nia-official-transfer",
+    "outcome": "valid",
+    "official_outcome": "valid",
+    "payload_sha256": "6b97e5edbe2a5e6a36d43cfb9e83ab21d93aa31b9cea0d4cc79869d905819c96"
+  }
+]

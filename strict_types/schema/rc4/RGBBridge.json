@@ -1,5 +1,5 @@
 {
-  "id": "b0f7d8618e50b72616dbc6df59b43e5a0fab1dd46b7831b5e641552aac1eb5ee",
+  "id": "0a45b0f4fe8330a5ef2db9b1491841d6b6687a8e770701b5c2a2eca75f67ddd2",
   "library": {
     "dependencies": [
       {
@@ -101,30 +101,6 @@
             }
           }
         }
-      },
-      "TickerChar": {
-        "Tuple": [
-          {
-            "inline": "UnicodeChar"
-          }
-        ]
-      },
-      "UnicodeTicker": {
-        "Tuple": [
-          {
-            "inline": {
-              "List": [
-                {
-                  "named": "179a357e266291a06bf4ff959899ea90b5554bb16c1003411e893a47c973c915"
-                },
-                {
-                  "max": 8,
-                  "min": 1
-                }
-              ]
-            }
-          }
-        ]
       }
     }
   },
@@ -133,8 +109,6 @@
     "BridgeLocation": "b4a289f77a52f519042f63a34810a8e7e3f62144f8383945cde111fb9c9deb16",
     "EvmAddress": "5ced551802b26cc6594fe13a0f11b79c4f7737ba277fb600d6ab2eed4b352c47",
     "EvmContract": "3d065044456217b32ce71d4c5c01153cf33c4c32f97e19d07d0239aa2e29d687",
-    "RejectListLocation": "38668ba99aaf9e47a9203e748ab05f9e534ea46917f04d844b52465813d1fb4f",
-    "TickerChar": "179a357e266291a06bf4ff959899ea90b5554bb16c1003411e893a47c973c915",
-    "UnicodeTicker": "624f72f5a426d809f2f1ef4a23ba40a9649601ceca416a79b353e6460fc9552f"
+    "RejectListLocation": "38668ba99aaf9e47a9203e748ab05f9e534ea46917f04d844b52465813d1fb4f"
   }
 }

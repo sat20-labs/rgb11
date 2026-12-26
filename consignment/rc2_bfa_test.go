@@ -53,7 +53,7 @@ func (r *bfaOracleResolver) ConfirmRGB11Claim(l schemas.BridgeLocation, a schema
 func loadBfaOracle(t *testing.T, name string) (*Container, *bfaOracleResolver) {
 	t.Helper()
 	read := func(name string) []byte {
-		b, e := os.ReadFile("../testvectors/rc2/" + name)
+		b, e := os.ReadFile("../testvectors/rc4/" + name)
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -130,7 +130,7 @@ func loadBfaOracle(t *testing.T, name string) (*Container, *bfaOracleResolver) {
 	}
 	return c, r
 }
-func TestRC2OfficialBFAHistory(t *testing.T) {
+func TestRC4OfficialBFAHistory(t *testing.T) {
 	c, r := loadBfaOracle(t, "bfa-history")
 	pending, e := c.ValidateDeterministic()
 	if e != nil {

@@ -137,6 +137,8 @@ fn main() {
         rgb_logic_stl(),
         rgb_ops_stl(),
         rgb_contract_stl(),
+        #[cfg(feature = "rc4")]
+        rgbstd::stl::rgb_unicode_ticker_stl(),
         rgb_bridge_stl(),
         rgb_burn_stl(),
     ] {

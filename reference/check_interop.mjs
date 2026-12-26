@@ -7,9 +7,9 @@ import { basename, join } from 'node:path'
 const root = new URL('..', import.meta.url)
 const cargo = process.env.CARGO || 'cargo'
 const go = process.env.GO || 'go'
-const release = process.env.RGB11_ORACLE_RELEASE || 'rc.2'
-if (!['rc.2', 'rc.3'].includes(release)) throw new Error('unsupported RGB11 oracle release')
-const rustManifest = release === 'rc.3' ? 'reference/rust-rc3/Cargo.toml' : 'reference/rust/Cargo.toml'
+const release = 'rc.4'
+const rustManifest = 'reference/rust-rc4/Cargo.toml'
+const target = process.argv[2] ? ['--target-dir', process.argv[2]] : []
 const temp = mkdtempSync(join(tmpdir(), 'rgb11-interop-'))
 const transferPath = join(temp, 'go-built-transfer.rgba')
 const regtestContractPath = join(temp, 'go-built-regtest-contract.rgba')
@@ -37,17 +37,21 @@ try {
 	'--output', transferPath,
 	'--regtest-output', regtestContractPath,
 	'--validation-dir', validationDir,
-  ], { ...process.env, GOCACHE: process.env.GOCACHE || join(temp, 'go-build') }))
-  const rustBase = [
-    'run', '-j1', '--manifest-path', rustManifest, '--locked', '--quiet', '--bin', 'rgb11-reference', '--',
-  ]
+  ]))
+  const build = run(cargo, [
+    'build', '-j1', '--manifest-path', rustManifest, ...target, '--locked', '--quiet',
+    '--message-format=json', '--bin', 'rgb11-reference',
+  ])
+  const inspector = build.split('\n').map(line => JSON.parse(line))
+    .find(item => item.target?.name === 'rgb11-reference' && item.executable)?.executable
+  if (!inspector) throw new Error('missing Rust reference executable')
   const cases = JSON.parse(readFileSync(join(validationDir, 'cases.json'), 'utf8'))
   const original = cases.find(item => item.name === 'nia-official-transfer')
   if (!original) throw new Error('original official Transfer validation case is missing')
-  const rustTransfer = JSON.parse(run(cargo, [...rustBase, 'inspect-transfer', transferPath, original.evidence]))
+  const rustTransfer = JSON.parse(run(inspector, ['inspect-transfer', transferPath, original.evidence]))
   if (rustTransfer.outcome !== 'valid') throw new Error(`official full validation rejected Go Transfer: ${rustTransfer.error}`)
   for (const item of cases) {
-    const official = JSON.parse(run(cargo, [...rustBase, item.binary ? 'inspect-transfer-payload' : 'inspect-transfer', item.path, item.evidence]))
+    const official = JSON.parse(run(inspector, [item.binary ? 'inspect-transfer-payload' : 'inspect-transfer', item.path, item.evidence]))
     const { payload_hex, ...result } = official
     const payload = item.binary ? readFileSync(item.path) : Buffer.from(payload_hex ?? '', 'hex')
     const payloadSHA256 = createHash('sha256').update(payload).digest('hex')
@@ -70,9 +74,16 @@ try {
   if (createHash('sha256').update(Buffer.from(rustTransfer.payload_hex, 'hex')).digest('hex') !== goResult.payload_sha256) {
     throw new Error('Go and official Transfer payload bytes differ')
   }
-  const rustRegtestContract = JSON.parse(run(cargo, [...rustBase, 'inspect-contract', regtestContractPath]))
-  const rustInvoice = JSON.parse(run(cargo, [...rustBase, 'inspect-invoice', goResult.invoice]))
-	const rustRegtestInvoice = JSON.parse(run(cargo, [...rustBase, 'inspect-invoice', goResult.regtest_invoice]))
+  const rustRegtestContract = JSON.parse(run(inspector, ['inspect-contract', regtestContractPath]))
+  if (goResult.ifa_contracts?.length !== 3) throw new Error('missing IFA issuance cases')
+  for (const [i, id] of goResult.ifa_contracts.entries()) {
+    const path = join(validationDir, `ifa-contract-${i}.rgba`)
+    const parsed = JSON.parse(run(inspector, ['inspect-contract', path]))
+    if (!parsed.canonical_roundtrip || !parsed.consensus_valid || parsed.contract_id !== id ||
+        parsed.chain_net !== 'bcrt') throw new Error(`Rust rejected IFA contract ${i}: ${JSON.stringify(parsed)}`)
+  }
+  const rustInvoice = JSON.parse(run(inspector, ['inspect-invoice', goResult.invoice]))
+	const rustRegtestInvoice = JSON.parse(run(inspector, ['inspect-invoice', goResult.regtest_invoice]))
 
   for (const field of ['id', 'contract_id', 'schema_id']) {
     if (rustTransfer[field] !== goResult[field]) {
@@ -95,6 +106,7 @@ try {
 	regtestContract: rustRegtestContract,
 	regtestInvoice: rustRegtestInvoice.invoice,
     goPayloadSHA256: goResult.payload_sha256,
+    ifaContracts: goResult.ifa_contracts,
     fullValidationCases: differential,
   }, null, 2))
 } finally {

@@ -13,25 +13,25 @@ import (
 	"github.com/sat20-labs/rgb11/schemas"
 )
 
-func TestRC3PFAAnchoredTransfer(t *testing.T) {
+func TestRC4PFAAnchoredTransfer(t *testing.T) {
 	// All three fixtures use the same RGB state and Bitcoin anchor.
-	// See testvectors/rc3/pfa_transfer.md for the independent Rust verdicts.
+	// See testvectors/rc4/README.md for the independent Rust verdicts.
 	const (
-		contractID = "rgb:91JE~Ezl-jBUniW3-iXginhT-FM9mTGN-~9UtE60-71tZgIY"
-		opID       = "0249a1a251be7e79966f04dbb397063567be1ee4ef40a11445b1ba4ceba8c958"
-		bundleID   = "fb0ab22c42e6f91d7e156c7eeed9aad0fc9f8c8f6e9e40cc602a5f4d2dccf4d6"
-		witnessID  = "d2d7e2a84249aaa802a9076a1059d7fb8236f4d049b423c816dbd74e21aaeae4"
+		contractID = "rgb:ja4xr20O-nHsxRIP-YrMI6vl-hK6ewrt-CdtOUxT-x3QHoRY"
+		opID       = "517140a899372afaff86537a0f35f5fd9cad18cda08ee11b0c0485c564cf4c01"
+		bundleID   = "6e3be79d63a48a2094faa93f35900ab5dc9cb8efffefa456e49adcf2e8d365f2"
+		witnessID  = "b76fa68774564f1d29bb29d90633cd02966745982ab3bd2c63c0021ee2ab4214"
 	)
 	for _, tc := range []struct {
 		name, digest string
 		valid        bool
 	}{
-		{"pfa_signed", "10ce6d459a34462c79023614543e792e577bbbf253dad6c5dea24916ffb238fe", true},
-		{"pfa_missing", "5966826a91933b49dfa2db5c06933c077ae7c71902ce44daa743e49f67973e08", false},
-		{"pfa_wrong_opid", "9157c91d4f4ac14817a604b62b790c9e77745f288a1ea1c924f71adc92802995", false},
+		{"pfa_signed", "dc00eef151c41de2ab06c973d5a99e6dd96b36acb1177fb196e9d7a6933ad86c", true},
+		{"pfa_missing", "1e6f86519d4681586dc0866f52c406cb36d5d05e54adad271d3cb8ebfb008d5c", false},
+		{"pfa_wrong_opid", "902c8b49611867de2ef5ed50fc5144da111adf7e2873a78c69d1941b74930b03", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			raw, err := os.ReadFile("../testvectors/rc3/" + tc.name + ".rgb")
+			raw, err := os.ReadFile("../testvectors/rc4/" + tc.name + ".rgb")
 			if err != nil {
 				t.Fatal(err)
 			}

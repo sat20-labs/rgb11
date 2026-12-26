@@ -1,5 +1,5 @@
 // Generated IFA transfers spending the original published IFA genesis.
-// Uses the default feature set of the locked RGB rc.3 crates.
+// Uses the default feature set of the locked RGB crates.
 use bitcoin::{
     absolute, transaction, Amount as Sats, OutPoint, Psbt, ScriptBuf, Sequence, Transaction, TxIn,
     TxOut, Witness,
@@ -68,7 +68,7 @@ fn amount_state(amount: u64) -> AllocatedState {
     AllocatedState::Amount(Amount::from(amount).into())
 }
 
-fn genesis_inflate(contract: &Contract, remaining: u64) -> (OpId, WitnessBundle) {
+fn genesis_inflate(contract: &Contract, remaining: u64, with_metadata: bool) -> (OpId, WitnessBundle) {
     let rules = InflatableFungibleAsset::schema_rules();
     let assignments = contract.genesis.assignments_by_type(OS_INFLATION).unwrap();
     let rights = assignments.as_fungible().first().unwrap().state;
@@ -92,10 +92,13 @@ fn genesis_inflate(contract: &Contract, remaining: u64) -> (OpId, WitnessBundle)
     )
     .unwrap()
     .add_global_state("issuedSupply", Amount::from(ISSUED))
-    .unwrap()
-    .add_metadata("allowedInflation", Amount::from(remaining))
-    .unwrap()
-    .add_fungible_state(
+    .unwrap();
+    let tx = if with_metadata {
+        tx.add_metadata("allowedInflation", Amount::from(remaining)).unwrap()
+    } else {
+        tx
+    };
+    let tx = tx.add_fungible_state(
         "assetOwner",
         BuilderSeal::Revealed(GraphSeal::with_blinded_vout(Vout::from_u32(1), 101)),
         ISSUED,
@@ -240,7 +243,8 @@ fn check(
 
 fn main() {
     let dir = std::path::PathBuf::from(std::env::args_os().nth(1).expect("fixture directory"));
-    let contract = ValidContract::load_file(dir.join("ifa-example.rgb"))
+    let source = if cfg!(feature = "rc4") { dir.join("upstream") } else { dir.clone() };
+    let contract = ValidContract::load_file(source.join("ifa-example.rgb"))
         .unwrap()
         .into_consignment();
     assert_eq!(
@@ -253,7 +257,19 @@ fn main() {
         contract.schema_id()
     );
 
-    let (op, inflate) = genesis_inflate(&contract, REMAINING);
+    let (id, bundle) = genesis_inflate(&contract, REMAINING, false);
+    let mut missing = Transfer {
+        version: contract.version, transfer: true,
+        genesis: contract.genesis.clone(), bundles: Default::default(),
+    };
+    missing.bundles.push(bundle).unwrap();
+    missing.save_file(dir.join("ifa_missing_metadata.rgb")).unwrap();
+    let cfg = ValidationConfig { chain_net: ChainNet::BitcoinTestnet4, ..Default::default() };
+    let rules = InflatableFungibleAsset::schema_rules();
+    assert!(matches!(missing.validate_deterministic(&rules, &cfg),
+        Err(ValidationError::InvalidConsignment(Failure::SchemaNoMetadata(op, ty)))
+        if op == id && ty == rgbstd::schema::MetaType::with(1000)));
+    let (op, inflate) = genesis_inflate(&contract, REMAINING, true);
     let send = transfer_output(&contract, op, &inflate, false);
     check(
         &dir,
@@ -273,7 +289,7 @@ fn main() {
         None,
     );
 
-    let wrong_inflate = genesis_inflate(&contract, REMAINING + 1);
+    let wrong_inflate = genesis_inflate(&contract, REMAINING + 1, true);
     check(
         &dir,
         &contract,

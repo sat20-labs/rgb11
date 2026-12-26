@@ -10,14 +10,14 @@ source_dir=$(cd "$(dirname "$0")" && pwd -P)
 official=$(cd "$1" && pwd -P)
 go_source=$(cd "$2" && pwd -P)
 test -r "$go_source/go.mod" || die "Go module is missing"
-expected=$(head -n 1 "$source_dir/evidence/rust-revision.txt")
+expected=$(head -n 1 "$source_dir/rc4-revision.txt")
 [[ "$(git -C "$official" rev-parse HEAD)" == "$expected" ]] || die "upstream commit mismatch"
 [[ -z "$(git -C "$official" status --porcelain --untracked-files=no --ignore-submodules=none)" ]] || die "need an unmodified upstream checkout, including submodules"
 while read -r sha submodule _; do
     [[ "${#sha}" == 40 && -n "$submodule" ]] || die "malformed submodule manifest"
     [[ "$(git -C "$official/$submodule" rev-parse HEAD)" == "$sha" ]] || die "submodule mismatch: $submodule"
-done < <(tail -n +2 "$source_dir/evidence/rust-revision.txt")
-scratch=$(mktemp -d "${TMPDIR:-/tmp}/rgb-rc3-live.XXXXXX")
+done < <(tail -n +2 "$source_dir/rc4-revision.txt")
+scratch=$(mktemp -d "${TMPDIR:-/tmp}/rgb-rc4-live.XXXXXX")
 scratch=$(cd "$scratch" && pwd -P)
 echo "Isolated run directory: $scratch"
 mkdir -p "$scratch"/{tests,evidence}
@@ -29,13 +29,13 @@ fi
 ln -s "$official/tests/utils" "$scratch/tests/utils"
 while read -r _ submodule _; do
     ln -s "$official/$submodule" "$scratch/$submodule"
-done < <(tail -n +2 "$source_dir/evidence/rust-revision.txt")
+done < <(tail -n +2 "$source_dir/rc4-revision.txt")
 sed -E -e 's/-fallbackfee=0\.0002/-fallbackfee=0.0002 -rpcmaxconnections=32/g' \
        -e 's/^([[:space:]]*-[[:space:]])([0-9]+:[0-9]+)$/\1"127.0.0.1:\2"/' \
        "$official/tests/compose.yaml" >"$scratch/tests/compose.yaml"
 [[ "$(grep -c -- '-rpcmaxconnections=32' "$scratch/tests/compose.yaml")" == 5 ]] || die "unexpected fixture command schema"
 ! grep -Eq '^[[:space:]]*-[[:space:]]+[0-9]+:[0-9]+' "$scratch/tests/compose.yaml" || die "found unbound host port"
-cp "$source_dir/evidence/rust-revision.txt" "$scratch/evidence/"
+cp "$source_dir/rc4-revision.txt" "$scratch/evidence/rust-revision.txt"
 if [[ "$prepare_only" == 1 ]]; then
     echo "PIN/PREPARE SMOKE ONLY: no Docker, no chain, no interoperability claim."
     exit 0
@@ -47,7 +47,7 @@ for cmd in cargo docker go git python3 sha256sum ss timeout; do command -v "$cmd
 unset COMPOSE_FILE COMPOSE_PROFILES COMPOSE_ENV_FILES SKIP_INIT
 export COMPOSE_DISABLE_ENV_FILE=1 INDEXER=electrum
 export CARGO_TARGET_DIR="$scratch/target" EVIDENCE_DIR="$scratch/evidence"
-export COMPOSE_PROJECT_NAME="rgb-rc3-live-$(basename "$scratch" | tr '[:upper:].' '[:lower:]-')"
+export COMPOSE_PROJECT_NAME="rgb-rc4-live-$(basename "$scratch" | tr '[:upper:].' '[:lower:]-')"
 cd "$scratch"
 started=0
 cleanup() {
@@ -95,6 +95,7 @@ SKIP_INIT=1 timeout 120 cargo test --locked --offline --test luna_interop -- --e
     2>&1 | tee "$EVIDENCE_DIR/go-to-rust-wallet.log"
 bin="$CARGO_TARGET_DIR/debug/rgb"
 "$bin" --version | tee "$EVIDENCE_DIR/official-cli-version.txt"
+grep -Fx 'rgb-cmd 0.11.2-rc.4' "$EVIDENCE_DIR/official-cli-version.txt" || die "unexpected RGB CLI version"
 sha256sum "$bin" "$official/rgb-api/Cargo.lock" >> "$EVIDENCE_DIR/official-cli-version.txt"
 "$bin" -d "$scratch/cli-stock" -n regtest import "$official/rgb-api/cli/tests/fixtures/NonInflatableAsset.rgb" \
     >"$EVIDENCE_DIR/official-cli-import.log" 2>&1

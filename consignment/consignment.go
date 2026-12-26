@@ -13,8 +13,8 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-ops
-// Upstream-Version: 0.11.2-rc.3
-// Upstream-Commit: 47019e182d2203a9adde37a3632a744de8075d84
+// Upstream-Version: 0.11.2-rc.4
+// Upstream-Commit: 58d4e74fb4383c9f926b0e86796e07dbbee7d5b9
 // Upstream-File: src/containers/consignment.rs
 // Translation-Revision: 2
 
@@ -322,7 +322,7 @@ func (c *Container) Validate(resolver BitcoinResolver) (Validation, error) {
 }
 
 // ValidateHistory checks operations, their ancestor graph, seal closures and
-// freshly resolved Bitcoin witnesses, as in official RGB 0.11.2-rc.2. This method produces no spendable projection
+// freshly resolved Bitcoin witnesses, as in official RGB 0.11.2-rc.4. This method produces no spendable projection
 // and does not mark the container ConsensusValid for wallet import.
 func (c *Container) ValidateHistory(resolver BitcoinResolver) error {
 	_, err := c.validate(resolver, false, true)

@@ -1,4 +1,4 @@
-// Official rc2 mint -> transfer history, with explicitly simulated chain evidence.
+// Official mint -> transfer history, with explicitly simulated chain evidence.
 // No RPC, wallet, real mint authority, or live USDT is used.
 use std::{collections::{BTreeMap}, env, fs, path::PathBuf, num::NonZeroU32};
 use armor::AsciiArmor;
@@ -57,11 +57,19 @@ fn carrier(c: &Contract, t: Transition, input: OutPoint) -> WitnessBundle {
     WitnessBundle::with(w.tx,anchor,bundle)
 }
 fn make_history(c: &Contract, issued: u64, right: u16) -> (Transfer, OpId, Evidence) {
+    mint_history(c, issued, right, true)
+}
+fn mint_history(c: &Contract, issued: u64, right: u16, with_metadata: bool) -> (Transfer, OpId, Evidence) {
     let rules = BridgedFungibleAsset::schema_rules();
     let mint_seal = GraphSeal::with_blinded_vout(Vout::from_u32(1), 101);
     let mint = TransitionBuilder::named_transition(c.contract_id(),rules.schema().clone(),"mint",rules.types().clone()).unwrap()
-        .add_input(Opout::new(c.genesis.id(),AssignmentType::with(4013),right),AllocatedState::Void).unwrap()
-        .add_metadata("beforeBlock",BlockNumber::from(10u64)).unwrap()
+        .add_input(Opout::new(c.genesis.id(),AssignmentType::with(4013),right),AllocatedState::Void).unwrap();
+    let mint = if with_metadata {
+        mint.add_metadata("beforeBlock",BlockNumber::from(10u64)).unwrap()
+    } else {
+        mint
+    };
+    let mint = mint
         .add_global_state("issuedSupply",Amount::from(issued)).unwrap()
         .add_fungible_state("assetOwner",BuilderSeal::Revealed(mint_seal),100u64).unwrap()
         .set_nonce(41).complete_transition().unwrap();
@@ -104,6 +112,14 @@ fn write_evidence(root:&PathBuf,name:&str,e:&Evidence) {
 fn main() {
     let root=env::args_os().nth(1).map(PathBuf::from).expect("bfa_history <fixture-dir>");
     let c=Contract::from_ascii_armored_str(&fs::read_to_string(root.join("bfa-example.rgba")).unwrap()).unwrap();
+    let (missing, op, _) = mint_history(&c, 100, 0, false);
+    missing.save_file(root.join("bfa_missing_metadata.rgb")).unwrap();
+    let cfg = ValidationConfig { chain_net: ChainNet::BitcoinTestnet4, ..Default::default() };
+    let rules = BridgedFungibleAsset::schema_rules();
+    use rgbstd::validation::{Failure, ValidationError};
+    assert!(matches!(missing.validate_deterministic(&rules, &cfg),
+        Err(ValidationError::InvalidConsignment(Failure::SchemaNoMetadata(id, ty)))
+        if id == op && ty == rgbstd::schema::MetaType::with(1003)));
     let (valid,id,e)=make_history(&c,100,0);
     let location=BridgedFungibleAsset::bridge_location(&c.genesis).unwrap();
     let mut rows=Vec::new();
@@ -133,7 +149,7 @@ fn main() {
     fs::write(root.join("bfa-history.rgba"),valid.to_ascii_armored_string()).unwrap();
     write_evidence(&root,"bfa-history",&e);
     fs::write(root.join("bfa-history.json"),serde_json::to_vec_pretty(&serde_json::json!({
-        "scope":"Official rc2-built mint and transfer; simulated Bitcoin and bridge lock evidence; no live USDT or EVM",
+        "scope":"Official Rust-built mint and transfer; simulated Bitcoin and bridge lock evidence; no live USDT or EVM",
         "mintOpIdHex":hex(id.as_slice()),"claimAmount":100,"beforeBlock":10,
         "mintWitnessId":witness_id.to_string(),"transferWitnessId":valid.bundles[1].witness_id().to_string(),"lockIdHex":lock_id.to_string(),
         "bridgeLocationHex":hex(&bytes(&location)),

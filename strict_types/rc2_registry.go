@@ -8,17 +8,18 @@ import (
 	"sync"
 )
 
-// These libraries are exported by the pinned 0.11.2-rc.2 Rust oracle.
+// These libraries are exported by the pinned 0.11.2-rc.4 Rust oracle.
 //
-//go:embed schema/rc2/*.json schema/rc2_extra/*.json
+//go:embed schema/rc4/*.json schema/rc2_extra/*.json
 var rc2Libraries embed.FS
 var rc2Once sync.Once
 var rc2Registry *Registry
 var rc2Error error
 
+// RC2Registry loads only the current release. The name is part of the public Go API.
 func RC2Registry() (*Registry, error) {
 	rc2Once.Do(func() {
-		root, err := fs.Sub(rc2Libraries, "schema/rc2")
+		root, err := fs.Sub(rc2Libraries, "schema/rc4")
 		if err != nil {
 			rc2Error = err
 			return

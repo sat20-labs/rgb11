@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strings"
 	"testing"
 
 	"github.com/sat20-labs/rgb11/consignment"
@@ -178,5 +179,40 @@ func TestRC3NullSealIssuance(t *testing.T) {
 				t.Fatalf("ordinary builder result = %t, err = %v; want a committed contract", result != nil, err)
 			}
 		})
+	}
+}
+
+func TestRC4IFATicker(t *testing.T) {
+	seal, err := seals.NewGraphBlindSeal(bytes.Repeat([]byte{0x12}, 32), 0, 42)
+	if err != nil {
+		t.Fatal(err)
+	}
+	spec := issuance.Spec{Kind: schemas.IFA, Network: issuance.BitcoinRegtest, Name: "Test asset", Precision: 8,
+		Details: "optional details", Allocations: []issuance.Allocation{{Seal: seal, Amount: 71}}, Timestamp: 1700000001}
+	for _, ticker := range []string{"", "₮EST", "中文", strings.Repeat("🦀", 16)} {
+		spec.Ticker = ticker
+		result, err := issuance.Issue(spec)
+		if err != nil {
+			t.Fatalf("issue %q: %v", ticker, err)
+		}
+		c, err := consignment.DecodeArmor(result.Armor)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err = c.Validate(existingOutputs{spec.Network}); err != nil {
+			t.Fatal(err)
+		}
+		schema, types := c.SchemaValues()
+		genesis, _ := c.Value.Field("genesis")
+		m, err := schemas.ExtractGenesisAssetMetadata(schema, types, genesis)
+		if err != nil || m.Ticker != ticker || m.DisplayName != spec.Name || m.Precision != 8 || m.IssuedSupply != 71 {
+			t.Fatalf("ticker %q: %+v, %v", ticker, m, err)
+		}
+	}
+	for _, ticker := range []string{strings.Repeat("a", 17), string([]byte{0xff})} {
+		spec.Ticker = ticker
+		if _, err := issuance.Issue(spec); !errors.Is(err, issuance.ErrInvalidSpec) {
+			t.Fatalf("ticker %q: %v", ticker, err)
+		}
 	}
 }

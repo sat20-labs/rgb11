@@ -10,8 +10,8 @@ import (
 	"github.com/sat20-labs/rgb11/strict_types"
 )
 
-func TestRC2BfaMetadata(t *testing.T) {
-	raw, err := os.ReadFile("../testvectors/rc2/bfa-example.rgb")
+func TestRC4BfaMetadata(t *testing.T) {
+	raw, err := os.ReadFile("../testvectors/rc4/bfa-example.rgb")
 	if err != nil {
 		t.Fatal(err)
 	}

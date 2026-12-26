@@ -12,7 +12,7 @@ import (
 )
 
 func TestRC2MultiContractMPC(t *testing.T) {
-	raw, err := os.ReadFile("../testvectors/rc2/core.json")
+	raw, err := os.ReadFile("../testvectors/rc4/core.json")
 	if err != nil {
 		t.Fatal(err)
 	}

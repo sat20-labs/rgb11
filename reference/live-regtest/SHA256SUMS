@@ -1,5 +1,5 @@
-c042f7acb07385ac9eaaf7b3a897447016c229ab567c229586929611c16eda58  ./README.md
-7d0c190f4bc21cf3d76f947f9899842845578b97ab5a02b3f22be2e4ea75b94b  ./capture_chain.py
+5ae583bde22ae8a32023971e5b1cd566cd9b97e7dcfaf84492078a95023801ce  ./README.md
+295d4acb612163cb181481b6b696776aaa075144f1deae8c77f3badf32716ed9  ./capture_chain.py
 e9c665e0163593f104b167e5dc3b6654e745e96e5c8090de2ff043a1ecdf13b5  ./evidence/chain-tip.json
 72d7d7bd6ca1b9b34bd62fc9385a951a70fd3df2da8d9c2d79e77385b4076f24  ./evidence/fixture-cleanup-postcheck.txt
 97ece1a91d46022dc6afe1dc0f7f8d57aba3cc417608dda3fcb4487078c4f22a  ./evidence/go-build-info.txt
@@ -29,7 +29,9 @@ db4dc1daffb0732df2f62a9b9430d8a86c62d4b108fa71454d58db49fa635846  ./evidence/rus
 29bbbcdea25cde3bd6629194d198d050e2ec7ec54d47760caa68ec28968a190a  ./evidence/rust-witness-2.btc-block.hex
 2c4f4e699ed23c230c5f0e9813b158cc33e45a9a3fec23793461494db0cef6c0  ./evidence/rust-witness-2.btc-header.hex
 d1d53a15c7ed03dbcf6bb2943ec06a7f904799b2daf6e6c926009322e63b9b74  ./evidence/rust-witness-2.btc-txout-proof.hex
-52d4ec0ca9d76a359fff70549d27d9058b20712b036b62f776636d60a6df4fc2  ./main.go
-4eb3d0d03b3320e33417da3e81232668806853e1220c66bbd80f4885123dad91  ./main_test.go
-3e04c8ea227b6dc21b2ef7dc44f7c056c270efb0a7120ffab88f38d2e20241e0  ./run.sh
+c826ac3df028fa9d6de7390096fa819c026c7f7f072c36bdc76692c0b7e062b5  ./main.go
+bd3de76ca75203b3effb096a37e5d6c4edb435b4bb7f64cc53ed88ff8da4f712  ./main_test.go
+149781adda07c34afa07828b1b7641cde23e9728b8af1a0cbcb8476451725b9d  ./rc4-evidence.json
+5912f5a29f40e3675750510d0216e14f1000e89dbed0bdbfed33693a2ba60964  ./rc4-revision.txt
+ca2c2b8ea6b984a4ffba0fbff586aab01c6817d534f49e381d0d0268b3ba1df3  ./run.sh
 a0a699fbedb0ed1646ee1b2a95863b6b276c0f80f386248ed42853eff37c6966  ./tests/luna_interop.rs

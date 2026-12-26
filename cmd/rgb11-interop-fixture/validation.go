@@ -84,7 +84,7 @@ func writeValidationCases(dir string) error {
 		c, err := consignment.DecodeArmor(armor)
 		if err == nil {
 			// The importer upgrades legacy V0 before validation. Export that exact
-			// V1 value so the independent rc2 oracle checks the same bytes.
+			// V1 value so the independent rc.4 oracle checks the same bytes.
 			canonical, encodeErr := consignment.EncodeArmor(c.Value)
 			if encodeErr != nil {
 				return encodeErr
@@ -266,7 +266,7 @@ func writeValidationCases(dir string) error {
 }
 
 func buildValidationTransfer(kind, mutation string) (string, validationEvidence, error) {
-	data, err := os.ReadFile("testvectors/rc2/" + kind + "-example.rgba")
+	data, err := os.ReadFile("testvectors/rc4/" + kind + "-example.rgba")
 	if err != nil {
 		return "", validationEvidence{}, err
 	}

@@ -68,7 +68,7 @@ func TestRC3BinaryConsignmentMagicBeforeArmorMarker(t *testing.T) {
 
 // The fixed Rust 1.0.7 renderer and reader were exercised on this identical NIA fixture.
 func TestRC3ArmorOptionalChecksumKeepsContentID(t *testing.T) {
-	raw, err := os.ReadFile("../testvectors/rc2/nia-example.rgba")
+	raw, err := os.ReadFile("../testvectors/rc4/nia-example.rgba")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -97,7 +97,7 @@ func TestRC3ArmorOptionalChecksumKeepsContentID(t *testing.T) {
 	if _, err := consignment.DecodeArmor(wrong); !errors.Is(err, consignment.ErrArmorChecksum) {
 		t.Fatalf("present wrong checksum: %v", err)
 	}
-	other, err := os.ReadFile("../testvectors/rc2/bfa-example.rgba")
+	other, err := os.ReadFile("../testvectors/rc4/bfa-example.rgba")
 	if err != nil {
 		t.Fatal(err)
 	}

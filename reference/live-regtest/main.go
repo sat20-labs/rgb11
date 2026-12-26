@@ -49,8 +49,8 @@ func rpc(method string, out any, args ...any) error {
 }
 func rpcWallet(wallet string, method string, out any, args ...any) error {
 	project := os.Getenv("COMPOSE_PROJECT_NAME")
-	if !strings.HasPrefix(project, "rgb-rc3-live-") || len(project) <= len("rgb-rc3-live-") {
-		return errors.New("run only through the dedicated rgb-rc3-live-* Compose fixture")
+	if !strings.HasPrefix(project, "rgb-rc4-live-") || len(project) <= len("rgb-rc4-live-") {
+		return errors.New("run only through the dedicated rgb-rc4-live-* Compose fixture")
 	}
 	if wallet != "" && wallet != "miner" {
 		return errors.New("only the generated fixture miner wallet is allowed")

@@ -42,7 +42,7 @@ func TestValidateEveryOfficialWalletSchemaGenesis(t *testing.T) {
 	}
 	for fixture, kind := range fixtures {
 		t.Run(fixture, func(t *testing.T) {
-			armored, err := os.ReadFile("../testvectors/rc2/" + fixture)
+			armored, err := os.ReadFile("../testvectors/rc4/" + fixture)
 			if err != nil {
 				t.Fatal(err)
 			}

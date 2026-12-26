@@ -1,0 +1,68 @@
+[package]
+name = "rgb11-reference-rc4"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+bitcoin = "=0.32.102"
+rgb-aluvm = "=0.11.2-rc.3"
+rgb-consensus = "=0.11.2-rc.3"
+rgb-ops = { version = "=0.11.2-rc.4", features = ["serde", "fs", "legacy"] }
+rgb-psbt-utils = "=0.11.2-rc.4"
+rgb-schemas = { version = "=0.11.2-rc.4", default-features = false }
+rgb-ascii-armor = "=1.0.7"
+rgb-strict-encoding = { version = "=1.0.7", features = ["bitcoin"] }
+rgb-strict-types = { version = "=1.0.7", features = ["serde"] }
+serde_json = "=1.0.149"
+
+# Pin the proc-macro release used by the official rc.4 dependency set.
+rgb-strict-encoding-derive = "=1.0.7"
+
+[features]
+default = ["rc4"]
+rc4 = []
+# The official crate defaults to std only. Turn on its optional curve ISA
+# only when generating the standalone AluVM vectors.
+secp-oracle = ["rgb-aluvm/secp256k1"]
+
+[[bin]]
+name = "rgb11-reference"
+path = "../rust/src/main.rs"
+
+[[bin]]
+name = "bfa_history"
+path = "../rust/src/bin/bfa_history.rs"
+
+[[bin]]
+name = "export_types"
+path = "../rust/src/bin/export_types.rs"
+
+[[bin]]
+name = "history"
+path = "../rust/src/bin/history.rs"
+
+[[bin]]
+name = "legacy"
+path = "../rust/src/bin/legacy.rs"
+
+[[bin]]
+name = "aluvm_vectors"
+path = "../rust-rc3/aluvm_vectors.rs"
+required-features = ["secp-oracle"]
+
+[[bin]]
+name = "ifa_inflate_transfer"
+path = "../../testvectors/rc3/ifa_inflate_transfer.rs"
+
+[[bin]]
+name = "pfa_transfer"
+path = "../../testvectors/rc3/pfa_transfer.rs"
+
+[[bin]]
+name = "bfa_burn"
+path = "../../testvectors/rc3/bfa_burn.rs"
+
+[[bin]]
+name = "fixtures"
+path = "fixtures.rs"

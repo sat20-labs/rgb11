@@ -1,0 +1,69 @@
+{
+  "network": "regtest",
+  "schema_id": "rgb:sch:RWhwUfTMpuP2Zfx1~j4nswCANGeJrYOqDcKelaMV4zU#remote-digital-pegasus",
+  "bitcoin_core": "32.1",
+  "electrs": "0.12.1",
+  "cli": "rgb-cmd 0.11.2-rc.4",
+  "cli_release_sha256": "cf4ae145efcfeadf24c6597ee51d30d8c61a8d9382909a3ee5dc0ef0dcb4c186",
+  "cli_debug_sha256": "1daca48c75aa71c13728620cadf927a483e6935a4ccee312bdc2ed4514b9e289",
+  "rgb_tests": "df647abf97e70eac6cff36c59455a428270a8a0a",
+  "rust_to_go": {
+    "contract_id": "rgb:ZCcdQFPd-uuyVIci-4sKsRAa-I6QNAXG-aarQKVv-r~QfO_I",
+    "rust_wallet_received": 200,
+    "spv_height": 106,
+    "direct_mined_witnesses": 2,
+    "phased_mined_witnesses": 2,
+    "full_witness_requests": {
+      "3a5feb5518e692df3a99c1bad516889450f7517664c51c666bdd016c883fe73d": 2
+    }
+  },
+  "go_to_rust": {
+    "contract_id": "rgb:5mj8wlQG-V1KCFRl-GHteGIS-W02LVe_-NHHCuM2-YlLgc3Y",
+    "height": 109,
+    "rust_accepted": true,
+    "rust_wallet_received": 321,
+    "issuance": 1234,
+    "go_projected_amount": 321,
+    "go_change": 913
+  },
+  "transfers": {
+    "rust-to-go-transfer.rgb": {
+      "sha256": "cfba223ca7303349eee3fa7d4d8bc98480d59d3093165b385b19ce5519846de8",
+      "cli_valid": true
+    },
+    "go-origin-transfer.rgb": {
+      "sha256": "c2bcb6cee102cec7b250a646c74e2f4797bd3c0940e6e168f20180bc44be4727",
+      "cli_valid": true
+    }
+  },
+  "confirmed": {
+    "rust-witness-1": {
+      "txid": "7e70d38747ada817ccfe02afd2dd746bf620e379f093d487fcd3d4c503a0d992",
+      "blockhash": "1722c7c0a1433c73a0f891df3c11362d8f62abaa5442ad9166a1ee9ed13211db",
+      "confirmations": 4,
+      "height": 106,
+      "txout_proof": "00000020b0f609c8794c86afda0ea125cb34fb15f1d7d3e4bf758cf7ab9a0e9c3cb12762c5cfc334af8021a381fd38080921c9941a9afb740f8621e219c9460afcaef9d640342f6bffff7f20000000000200000002d7f99db6dd1dbd3ffefe2a2b7c68ce825b6a119d5fed0218717da59e492fcf1e92d9a003c5d4d3fc87d493f079e320f66b74ddd2af02fecc17a8ad4787d3707e0105"
+    },
+    "rust-witness-2": {
+      "txid": "3a5feb5518e692df3a99c1bad516889450f7517664c51c666bdd016c883fe73d",
+      "blockhash": "6b14328080b707ad3976bf16fe52d10f3bd0d9eca72a2beecefabca794545491",
+      "confirmations": 3,
+      "height": 107,
+      "txout_proof": "00000020db1132d19eeea16691ad4254aaab628f2d36113cdf91f8a0733c43a1c0c7221736b2ddd20685d0d4c070343c4bd450868204e901782f86fca2eff597857ca27442342f6bffff7f20020000000200000002d279e92936621a630721f02216695c3a0138d64a23d3f5893c882a3afaf490d83de73f886c01dd6b661cc5647651f750948816d5bac1993adf92e61855eb5f3a0105"
+    },
+    "go-funding": {
+      "txid": "16d3cb471f54b34739adf56e59ff265b6414173e073aa8e4df8f9ccd4ced4276",
+      "blockhash": "14366811c32e74d172a403be57048281b6e4b7a46ac439a34de108d74f965198",
+      "confirmations": 2,
+      "height": 108,
+      "txout_proof": "0000002091545494a7bcfaceee2b2aa7ecd9d03b0fd152fe16bf7639ad07b7808032146b8ef72c0e35b760a7416ae6b3563956e480ecbcc160a33b5e8f3d4c863cc9417947342f6bffff7f20050000000200000002498c42d770dc58a9bde7aa8eefc15f82688f45ba1cb316bd6d4ab904ec5d7f617642ed4ccd9c8fdfe4a83a073e1714645b26ff596ef5ad3947b3541f47cbd3160105"
+    },
+    "go-witness": {
+      "txid": "df910af6e40456b0bae976bc23899c1e41fc5e5710a2e39c05f5860117c15439",
+      "blockhash": "7bc427a3b901c320c74bd5e552c0a4bdd35ba5feb4bf095968b5ec68baa7d229",
+      "confirmations": 1,
+      "height": 109,
+      "txout_proof": "000000209851964fd708e14da339c46aa4b7e4b681820457be03a472d1742ec3116836142951bdc44c65a7b9e73af8ee531e216498780e7b2b712e72096644f9d229530249342f6bffff7f2001000000020000000285952e973346ab884cc0e94ac2735869a9f703b7fa1e5c7917ce005e1a9beb8d3954c1170186f5059ce3a210575efc411e9c8923bc76e9bab05604e4f60a91df0105"
+    }
+  }
+}

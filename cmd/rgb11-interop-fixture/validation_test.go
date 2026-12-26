@@ -27,7 +27,7 @@ func TestFrozenFullValidationCases(t *testing.T) {
 	if len(cases) != 52 {
 		t.Fatalf("full differential cases=%d want=52", len(cases))
 	}
-	goldenRaw, err := os.ReadFile("testvectors/rc2/validation-cases.json")
+	goldenRaw, err := os.ReadFile("testvectors/rc4/validation-cases.json")
 	if err != nil {
 		t.Fatal(err)
 	}

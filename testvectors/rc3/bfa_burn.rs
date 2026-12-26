@@ -5,7 +5,10 @@ fn main() {
 }
 
 mod oracle {
+    #[cfg(not(feature = "rc4"))]
     include!("bfa_history.rs");
+    #[cfg(feature = "rc4")]
+    include!("../../reference/rust/src/bin/bfa_history.rs");
 
     pub(super) fn generate() {
         main(); // Generate and verify the existing mint + transfer history first.

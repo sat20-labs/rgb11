@@ -19,7 +19,7 @@ function run(args) {
 }
 
 const version = run(["--version"]).trim();
-if (version !== "rgb-wallet 0.11.1-alpha.3+unreviewed") {
+if (version !== "rgb-cmd 0.11.2-rc.4") {
   throw new Error(`unexpected frozen RGB CLI version: ${version}`);
 }
 
@@ -30,7 +30,8 @@ const commands = [
   "inspect",
   "validate",
   "accept",
-  "finalize",
+  "prepare",
+  "consign",
 ];
 for (const command of commands) {
   if (!new RegExp(`^  ${command}\\s`, "m").test(rootHelp)) {

@@ -3,6 +3,7 @@ package strict_types_test
 import (
 	"bytes"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/sat20-labs/rgb11/consignment"
@@ -103,6 +104,33 @@ func TestRC2StrictRoundTrip(t *testing.T) {
 		}
 		if !bytes.Equal(encoded, armor.Data) {
 			t.Fatalf("rc1 strict round trip mismatch for %s", vector.path)
+		}
+	}
+}
+
+// rgb-ops/src/stl/stl.rs: unicode_ticker_type_system_bounds.
+func TestRC4UnicodeTicker(t *testing.T) {
+	r, err := strict_types.RC2Registry()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, text := range []string{"A", "₮EST", "ABCDEFGHIJKLMNOP", strings.Repeat("🦀", 16)} {
+		raw := append([]byte{byte(len([]rune(text)))}, text...)
+		v, err := r.Decode("RGBUnicodeTicker", "UnicodeTicker", raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, ok := v.TextValue(); !ok || got != text {
+			t.Fatalf("ticker %q != %q", got, text)
+		}
+		b, err := r.Encode("RGBUnicodeTicker", "UnicodeTicker", v)
+		if err != nil || !bytes.Equal(b, raw) {
+			t.Fatalf("ticker %q encoded as %x: %v", text, b, err)
+		}
+	}
+	for _, raw := range [][]byte{{0}, []byte("\x11ABCDEFGHIJKLMNOPQ"), {1, 0xf0, 0x9f}, {1, 0xed, 0xa0, 0x80}} {
+		if _, err := r.Decode("RGBUnicodeTicker", "UnicodeTicker", raw); err == nil {
+			t.Fatalf("accepted invalid ticker %x", raw)
 		}
 	}
 }

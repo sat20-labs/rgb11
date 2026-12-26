@@ -79,7 +79,7 @@ fn run_inspector() -> bool {
                     "contract_id": contract.contract_id().to_string(),
                     "schema_id": contract.schema_id().to_string(),
                     "chain_net": contract.genesis().chain_net.prefix(),
-                    "canonical_roundtrip": Contract::from_ascii_armored_str(&contract.to_string()).is_ok(),
+                    "canonical_roundtrip": contract.to_ascii_armored_string() == armored,
                     "consensus_valid": consensus_valid,
                 })
             );
@@ -169,7 +169,7 @@ fn trusted_rules(id: rgbstd::SchemaId) -> SchemaRules {
         schemata::UDA_SCHEMA_ID => UniqueDigitalAsset::schema_rules(),
         schemata::BFA_SCHEMA_ID => BridgedFungibleAsset::schema_rules(),
         schemata::PFA_SCHEMA_ID => PermissionedFungibleAsset::schema_rules(),
-        _ => panic!("schema outside frozen rc2 oracle catalog"),
+        _ => panic!("schema outside frozen oracle catalog"),
     }
 }
 
@@ -371,6 +371,9 @@ fn main() {
 		}};
 	}
 
+	#[cfg(feature = "rc4")]
+	let (ifa_contract, ifa_rules) = contract_vectors!("ifa", "../../../testvectors/rc4/ifa-example.rgba");
+	#[cfg(not(feature = "rc4"))]
 	let (ifa_contract, ifa_rules) = contract_vectors!("ifa", "../../../testvectors/rc2/ifa-example.rgba");
 	let (cfa_contract, cfa_rules) = contract_vectors!("cfa", "../../../testvectors/rc2/cfa-example.rgba");
 	let (uda_contract, uda_rules) = contract_vectors!("uda", "../../../testvectors/rc2/uda-example.rgba");

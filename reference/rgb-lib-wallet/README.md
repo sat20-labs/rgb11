@@ -1,8 +1,8 @@
 # Official rgb-lib regtest wallet harness
 
 This small CLI pins the official [`RGB-Tools/rgb-lib`](https://github.com/RGB-Tools/rgb-lib)
-source at commit `4d87b372df4bb7544e62a8caea837ef833a3c6d5`
-(`0.3.0-beta.7` development branch, RGB `0.11.2-rc.2`). It is an interoperability
+source at commit `be7ce810fa56f4390b49dde83f7a6481821538e8`
+(`0.3.0-beta.9`, RGB `0.11.2-rc.4`). It is an interoperability
 harness: asset issuance, wallet state, transaction construction, signing,
 Esplora synchronization and strict-consignment validation are all performed by
 the upstream library.
@@ -18,6 +18,10 @@ upstream `Transfer` type; they do not translate or reinterpret RGB state.
 Each wallet data directory contains `interop-keys.json` with test-only private
 key material. The file is created with mode `0600`; never reuse these wallets
 outside an isolated regtest.
+
+Use Rust 1.98 or later for this locked dependency set. An empty IFA ticker
+omits the optional global. Witness requests for a positive fungible amount
+use `ReceiveAmountPolicy::Exact`. Other assignments use `Whatever`.
 
 Run `cargo run --locked --release -- <command> ...`. The available commands are visible
 in `src/main.rs`; the automated 103 runner invokes them with the local Esplora

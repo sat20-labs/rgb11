@@ -1,0 +1,17 @@
+{
+  "protocol": "0.11.2-rc.4",
+  "reference_lock_sha256": "bb3f724780aedaa1dc62937a864ebc1cdc7a5f0beb6295185b4da090f270cdb4",
+  "vector_result": {
+    "status": "ok",
+    "oracleVectors": 83,
+    "goDifferentialVectors": 53,
+    "oracleCanonicalSHA256": "039057faf27a44c78a0e66e8f6a99127b10c0eb7bb9e7c7cdca8a2070f31a142"
+  },
+  "validation_cases": 52,
+  "validation_cases_sha256": "fc7cfb4a387972317345b4ac179435adab8903b1d3472e44e49fe52f13d1d9d7",
+  "ifa_contracts": [
+    "rgb:DjOW_If7-dExGNyJ-6uTMmdq-kfgHhjY-rhTI3RP-zRANBfc",
+    "rgb:wtXipEip-e22dIZz-fV9k7ey-cWJx~am-92~f3Ah-PprDOo0",
+    "rgb:j6UAdazp-s2zyRGg-IUQRriO-H5xkqGa-p2EKWPQ-igR5eA8"
+  ]
+}

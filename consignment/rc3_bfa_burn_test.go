@@ -33,10 +33,10 @@ func (r *bfaBurnMockResolver) ResolveRGB11Outpoint(outpoint Outpoint) (OutpointE
 	return OutpointEvidence{Known: true, Exists: true}, nil
 }
 
-func TestRC3BFABurn(t *testing.T) {
+func TestRC4BFABurn(t *testing.T) {
 	read := func(t *testing.T, file, digest string) []byte {
 		t.Helper()
-		raw, err := os.ReadFile("../testvectors/rc3/" + file)
+		raw, err := os.ReadFile("../testvectors/rc4/" + file)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -58,9 +58,9 @@ func TestRC3BFABurn(t *testing.T) {
 		name, digest string
 		err          error
 	}{
-		{"bfa_burn_full", "a919e9c6d53945255524a3ec0f78858493ed1a49dde47f26c4b69338ebff60e3", nil},
-		{"bfa_burn_partial_missing", "c8dfa422179dc319814b045925b0e7d52060c6868af91160883b37b2818ac226", schemas.ErrSchemaScript},
-		{"bfa_burn_partial_change", "67e9ae7bcdd07fe26e90040aa901742e808e300e99165ffffdf7a82f133dadf5", schemas.ErrSchemaConformance},
+		{"bfa_burn_full", "f45e770def830713a14ac147078833d6707b2847d3da159c19f3d79f35129778", nil},
+		{"bfa_burn_partial_missing", "eec7a6c68abfcb2af48a68561c90b6085da08048de7263cbb1aa93ad2a34599f", schemas.ErrSchemaScript},
+		{"bfa_burn_partial_change", "1bdb302cc9304bc6573022ad754088565354a7984ff3db35157b57e4ad58b223", schemas.ErrSchemaConformance},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			raw := read(t, tc.name+".rgb", tc.digest)
@@ -91,7 +91,7 @@ func TestRC3BFABurn(t *testing.T) {
 			if c.ContractID != base.ContractID {
 				t.Fatal("burn does not spend the original BFA contract")
 			}
-			witness := parseTxID(t, "bea8f8140447764843a2020e2a28a9ccea1a282f8f422786c00ae7ad685a6b56")
+			witness := parseTxID(t, "c890d9fbbc8943a23a2a2e4fd6b16887217f4c9b84e65873d5fe29eca1ba5e8b")
 			if txids := pending.Witnesses(); len(txids) != 3 || txids[0] != oracle.claim.WitnessTxID ||
 				txids[1] != oracle.transfer || txids[2] != witness {
 				t.Fatalf("unexpected pending witnesses: %x", txids)
@@ -110,7 +110,7 @@ func TestRC3BFABurn(t *testing.T) {
 					Height      uint32
 				}
 			}
-			synthetic := read(t, "bfa_burn_full.evidence.json", "943bce7b9630f2aa7f783a9eb79faf8f471371aae0855bfa5e9eb5f73fb7cc57")
+			synthetic := read(t, "bfa_burn_full.evidence.json", "223bb5a5cee29461b09cc6426cb6fd942af52826befd3e2f06caffe7ee5bdc17")
 			if err := json.Unmarshal(synthetic, &evidence); err != nil || evidence.ChainNet != "tb4" || len(evidence.Witnesses) != 3 {
 				t.Fatalf("invalid mock evidence: %v", err)
 			}
@@ -194,7 +194,7 @@ func checkRC3BFABurnProducer(t *testing.T, base, rust *Container, transferTx, bu
 		ContractID: gc.OperationID, Nonce: 43, TransitionType: 8010, Inputs: inputs,
 		Globals: map[uint16][][]byte{2015: {binary.LittleEndian.AppendUint64(nil, 100)}},
 	})
-	if err != nil || fmt.Sprintf("%x", id.OperationID) != "a052b0bab452f54b5a76339df5d92bd70fd100d328c924c7246b51bfe047fac0" ||
+	if err != nil || fmt.Sprintf("%x", id.OperationID) != "8a872e03c9eccabcb0c6111ef79fdb2717e623772bba3a9d50f9278df25f1d76" ||
 		!bytes.Equal(transition.Encoded, transitionAt(rust, 2).Encoded) {
 		t.Fatalf("Go burn transition differs from Rust: %v", err)
 	}

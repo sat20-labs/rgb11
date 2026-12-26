@@ -1,4 +1,4 @@
-// Package issuance constructs standard RGB 0.11.2-rc.2 contracts without a
+// Package issuance constructs standard RGB 0.11.2-rc.4 contracts without a
 // Rust runtime. It starts from the exact official rgb-schemas templates and
 // changes only issuer-controlled genesis state and seals.
 package issuance
@@ -12,6 +12,7 @@ import (
 	"sort"
 	"time"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/sat20-labs/rgb11/consignment"
 	"github.com/sat20-labs/rgb11/schemas"
@@ -50,7 +51,7 @@ type Allocation struct {
 type Spec struct {
 	Kind            schemas.Kind
 	Network         ChainNet
-	Ticker          string
+	Ticker          string // Empty omits the optional IFA ticker. NIA and UDA require a ticker.
 	Name            string
 	Details         string
 	Precision       uint8
@@ -136,7 +137,11 @@ func validateSpec(spec Spec) error {
 		(spec.Terms != "" && !validText(spec.Terms, 1, 65535)) {
 		return ErrInvalidSpec
 	}
-	if !validTicker(spec.Ticker) {
+	if spec.Kind == schemas.IFA {
+		if !utf8.ValidString(spec.Ticker) || utf8.RuneCountInString(spec.Ticker) > 16 {
+			return ErrInvalidSpec
+		}
+	} else if !validTicker(spec.Ticker) {
 		return ErrInvalidSpec
 	}
 	if spec.Kind == schemas.UDA {
@@ -234,7 +239,32 @@ func setGenesisGlobals(registry *strict_types.Registry, schema strict_types.Valu
 	maxSupply := issued + inflation
 
 	switch spec.Kind {
-	case schemas.NIA, schemas.IFA, schemas.UDA:
+	case schemas.IFA:
+		// rc.4 uses separate name, details, precision and UnicodeTicker globals.
+		if err := putGlobal(registry, schema, genesis, 3001, "", textValue(spec.Name)); err != nil {
+			return err
+		}
+		if err := putGlobal(registry, schema, genesis, 3005, "", precisionValue(spec.Precision)); err != nil {
+			return err
+		}
+		if spec.Details == "" {
+			removeGenesisEntry(genesis, "globals", 3004)
+		} else if err := putGlobal(registry, schema, genesis, 3004, "", textValue(spec.Details)); err != nil {
+			return err
+		}
+		if spec.Ticker == "" {
+			removeGenesisEntry(genesis, "globals", 3011)
+		} else {
+			// TickerChar is a named wrapper. A bare string counts bytes instead of characters.
+			ticker := strict_types.Value{Kind: strict_types.ValueList}
+			for _, ch := range spec.Ticker {
+				ticker.Items = append(ticker.Items, textValue(string(ch)))
+			}
+			if err := putGlobal(registry, schema, genesis, 3011, "", ticker); err != nil {
+				return err
+			}
+		}
+	case schemas.NIA, schemas.UDA:
 		state, semID, err := decodeGlobal(registry, schema, *genesis, 2000)
 		if err != nil {
 			return err
@@ -274,7 +304,7 @@ func setGenesisGlobals(registry *strict_types.Registry, schema strict_types.Valu
 			return err
 		}
 		if spec.RejectListURL == "" {
-			removeGlobal(genesis, 2012)
+			removeGenesisEntry(genesis, "globals", 2012)
 		} else if err := putGlobal(registry, schema, genesis, 2012, "", textValue(spec.RejectListURL)); err != nil {
 			return err
 		}
@@ -313,6 +343,11 @@ func setGenesisAssignments(schema strict_types.Value, genesis *strict_types.Valu
 		return ErrInvalidSpec
 	}
 	for typeID, allocations := range groups {
+		// Each IFA assignment type is optional, but a present group must be nonempty.
+		if len(allocations) == 0 {
+			removeGenesisEntry(genesis, "assignments", typeID)
+			continue
+		}
 		entry := mapEntry(assignments, typeID)
 		if entry == nil {
 			return fmt.Errorf("%w: assignment %d", ErrInvalidSpec, typeID)
@@ -450,19 +485,19 @@ func putGlobal(registry *strict_types.Registry, schema strict_types.Value, genes
 	return nil
 }
 
-func removeGlobal(genesis *strict_types.Value, typeID uint64) {
-	globals := unwrapPointer(fieldPointer(genesis, "globals"))
-	if globals == nil || globals.Kind != strict_types.ValueMap {
+func removeGenesisEntry(genesis *strict_types.Value, field string, typeID uint64) {
+	values := unwrapPointer(fieldPointer(genesis, field))
+	if values == nil || values.Kind != strict_types.ValueMap {
 		return
 	}
-	filtered := globals.Entries[:0]
-	for _, entry := range globals.Entries {
+	filtered := values.Entries[:0]
+	for _, entry := range values.Entries {
 		id, _ := number(entry.Key)
 		if id != typeID {
 			filtered = append(filtered, entry)
 		}
 	}
-	globals.Entries = filtered
+	values.Entries = filtered
 }
 
 func globalSemanticID(schema strict_types.Value, typeID uint64) (string, error) {

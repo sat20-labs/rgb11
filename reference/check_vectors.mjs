@@ -4,12 +4,11 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
 const cargo = process.env.CARGO || 'cargo'
-const release = process.env.RGB11_ORACLE_RELEASE || 'rc.2'
-if (!['rc.2', 'rc.3'].includes(release)) throw new Error('unsupported RGB11 oracle release')
-const rustManifest = release === 'rc.3' ? 'reference/rust-rc3/Cargo.toml' : 'reference/rust/Cargo.toml'
+const rustManifest = 'reference/rust-rc4/Cargo.toml'
+const target = process.argv[2] ? ['--target-dir', process.argv[2]] : []
 const run = spawnSync(cargo, [
   'run', '-j1',
-  '--manifest-path', rustManifest,
+  '--manifest-path', rustManifest, ...target,
   '--locked',
   '--quiet',
   '--bin', 'rgb11-reference',
@@ -30,7 +29,7 @@ if (run.status !== 0) {
 
 const readJSON = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
 const oracle = JSON.parse(run.stdout)
-const fixture = readJSON('../testvectors/rc2/core.json')
+const fixture = readJSON('../testvectors/rc4/core.json')
 const canonical = JSON.stringify(oracle)
 const digest = createHash('sha256').update(canonical).digest('hex')
 
@@ -40,7 +39,7 @@ if (Object.keys(oracle).length !== fixture.oracle_vector_count) {
 if (digest !== fixture.oracle_canonical_sha256) {
   throw new Error(`Rust oracle digest ${digest}, expected ${fixture.oracle_canonical_sha256}`)
 }
-if (canonical !== JSON.stringify(readJSON('../testvectors/rc2/oracle.json'))) {
+if (canonical !== JSON.stringify(readJSON('../testvectors/rc4/oracle.json'))) {
   throw new Error('frozen oracle.json differs from the Rust oracle')
 }
 for (const [key, expected] of Object.entries(fixture.vectors)) {
@@ -61,6 +60,16 @@ deepStrictEqual(
   [result.oracleVectors, result.goDifferentialVectors, result.oracleCanonicalSHA256],
   'UPSTREAM_MANIFEST.json differential_gate is out of date',
 )
-const provenance = readJSON('../testvectors/rc2/validation-provenance.json')
+const provenance = readJSON('../testvectors/rc4/validation-provenance.json')
 deepStrictEqual(provenance.vector_result, result, 'validation-provenance.json vector_result is out of date')
+const sha = path => createHash('sha256').update(readFileSync(new URL(path, import.meta.url))).digest('hex')
+const lock = sha('rust-rc4/Cargo.lock')
+deepStrictEqual([fixture.dependency_lock_sha256, provenance.reference_lock_sha256], [lock, lock])
+const cases = 'testvectors/rc4/validation-cases.json'
+const count = readJSON('../' + cases).length
+deepStrictEqual(
+  [gate.frozen_validation_corpus, gate.full_validation_cases, provenance.validation_cases, provenance.validation_cases_sha256],
+  [cases, count, count, sha('../' + cases)],
+  'frozen validation cases are out of date',
+)
 console.log(JSON.stringify(result, null, 2))

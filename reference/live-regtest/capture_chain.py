@@ -7,7 +7,7 @@ import sys
 
 
 project = os.environ.get("COMPOSE_PROJECT_NAME", "")
-if not project.startswith("rgb-rc3-live-"):
+if not project.startswith("rgb-rc4-live-"):
     raise SystemExit("not the isolated RGB fixture")
 
 out = Path(sys.argv[1])

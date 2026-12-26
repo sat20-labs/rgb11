@@ -68,7 +68,7 @@ func decodeBuilder32(t *testing.T, value string) [32]byte {
 
 func rc2Vector(t *testing.T, key string) string {
 	t.Helper()
-	raw, err := os.ReadFile("../testvectors/rc2/core.json")
+	raw, err := os.ReadFile("../testvectors/rc4/core.json")
 	if err != nil {
 		t.Fatal(err)
 	}

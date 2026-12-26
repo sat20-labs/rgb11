@@ -9,10 +9,10 @@ import (
 	"github.com/sat20-labs/rgb11/schemas"
 )
 
-func TestRC2OfficialContracts(t *testing.T) {
+func TestRC4OfficialContracts(t *testing.T) {
 	for _, name := range []string{"nia", "ifa", "cfa", "uda", "bfa", "pfa"} {
 		t.Run(name, func(t *testing.T) {
-			raw, err := os.ReadFile("../testvectors/rc2/" + name + "-example.rgb")
+			raw, err := os.ReadFile("../testvectors/rc4/" + name + "-example.rgb")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -30,7 +30,7 @@ func TestRC2OfficialContracts(t *testing.T) {
 			if !bytes.Equal(got, raw) {
 				t.Fatal("official strict bytes changed")
 			}
-			armor, err := os.ReadFile("../testvectors/rc2/" + name + "-example.rgba")
+			armor, err := os.ReadFile("../testvectors/rc4/" + name + "-example.rgba")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -40,6 +40,19 @@ func TestRC2OfficialContracts(t *testing.T) {
 			}
 			if parsed.Armor.ID != c.Armor.ID || parsed.ContractID != c.ContractID {
 				t.Fatal("official armor ID mismatch")
+			}
+			if encoded, err := EncodeArmor(parsed.Value); err != nil || encoded != string(armor) {
+				t.Fatalf("official armor round trip: %v", err)
+			}
+			// rc.3 used the same six contract examples as rc.2.
+			if name == "ifa" || name == "pfa" || name == "bfa" {
+				old, err := os.ReadFile("../testvectors/rc2/" + name + "-example.rgba")
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err = DecodeArmor(string(old)); !errors.Is(err, schemas.ErrUnknownSchema) {
+					t.Fatalf("pre-rc.4 schema: %v", err)
+				}
 			}
 		})
 	}

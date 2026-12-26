@@ -152,10 +152,10 @@ func TestPfaLibOfficialVerdictsAndCosts(t *testing.T) {
 		}
 		return b
 	}
-	// Public test values from testvectors/rc3/pfa_signed.rgb.
-	opID := [32]byte(decode("0249a1a251be7e79966f04dbb397063567be1ee4ef40a11445b1ba4ceba8c958"))
+	// Public test values from testvectors/rc4/pfa_signed.rgb.
+	opID := [32]byte(decode("517140a899372afaff86537a0f35f5fd9cad18cda08ee11b0c0485c564cf4c01"))
 	pubkey := decode("0324653eac434488002cc06bbfb7f10fe18991e35f9fe4302dbea6d2353dc0ab1c")
-	sig := decode("42d71c8c833ec6de89b9ccd30218f555566f1918940521c9b955cc4874565afd46e9716b5b816f0c2815d0823af5c8bbec5b2e0f370c9845b9a9109205eb246e")
+	sig := decode("9e6edd385fbc7cc800a108f7347ceb5c471b44a37d88c56e44cbf5e756557df52f6d7d8d8367b9fba3f9a97586c4db68511a4c0093b960f031f85a55b3d431b7")
 	badSig := append([]byte(nil), sig...)
 	badSig[0] ^= 1
 	transfer := uint64(stdTransferType)

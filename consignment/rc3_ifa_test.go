@@ -15,7 +15,7 @@ import (
 	"github.com/sat20-labs/rgb11/schemas"
 )
 
-func TestRC3IFAAnchoredHistory(t *testing.T) {
+func TestRC4IFAAnchoredHistory(t *testing.T) {
 	fixture := func(t *testing.T, path, digest string) []byte {
 		t.Helper()
 		raw, err := os.ReadFile("../testvectors/" + path)
@@ -30,7 +30,7 @@ func TestRC3IFAAnchoredHistory(t *testing.T) {
 
 	// Decode the actual genesis instead of trusting the status stored in the
 	// published valid-contract wrapper.
-	original := fixture(t, "rc2/upstream/ifa-example.rgb", "84a5523aa982b46de3c5ffe8c0e28ca3016391a4de979f9fe91ac067395d1201")
+	original := fixture(t, "rc4/upstream/ifa-example.rgb", "631ea029dc8899642f640ff7fe1b5e4a14a6306e035bff53de652f0d9da9f617")
 	payload, magic := bytes.CutPrefix(original, []byte("RGB\x00VCO"))
 	payload, status := bytes.CutSuffix(payload, []byte(`{"warnings":[],"txOrdMap":{},"opsDag":null}`))
 	if !magic || !status {
@@ -45,10 +45,10 @@ func TestRC3IFAAnchoredHistory(t *testing.T) {
 	}
 
 	const (
-		inflationOp = "828574532186e17959ef8ff7861e1ccc902cb6f270a7ba25737d227ebf41e87b"
-		inflationTx = "faf29cf657a4d6f7caec9ed015f51522e0843534b70a4ba278c80787eaea5f2c"
-		rightsOp    = "750e0d11c1730e93d85fccf0a21c60239fe0c67e6c9b15b2b33f2e5078400a1b"
-		rightsTx    = "856aa6ffb7fd192aaf7cd34fabd90d5d2cbd0343d35c4c7af2bd3a34ee421765"
+		inflationOp = "f80aeb54aeda034c23409c4a3cb53b567e33f605c2c7c7b8f14a6acbc6a1576e"
+		inflationTx = "4b90ed292088557a9b61b6cbbd1203c15e77eec8953981d1a60e82d25286c74c"
+		rightsOp    = "721cad4b77d4e7d5bbe8b71d64b210fba9736a66d98f882d58d6457bae660c53"
+		rightsTx    = "44f07ce4aa617285b9f0d734cef58e3cbd72988157ac8a1eff45ab7427f9f880"
 	)
 	for _, tc := range []struct {
 		name, digest string
@@ -58,35 +58,35 @@ func TestRC3IFAAnchoredHistory(t *testing.T) {
 	}{
 		{
 			name:   "ifa_inflate_transfer",
-			digest: "320bfaa0b814ff678aa6762c4f028124f7734a3953e8b6333f3c7481a1dde4f1",
+			digest: "2698e62ffe90dedd4366716c3b1f3f649cf0d61520dd968bc10f02d1ca2e5caf",
 			kinds:  []uint64{8000, 10000},
-			ops:    []string{inflationOp, "c2c3bfc1e0e615cabf100f4e2e92f469c9693507c11e068c01a12f6733e78b2b"},
-			txids:  []string{inflationTx, "402a00e908a5ef2da43c371014fd4a123ca19a9f2fda282b4134420e74d82074"},
+			ops:    []string{inflationOp, "e88f98928be3be01c80956a305f4b66d2ee6a4914cd2d87644eab71a7772a5a9"},
+			txids:  []string{inflationTx, "26f306500394c069d956768187fb9331621d0a2c602b0f1b491b3313070d7ff0"},
 		},
 		{
 			name:   "ifa_rights_burn",
-			digest: "2b7e5fb205c2e67e1d2783e6ba247d4e8e86c9ffe17d40b402b9ebc3af8e1f35",
+			digest: "d05f2ee43e8a229d4428f3831283974e214179fe9677de6206ea0806a6d649bf",
 			kinds:  []uint64{8000, 8015, 8010},
-			ops:    []string{inflationOp, rightsOp, "eb2f0a195a5515cfde807a59015f4c6d7631632688a19de6c84133494c1a1ef9"},
-			txids:  []string{inflationTx, rightsTx, "bd90fb661800bc814f98b377a24d482a09085a5f8afa633eb03dc336c63ebef4"},
+			ops:    []string{inflationOp, rightsOp, "a99e25ed5a9537d1d433776dc57474ea5d1c89b78b56e46814ec5b6b2103c835"},
+			txids:  []string{inflationTx, rightsTx, "778e68860aca2cff9900aa58d1483fcf87047ea4f45f648dfaa09bd23d4804b2"},
 		},
 		{
 			name:       "ifa_bad_allowance",
-			digest:     "8812376af8ba1dd8e30e39b359cf2bd83d301f0a32bc4d19dae6189a972c9387",
+			digest:     "fedbfaf5db50359939467ddda2fa7af44833ef9e045e10043f51c410c46db74c",
 			kinds:      []uint64{8000},
-			ops:        []string{"1e9cdc293e759c2328e168eda9f175fc062b0d2569a949965481f73359efeaa9"},
+			ops:        []string{"bc8f3e7febf2f7e67fb9c8c8c9b5ce52abff30f5b50cb186148e898f6a245106"},
 			errContext: "(errno 31)",
 		},
 		{
 			name:       "ifa_bad_burn_zero",
-			digest:     "4fe8ca84d1d8846d2a6c5793de159d12cfe887e766dff255e264486fcc1a0db3",
+			digest:     "0b5525642f6c6aafceb70d79c7f3ea6d7372bc851d102bb6725395571a83bba9",
 			kinds:      []uint64{8000, 8015, 8010},
-			ops:        []string{inflationOp, rightsOp, "9cd9914351611380dd583ec79c286bdaacfbb9a3a8346b09644d79c6dc3f4537"},
+			ops:        []string{inflationOp, rightsOp, "552814fcdd43a8de8f3cabab26dd7801a0ceb222af8163448b7e60512a312567"},
 			errContext: "(errno 40)",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			raw := fixture(t, "rc3/"+tc.name+".rgb", tc.digest)
+			raw := fixture(t, "rc4/"+tc.name+".rgb", tc.digest)
 			transfer, err := DecodeFile(raw)
 			if err != nil {
 				t.Fatal(err)

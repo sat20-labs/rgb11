@@ -10,7 +10,7 @@ import (
 func TestRC2Definitions(t *testing.T) {
 	for _, descriptor := range Standard {
 		t.Run(string(descriptor.Kind), func(t *testing.T) {
-			raw, err := os.ReadFile("../testvectors/rc2/schemas/" + strings.ToLower(string(descriptor.Kind)) + ".rgb")
+			raw, err := os.ReadFile("../testvectors/rc4/schemas/" + strings.ToLower(string(descriptor.Kind)) + ".rgb")
 			if err != nil {
 				t.Fatal(err)
 			}

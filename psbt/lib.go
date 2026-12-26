@@ -1,4 +1,4 @@
-// Package psbt implements the RGB 0.11.2-rc.3 proprietary PSBT key namespace used
+// Package psbt implements the RGB 0.11.2-rc.4 proprietary PSBT key namespace used
 // by rgb-psbt-utils. It intentionally operates on raw key/value maps so the
 // engine can adapt to either btcd PSBT implementation used by SAT20.
 package psbt
@@ -14,8 +14,8 @@ import (
 )
 
 // Upstream-Repository: rgb-protocol/rgb-api
-// Upstream-Version: 0.11.2-rc.3
-// Upstream-Commit: 228058e8ecb60b708626837518211bb166715701
+// Upstream-Version: 0.11.2-rc.4
+// Upstream-Commit: 199a48458a3c5ede1686ba2e71e5e145117e7460
 // Upstream-File: psbt/src/lib.rs
 // Translation-Revision: 2
 

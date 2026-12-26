@@ -12,12 +12,12 @@ import (
 	"github.com/sat20-labs/rgb11/schemas"
 )
 
-func TestRC3IFAMissingMetadata(t *testing.T) {
-	raw, err := os.ReadFile("../testvectors/rc3/ifa_missing_metadata.rgb")
+func TestRC4IFAMissingMetadata(t *testing.T) {
+	raw, err := os.ReadFile("../testvectors/rc4/ifa_missing_metadata.rgb")
 	if err != nil {
 		t.Fatal(err)
 	}
-	const digest = "38364912b14983bf6cf4e3b3319c53872f941ce209d1690146c7c4379fc91a3a"
+	const digest = "dee3ca1de9ede529b3f0892b1364d4b19c8e0a0b1f3cd5b7c44efe552138d414"
 	if got := fmt.Sprintf("%x", sha256.Sum256(raw)); got != digest {
 		t.Fatalf("fixture SHA256 = %s, want %s", got, digest)
 	}

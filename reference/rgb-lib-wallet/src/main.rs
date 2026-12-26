@@ -7,7 +7,8 @@ use std::{
 
 use armor::AsciiArmor;
 use rgb_lib::{
-    AssetSchema, Assignment, BitcoinNetwork, ConsignmentExt, Encryption, FileContent, RgbTransfer,
+    AssetSchema, Assignment, BitcoinNetwork, ConsignmentExt, Encryption, FileContent,
+    ReceiveAmountPolicy, RgbTransfer,
     keys::{Keys, WitnessVersion, generate_keys},
     wallet::{
         AssetFilter, DatabaseType, IndexerConfig, Online, OnlineOptions, Recipient, RecipientInfo,
@@ -208,6 +209,8 @@ fn main() -> Result<(), DynError> {
                     max_allocations_per_utxo: 5,
                     supported_schemas: vec![AssetSchema::Nia, AssetSchema::Ifa, AssetSchema::Uda],
                     allow_reckless_schemas: false,
+                    address_reuse_vanilla: false,
+                    address_reuse_colored_auto: false,
                 },
                 SinglesigKeys::from_keys(&keys, None),
             )?;
@@ -282,8 +285,9 @@ fn main() -> Result<(), DynError> {
         }
         "issue-ifa" => {
             let (wallet, _) = load_wallet(&data_dir)?;
+            let ticker = arg(&args, 3, "ticker")?;
             let asset = wallet.issue_asset_ifa(
-                arg(&args, 3, "ticker")?,
+                (!ticker.is_empty()).then_some(ticker),
                 arg(&args, 4, "name")?,
                 0,
                 vec![amount_arg(&args, 5)?],
@@ -311,13 +315,20 @@ fn main() -> Result<(), DynError> {
             let asset_id = arg(&args, 3, "asset-id or -")?;
             let assignment = assignment_arg(&args, 4, 5)?;
             let (mut wallet, _) = load_wallet(&data_dir)?;
+            let policy = match assignment {
+                Assignment::Fungible(amount) if amount > 0 => ReceiveAmountPolicy::Exact,
+                _ => ReceiveAmountPolicy::Whatever,
+            };
             let receive = wallet.witness_receive(
                 None,
                 (asset_id != "-").then_some(asset_id),
                 assignment,
+                policy,
                 expiry(),
                 vec![],
                 1,
+                None,
+                None,
                 None,
             )?;
             println!("{}", serde_json::to_string(&receive)?);

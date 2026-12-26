@@ -1,20 +1,20 @@
 # RGB11 官方互操作与外部验收
 
-当前独立 Go 库的协议目标为 **0.11.2-rc.3**。六种固定 Schema、普通 V1 校验和真实双向 Regtest 的不同覆盖范围见 [源码对照与证据](./RC3_SOURCE_MAP.md)。旧版结果见 [rc.2](./RC2_ALIGNMENT.md) 和 [rc.1](./RC1_ALIGNMENT.md)。
+当前独立 Go 库的协议目标为 **0.11.2-rc.4**。六种固定 Schema、普通 V1 校验和真实双向 Regtest 的不同覆盖范围见 [源码对照与证据](./RC4_UPGRADE_PLAN.md)。旧版结果见 [rc.2](./RC2_ALIGNMENT.md) 和 [rc.1](./RC1_ALIGNMENT.md)。
 
 ## 当前钱包互操作基线
 
-外部验证工具固定为 RGB Protocol 的 **`rgb-cmd 0.11.2-rc.3`**，二进制名为 `rgb`；发布源码为 `rgb-protocol/rgb-api@228058e8ecb60b708626837518211bb166715701`。[官方发布页](https://github.com/rgb-protocol/rgb-api/releases/tag/0.11.2-rc.3)
+外部验证工具固定为 RGB Protocol 的 **`rgb-cmd 0.11.2-rc.4`**，二进制名为 `rgb`；发布源码为 `rgb-protocol/rgb-api@199a48458a3c5ede1686ba2e71e5e145117e7460`。[官方发布页](https://github.com/rgb-protocol/rgb-api/releases/tag/0.11.2-rc.4)
 
-将工具安装到私有目录，核对实际运行的版本。正式复验程序会按固定提交和锁文件编译 CLI。
+将工具安装到私有目录，核对实际运行的版本。命令面检查使用发布版。调试版的 `invoice --help` 存在 [上游短选项冲突](RC4_UPGRADE_PLAN.md#官方工具验收)。
 
 ```sh
 RGB_CLI_DIR=$(mktemp -d)
-cargo install rgb-cmd --version '=0.11.2-rc.3' --locked --root "$RGB_CLI_DIR"
+cargo install rgb-cmd --version '=0.11.2-rc.4' --locked --root "$RGB_CLI_DIR"
 "$RGB_CLI_DIR/bin/rgb" --version
 ```
 
-可独立导入原始官方 NIA Schema 并核对：
+rc.4 的 NIA Schema 与仓库中 rc.3 原件完全一致，可直接导入复核。
 
 ```sh
 "$RGB_CLI_DIR/bin/rgb" --network regtest --data-dir "$RGB_CLI_DIR/stock" \
@@ -22,9 +22,9 @@ cargo install rgb-cmd --version '=0.11.2-rc.3' --locked --root "$RGB_CLI_DIR"
 "$RGB_CLI_DIR/bin/rgb" --network regtest --data-dir "$RGB_CLI_DIR/stock" schemata
 ```
 
-[独立 Go ↔ Rust NIA Regtest 复验](./reference/live-regtest/README.md) 双向都检查实际收款，官方 rc.3 CLI 还通过真实 Electrs 分别验证两份转让文件。链上与离线门禁分开：官方 Rust 原始链上套件、Go/Rust 同一资产双向收发、官方 CLI 验证、离线差分不互相代替。该结果仅覆盖 Regtest/NIA，不等于 Testnet4 或新 SDK/PWA 已通过。
+[独立 Go ↔ Rust NIA Regtest 复验](./reference/live-regtest/README.md) 使用两份独立发行的合约。Go 验证 Rust 产生的转账，Rust 钱包接受 Go 产生的另一份转账。官方 rc.4 CLI 分别通过 Electrs 验证两份转让文件。该结果仅覆盖 Regtest/NIA。Testnet4 和 SDK/PWA 需要单独验收。
 
-升级 SDK 时，以实际加载的 SDK/WASM 和同版本官方 CLI 再验收。每轮记录 CLI 二进制 SHA-256、Schema ID、Bitcoin 网络、索引端点与双方确认余额。SDK 的 `rgb-lib-wallet-interop` 仍固定上游 `4d87b372df4bb7544e62a8caea837ef833a3c6d5`、RGB rc.2；本轮不替换其依赖和锁文件。PWA 的第三方路径见 [PWA 互操作指引](https://github.com/sat20-labs/sat20wallet/blob/main/pwa/docs/rgb11-third-party-interoperability.md)。
+升级 SDK 时，以实际加载的 SDK/WASM 和同版本官方 CLI 再验收。每轮记录 CLI 二进制 SHA-256、Schema ID、Bitcoin 网络、索引端点与双方确认余额。[外部钱包工具](reference/rgb-lib-wallet/README.md) 固定 `RGB-Tools/rgb-lib 0.3.0-beta.9`，提交 `be7ce810fa56f4390b49dde83f7a6481821538e8`。独立库升级不切换 SDK 依赖。SDK 的 `TestRGB11RegtestOfficialBidirectional`、重启恢复及 [PWA 互操作](https://github.com/sat20-labs/sat20wallet/blob/main/pwa/docs/rgb11-third-party-interoperability.md) 单独验收。
 
 ## 历史记录
 

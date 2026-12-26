@@ -8,6 +8,8 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
+	"strings"
 
 	"github.com/sat20-labs/rgb11/consensus"
 	"github.com/sat20-labs/rgb11/consignment"
@@ -18,14 +20,15 @@ import (
 )
 
 type output struct {
-	ID                string `json:"id"`
-	ContractID        string `json:"contract_id"`
-	SchemaID          string `json:"schema_id"`
-	PayloadSHA256     string `json:"payload_sha256"`
-	Invoice           string `json:"invoice"`
-	RegtestContractID string `json:"regtest_contract_id"`
-	RegtestSchemaID   string `json:"regtest_schema_id"`
-	RegtestInvoice    string `json:"regtest_invoice"`
+	IFAContracts      []string `json:"ifa_contracts,omitempty"`
+	ID                string   `json:"id"`
+	ContractID        string   `json:"contract_id"`
+	SchemaID          string   `json:"schema_id"`
+	PayloadSHA256     string   `json:"payload_sha256"`
+	Invoice           string   `json:"invoice"`
+	RegtestContractID string   `json:"regtest_contract_id"`
+	RegtestSchemaID   string   `json:"regtest_schema_id"`
+	RegtestInvoice    string   `json:"regtest_invoice"`
 }
 
 func main() {
@@ -94,6 +97,19 @@ func main() {
 		PayloadSHA256: hex.EncodeToString(payloadHash[:]), Invoice: invoice.String(),
 		RegtestContractID: regtest.ContractID, RegtestSchemaID: regtest.SchemaID,
 		RegtestInvoice: regtestInvoice.String(),
+	}
+	if *validationDir != "" {
+		for i, ticker := range []string{"", "₮EST", strings.Repeat("🦀", 16)} {
+			issued, err := issuance.Issue(issuance.Spec{
+				Kind: schemas.IFA, Network: issuance.BitcoinRegtest, Ticker: ticker,
+				Name: "IFA Regtest", Details: "rc.4 interop", Precision: 8, Timestamp: 1700000100,
+				Allocations: []issuance.Allocation{{Seal: regtestSeal, Amount: 100}},
+			})
+			fail(err)
+			name := fmt.Sprintf("ifa-contract-%d.rgba", i)
+			fail(os.WriteFile(filepath.Join(*validationDir, name), []byte(issued.Armor), 0600))
+			result.IFAContracts = append(result.IFAContracts, issued.ContractID)
+		}
 	}
 	encoded, err := json.Marshal(result)
 	fail(err)
